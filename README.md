@@ -25,6 +25,12 @@ npm run test:production
 
 The local build uses a loopback authentication origin, a temporary secret and a disconnected database URL. Leave `PUBLIC_SITE_ORIGIN` unset for this check. The production smoke test starts the compiled application against a new disposable PostgreSQL instance. GitHub Actions runs these checks on a Windows hosted runner.
 
+## Analytics
+
+Forecasts use up to 180 completed UTC days, beginning with the first observed event in the selected market and product. Missing days after that event are treated as zero. The database does not record collection uptime or historical coverage, so missing records caused by outages or incomplete imports cannot be distinguished from zero activity. Review data coverage before relying on a forecast.
+
+The XLSX export depends on `exceljs-community` and its `archiver` / `readdir-glob` / `minimatch` dependency chain. The current production dependency audit reports four moderate findings associated with [GHSA-g3hv-75wg-m249](https://github.com/advisories/GHSA-g3hv-75wg-m249), concerning glob pattern amplification. Monitor the advisory and evaluate compatible upstream fixes before upgrading. The report generator does not accept user-supplied glob patterns.
+
 ## Self-hosting
 
 Use the included Dockerfile and Compose service with an independently managed PostgreSQL 17 database. Supply settings through your deployment secret store or a protected Compose environment file outside the repository. The database must be reachable **from the container**. Require authenticated TLS for a remote database and provision the provider's trusted CA. Use a separate migration role and a least-privilege application role.

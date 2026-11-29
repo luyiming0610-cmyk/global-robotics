@@ -23,7 +23,7 @@ const nextConfig: NextConfig = {
       { key: "X-Frame-Options", value: "DENY" },
     ] }];
   },
-  serverExternalPackages: ["playwright-core"],
+  serverExternalPackages: ["playwright-core", "exceljs-community"],
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {

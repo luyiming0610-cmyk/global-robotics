@@ -568,6 +568,65 @@ test("mail enqueue failure rolls back each business operation and permits retry"
   }
 });
 
+test("analytics uses a filtered RFQ cohort and frozen non-cancelled order values", async () => {
+  const { getAnalytics, analyticsFilters } = require("../lib/analytics.ts");
+  const user = await prisma.user.create({ data: { id: randomUUID(), name: "Analytics fixture", email: "analytics@example.invalid", role: "admin" } });
+  const product = await prisma.product.create({ data: { name: "Analytics fixture", modelCode: "ANALYTICS-FIXTURE", slug: "analytics-fixture", category: "fixture", isPublished: true } });
+  for (const [index, status] of ["CONFIRMED", "CANCELLED", "CONFIRMED", "CONFIRMED"].entries()) {
+    const submissionKey = randomUUID();
+    assert.equal((await submit(submissionKey, { email: `analytics-${index}@example.invalid`, country: "Fixtureland" })).status, 201);
+    const inquiry = await prisma.inquiry.update({ where: { submissionKey }, data: { createdAt: new Date("2025-02-10T12:00:00Z") } });
+    await prisma.inquiryItem.updateMany({ where: { inquiryId: inquiry.id }, data: { productId: product.id, productNameSnapshot: "Archived fixture", modelSnapshot: "ANALYTICS-FIXTURE", quantity: 3 } });
+    if (index === 3) await prisma.inquiryItem.create({ data: { inquiryId: inquiry.id, modelSnapshot: "ANALYTICS-FIXTURE", quantity: 1 } });
+    const quote = await prisma.quotation.create({ data: { inquiryId: inquiry.id, quotationNumber: `ANALYTICS-${index}`, createdAt: new Date("2025-02-11T12:00:00Z") } });
+    const revision = await prisma.quotationRevision.create({ data: { quotationId: quote.id, version: 1, reviewedById: user.id, snapshot: { currency: index === 2 ? "EUR" : "USD", lines: [{ modelCode: index === 2 ? "UNMATCHED" : "ANALYTICS-FIXTURE", quantity: 3, unitPrice: "19.95" }] } } });
+    if (index === 0) await prisma.quotationRevision.create({ data: { quotationId: quote.id, version: 2, reviewedById: user.id, snapshot: { currency: "USD", lines: [{ quantity: 1, unitPrice: "999.00" }] } } });
+    await prisma.quotationApproval.create({ data: { revisionId: revision.id, requestedById: user.id, status: "INTERNAL_APPROVED" } });
+    await prisma.salesOrder.create({ data: { quotationId: quote.id, version: 1, purchaseReference: `PO-${index}`, status, createdAt: new Date("2025-02-12T12:00:00Z") } });
+  }
+  await prisma.product.update({ where: { id: product.id }, data: { isPublished: false } });
+  const params = { days: "custom", start: "2025-02-10", end: "2025-02-12", country: "Fixtureland", product: product.id };
+  const result = await getAnalytics(params);
+  assert.equal(result.rfqs, 4);
+  assert.equal(result.quotations, 4);
+  assert.equal(result.orders, 3);
+  assert.deepEqual(result.funnel.map(row => row.count), [4, 4, 4, 3]);
+  assert.deepEqual(result.amounts.sort(), ["EUR 59.85", "USD 119.70"]);
+  assert.deepEqual(result.productAmounts, ["USD 59.85"]);
+  assert.equal(result.productIncomplete, 2);
+  assert.deepEqual(result.demand, [{ label: "Archived fixture", count: 12 }]);
+  assert.equal(result.published, 0);
+  assert.equal((await getAnalytics({ ...params, country: "Other" })).rfqs, 0);
+  assert.equal(analyticsFilters({ days: "custom", start: "2025-02-30", end: "2025-03-01" }).days, "30");
+});
+
+test("analytics forecast excludes the current UTC day and aggregates 501 frozen orders", async () => {
+  const { getAnalytics, getAnalyticsForecast, AnalyticsLimitError } = require("../lib/analytics.ts");
+  const company = await prisma.company.create({ data: { name: "Scale fixture", country: "Scale Fixture" } });
+  const contact = await prisma.contact.create({ data: { companyId: company.id, fullName: "Fixture", email: "scale@example.invalid" } });
+  const user = await prisma.user.create({ data: { id: randomUUID(), name: "Fixture", email: "scale-admin@example.invalid", role: "admin" } });
+  const rows = Array.from({ length: 501 }, (_, i) => ({ inquiryId: randomUUID(), quoteId: randomUUID(), revisionId: randomUUID(), date: new Date(Date.UTC(2025, 3, 1 + i % 90)) }));
+  await prisma.inquiry.createMany({ data: rows.map(row => ({ id: row.inquiryId, companyId: company.id, contactId: contact.id, application: "Fixture", createdAt: row.date })) });
+  await prisma.quotation.createMany({ data: rows.map((row, i) => ({ id: row.quoteId, inquiryId: row.inquiryId, quotationNumber: `SCALE-${i}`, createdAt: row.date })) });
+  await prisma.quotationRevision.createMany({ data: rows.map(row => ({ id: row.revisionId, quotationId: row.quoteId, version: 1, reviewedById: user.id, snapshot: { currency: "USD", lines: [{ quantity: 2, unitPrice: "5.00" }] } })) });
+  await prisma.salesOrder.createMany({ data: rows.map(row => ({ quotationId: row.quoteId, version: 1, purchaseReference: "FIXTURE", createdAt: row.date })) });
+  await prisma.inquiry.create({ data: { companyId: company.id, contactId: contact.id, application: "Today fixture", createdAt: new Date("2025-07-01T01:00:00Z") } });
+  const query = { days: "custom", start: "2025-04-01", end: "2025-06-30", country: "Scale Fixture", horizon: "14" };
+  const startTime = performance.now();
+  const data = await getAnalytics(query);
+  const elapsed = performance.now() - startTime;
+  assert.equal(data.orders, 501);
+  await assert.rejects(getAnalytics(query, { maxOrders: 500 }), AnalyticsLimitError);
+  assert.deepEqual(data.amounts, ["USD 5010.00"]);
+  const forecast = await getAnalyticsForecast(query, new Date("2025-07-01T12:00:00Z"));
+  assert.ok(forecast.rfq.result && forecast.order.result);
+  assert.equal(forecast.horizon, 14);
+  assert.equal(forecast.rfq.history.at(-1).label, "2025-06-30");
+  assert.equal(forecast.rfq.history.reduce((sum, row) => sum + row.count, 0), 501);
+  assert.equal(forecast.order.history.reduce((sum, row) => sum + row.count, 0), 501);
+  console.log(`Analytics performance: 501 orders, ${elapsed.toFixed(1)} ms`);
+});
+
 test("isolated backup restores migrations, frozen revisions, decisions and audit history", () => {
   const db = new URL(process.env.DATABASE_URL);
   assert.ok(startupConfirmed && db.hostname === "127.0.0.1" && db.username === "fixture" && db.port !== "5432");

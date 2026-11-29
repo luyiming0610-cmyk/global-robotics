@@ -9,6 +9,7 @@ import { setTimeout as delay } from "node:timers/promises";
 import { chromium } from "playwright-core";
 import { hashPassword } from "better-auth/crypto";
 import sharp from "sharp";
+import ExcelJS from "exceljs-community";
 
 // Run the real Next app with its own source copy, caches, media, auth secret and database.
 export async function verifyProductWorkflow(prisma, registerCleanup) {
@@ -82,6 +83,42 @@ export async function verifyProductWorkflow(prisma, registerCleanup) {
     assert.equal(login.status(), 200, "administrator sign-in");
     const admin = await staff.newPage();
     const page = await buyer.newPage();
+    await admin.goto("/admin/analytics");
+    await admin.getByRole("heading", { name: "Analytics", exact: true }).waitFor();
+    for (const [width, columns] of [[390, 1], [768, 2], [1440, 4]]) {
+      await admin.setViewportSize({ width, height: 900 });
+      assert.ok(await admin.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "analytics overflow " + width);
+      const cards = admin.locator("section").filter({ has: admin.getByRole("heading", { name: /^(RFQs Received|Quotations Created|Pending Approvals|Orders Confirmed|RFQ-to-Order Conversion|Published Products|Active Markets|Order Value)$/ }) });
+      assert.equal(await cards.count(), 8);
+      const first = await cards.nth(0).boundingBox();
+      const nextRow = await cards.nth(columns).boundingBox();
+      assert.ok(nextRow.y > first.y, "analytics KPI columns " + width);
+    }
+    await admin.getByLabel("Period").selectOption("7");
+    await admin.getByRole("button", { name: "Apply" }).click();
+    await admin.waitForURL(/days=7/);
+    await admin.getByRole("link", { name: "Reset" }).click();
+    await admin.waitForURL("**/admin/analytics");
+    await admin.getByRole("link", { name: "14 Days", exact: true }).click();
+    await admin.waitForURL(/horizon=14/);
+    assert.equal(await admin.getByRole("heading", { name: "RFQ Forecast" }).count(), 1);
+    assert.equal(await admin.getByRole("heading", { name: "Order Forecast" }).count(), 1);
+    const report = await staff.request.get("/api/admin/analytics/export?format=xlsx&days=7");
+    assert.equal(report.status(), 200);
+    assert.match(report.headers()["content-type"], /spreadsheetml/);
+    const reportBody = await report.body();
+    assert.equal(reportBody.subarray(0, 2).toString(), "PK");
+    const workbook = new ExcelJS.Workbook();
+    await workbook.xlsx.load(reportBody);
+    assert.deepEqual(workbook.worksheets.map(sheet => sheet.name), ["Overview", "Trends", "Funnel", "Markets", "Products", "Orders", "Forecast"]);
+    const csvReport = await staff.request.get("/api/admin/analytics/export?format=csv&days=7");
+    assert.equal(csvReport.status(), 200);
+    assert.ok((await csvReport.text()).includes("Overview"));
+    const oversizedReport = await staff.request.get("/api/admin/analytics/export?format=xlsx&days=custom&start=2020-01-01&end=2022-01-01");
+    assert.equal(oversizedReport.status(), 400);
+    const deniedReport = await buyer.request.get("/api/admin/analytics/export?format=xlsx", { maxRedirects: 0 });
+    assert.equal(deniedReport.status(), 307);
+    await admin.goto("/admin/analytics");
     const origin = base.replace("http:","https:");
     const sitemap = async () => (await buyer.request.get("/sitemap.xml")).text();
     assert.equal((await buyer.request.get("/api/health")).status(),200);
@@ -117,12 +154,11 @@ export async function verifyProductWorkflow(prisma, registerCleanup) {
         for (const [width, columns] of [[390, 1], [768, 2], [1440, 3]]) {
           await admin.setViewportSize({ width, height: 900 });
           const boxes = await cards.evaluateAll(links => links.map(link => {
-            const { x, y, width, height } = link.getBoundingClientRect();
-            return { x, y, width, height };
+            return { x: link.offsetLeft, y: link.offsetTop, width: link.offsetWidth, height: link.offsetHeight };
           }));
           assert.equal(boxes.length, 6);
           assert.equal(new Set(boxes.map(box => box.x)).size, columns);
-          assert.equal(new Set(boxes.map(box => box.y)).size, 6 / columns);
+          assert.equal(new Set(boxes.map(box => box.y)).size, 6 / columns, `workspace positions ${JSON.stringify(boxes)}`);
           assert.ok(boxes.every(box => Math.abs(box.width - boxes[0].width) <= 1 && box.height === boxes[0].height));
         }
       }
@@ -337,6 +373,34 @@ export async function verifyProductWorkflow(prisma, registerCleanup) {
         assert.equal(order.version,version);
         assert.equal(order.shipmentReference,"QA-SHIP-17");
         assert.equal(await prisma.quotationActivity.count({where:{quotationId:quote.id,action:{startsWith:"ORDER_"}}}),3);
+        const forecastCompany = await prisma.company.create({ data: { name: "Forecast fixture", country: "Forecast Fixture" } });
+        const forecastContact = await prisma.contact.create({ data: { companyId: forecastCompany.id, fullName: "Fixture", email: "forecast@example.invalid" } });
+        const today = new Date();
+        const midnight = Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate());
+        const samples = Array.from({ length: 70 }, (_, i) => ({ inquiry: randomUUID(), quote: randomUUID(), revision: randomUUID(), createdAt: new Date(midnight - (i + 1) * 86400000) }));
+        await prisma.inquiry.createMany({ data: samples.map(row => ({ id: row.inquiry, companyId: forecastCompany.id, contactId: forecastContact.id, application: "Fixture", createdAt: row.createdAt })) });
+        await prisma.quotation.createMany({ data: samples.map((row, i) => ({ id: row.quote, inquiryId: row.inquiry, quotationNumber: `BROWSER-FORECAST-${i}`, createdAt: row.createdAt })) });
+        await prisma.quotationRevision.createMany({ data: samples.map(row => ({ id: row.revision, quotationId: row.quote, version: 1, reviewedById: user.id, snapshot: { currency: "USD", lines: [{ quantity: 1, unitPrice: "1.00" }] } })) });
+        await prisma.salesOrder.createMany({ data: samples.map(row => ({ quotationId: row.quote, version: 1, purchaseReference: "FIXTURE", createdAt: row.createdAt })) });
+        await admin.goto("/admin/analytics?country=Forecast%20Fixture&horizon=14");
+        assert.equal(await admin.getByRole("img", { name: "History and forecast" }).count(), 2);
+        assert.equal(await admin.getByText("Naive Baseline · MAE 0.00 · RMSE 0.00").count(), 2);
+        await responsive(admin,"analytics forecasts");
+        const shownRfqs = Number((await admin.locator("section").filter({ has: admin.getByRole("heading", { name: "RFQs Received" }) }).locator("p").innerText()).replaceAll(",", ""));
+        const filteredReport = await staff.request.get("/api/admin/analytics/export?format=xlsx&country=Forecast%20Fixture&horizon=14");
+        assert.equal(filteredReport.status(), 200);
+        const filteredWorkbook = new ExcelJS.Workbook();
+        await filteredWorkbook.xlsx.load(await filteredReport.body());
+        assert.equal(filteredWorkbook.getWorksheet("Overview").getCell("B2").value, shownRfqs);
+        const forecastSheet = filteredWorkbook.getWorksheet("Forecast");
+        let forecastRows = 0;
+        forecastSheet.eachRow(row => { if (row.getCell(2).value === "Forecast") forecastRows++; });
+        assert.equal(forecastRows, 28);
+        const filteredCsv = await (await staff.request.get("/api/admin/analytics/export?format=csv&country=Forecast%20Fixture&horizon=14")).text();
+        assert.ok(!filteredCsv.includes("forecast@example.invalid"));
+        await admin.goto("/admin/analytics");
+        await admin.getByRole("img", { name: /Order status/ }).waitFor();
+        await responsive(admin,"analytics with orders");
       } else assert.equal(await admin.getByRole("button",{name:"Confirm order",exact:true}).count(),0);
       await admin.goto("/admin/inquiries/" + inquiry.id + "/quote/approval");
       await article.getByRole("button",{name:"Revoke link"}).click();

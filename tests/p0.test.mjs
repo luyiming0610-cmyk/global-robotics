@@ -155,6 +155,9 @@ for (const [name, user, destination, status] of [
       const child = require(path).default({params:Promise.resolve({id:"1"}),searchParams:Promise.resolve({})}).props.children;
       await assert.rejects(child.type(child.props),error => error.digest === `NEXT_REDIRECT;replace;${destination};307;`);
     }
+    const exportReport = require("../app/api/admin/analytics/export/route.ts").GET;
+    await assert.rejects(exportReport(new Request("http://localhost/api/admin/analytics/export?format=xlsx")), error =>
+      error.digest === `NEXT_REDIRECT;replace;${destination};307;`);
     for (const route of ["product-images", "product-media"]) {
       const handlers = require(`../app/api/admin/${route}/route.ts`);
       for (const [method, handler] of Object.entries(handlers)) {
