@@ -9,6 +9,11 @@ services:
     ports:
       - "127.0.0.1:3000:3000"
     environment:
+      PRODUCTION_RFQ_ENABLED: ${PRODUCTION_RFQ_ENABLED:-false}
+      MAIL_NOTIFICATIONS_ENABLED: ${MAIL_NOTIFICATIONS_ENABLED:-false}
+      PRIVACY_OPERATOR: ${PRIVACY_OPERATOR:-}
+      PRIVACY_CONTACT_EMAIL: ${PRIVACY_CONTACT_EMAIL:-}
+      TRUST_PROXY_REAL_IP: ${TRUST_PROXY_REAL_IP:-false}
       DATABASE_URL: ${DATABASE_URL:?Set a database URL reachable from the container}
       BETTER_AUTH_URL: ${BETTER_AUTH_URL:?Set the external HTTPS origin}
       BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?Supply a random secret}

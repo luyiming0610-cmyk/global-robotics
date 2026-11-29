@@ -1,0 +1,40 @@
+
+services:
+  mail-worker:
+    profiles:
+      - mail
+
+    build:
+      context: .
+      args:
+        PUBLIC_SITE_ORIGIN: ""
+
+    init: true
+    restart: "no"
+    healthcheck:
+      disable: true
+
+    command:
+      - node
+      - scripts/mail-loop.mjs
+
+    environment:
+      NODE_ENV: production
+      MAIL_NOTIFICATIONS_ENABLED: ${MAIL_NOTIFICATIONS_ENABLED:-false}
+      MAIL_ADMIN: ${MAIL_ADMIN:-}
+      MAIL_FROM: ${MAIL_FROM:-}
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      DATABASE_URL: ${DATABASE_URL:?Database URL required}
+
+    security_opt:
+      - no-new-privileges:true
+
+    cap_drop:
+      - ALL
+
+    read_only: true
+
+    logging:
+      options:
+        max-size: "10m"
+        max-file: "3"

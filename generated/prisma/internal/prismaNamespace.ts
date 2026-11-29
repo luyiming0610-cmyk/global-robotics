@@ -416,7 +416,8 @@ export const ModelName = {
   Session: 'Session',
   Account: 'Account',
   Verification: 'Verification',
-  RequestBudget: 'RequestBudget'
+  RequestBudget: 'RequestBudget',
+  MailEvent: 'MailEvent'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -432,7 +433,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "product" | "productMedia" | "company" | "contact" | "inquiry" | "inquiryItem" | "inquiryFollowUp" | "quotation" | "quotationLine" | "quotationRevision" | "salesOrder" | "quotationCustomerLink" | "quotationDeliveryEvent" | "quotationActivity" | "quotationApproval" | "user" | "session" | "account" | "verification" | "requestBudget"
+    modelProps: "product" | "productMedia" | "company" | "contact" | "inquiry" | "inquiryItem" | "inquiryFollowUp" | "quotation" | "quotationLine" | "quotationRevision" | "salesOrder" | "quotationCustomerLink" | "quotationDeliveryEvent" | "quotationActivity" | "quotationApproval" | "user" | "session" | "account" | "verification" | "requestBudget" | "mailEvent"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1916,6 +1917,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    MailEvent: {
+      payload: Prisma.$MailEventPayload<ExtArgs>
+      fields: Prisma.MailEventFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.MailEventFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MailEventPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.MailEventFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MailEventPayload>
+        }
+        findFirst: {
+          args: Prisma.MailEventFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MailEventPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.MailEventFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MailEventPayload>
+        }
+        findMany: {
+          args: Prisma.MailEventFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MailEventPayload>[]
+        }
+        create: {
+          args: Prisma.MailEventCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MailEventPayload>
+        }
+        createMany: {
+          args: Prisma.MailEventCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.MailEventCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MailEventPayload>[]
+        }
+        delete: {
+          args: Prisma.MailEventDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MailEventPayload>
+        }
+        update: {
+          args: Prisma.MailEventUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MailEventPayload>
+        }
+        deleteMany: {
+          args: Prisma.MailEventDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.MailEventUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.MailEventUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MailEventPayload>[]
+        }
+        upsert: {
+          args: Prisma.MailEventUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MailEventPayload>
+        }
+        aggregate: {
+          args: Prisma.MailEventAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateMailEvent>
+        }
+        groupBy: {
+          args: Prisma.MailEventGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.MailEventGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.MailEventCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.MailEventCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -2248,6 +2323,23 @@ export const RequestBudgetScalarFieldEnum = {
 } as const
 
 export type RequestBudgetScalarFieldEnum = (typeof RequestBudgetScalarFieldEnum)[keyof typeof RequestBudgetScalarFieldEnum]
+
+
+export const MailEventScalarFieldEnum = {
+  key: 'key',
+  kind: 'kind',
+  reference: 'reference',
+  recipient: 'recipient',
+  live: 'live',
+  status: 'status',
+  attempts: 'attempts',
+  createdAt: 'createdAt',
+  dueAt: 'dueAt',
+  sentAt: 'sentAt',
+  lastError: 'lastError'
+} as const
+
+export type MailEventScalarFieldEnum = (typeof MailEventScalarFieldEnum)[keyof typeof MailEventScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -2663,6 +2755,7 @@ export type GlobalOmitConfig = {
   account?: Prisma.AccountOmit
   verification?: Prisma.VerificationOmit
   requestBudget?: Prisma.RequestBudgetOmit
+  mailEvent?: Prisma.MailEventOmit
 }
 
 /* Types for Logging */

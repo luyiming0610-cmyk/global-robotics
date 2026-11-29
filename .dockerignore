@@ -18,6 +18,8 @@
 !scripts
 !scripts/build-local.mjs
 !scripts/check-runtime.mjs
+!scripts/mail-worker.mjs
+!scripts/mail-loop.mjs
 !next.config.ts
 !tsconfig.json
 !package.json

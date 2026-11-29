@@ -1,5 +1,6 @@
 "use server";
 
+import { queueNotice } from "@/lib/mail-events";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/require-admin";
 import { validId } from "@/lib/quotation-delivery";
@@ -27,6 +28,8 @@ export async function updateSalesOrder(revisionId: string, operation: string, re
       if (!created.count) return false;
       await tx.quotationActivity.create({ data: { quotationId: revision.quotationId, actorId: session.user.id,
         action: "ORDER_CONFIRMED", details: "V" + revision.version + " · PO " + value } });
+      const order = await tx.salesOrder.findUniqueOrThrow({ where: { quotationId: revision.quotationId }, select: { id: true } });
+      await queueNotice(tx, "order-confirmed", String(order.id), "SO-" + order.id);
       return true;
     }
     const next = operation === "ship" ? "SHIPPED" : operation === "deliver" ? "DELIVERED" : "CANCELLED";
@@ -39,6 +42,8 @@ export async function updateSalesOrder(revisionId: string, operation: string, re
     if (!orders.length) return false;
     await tx.quotationActivity.create({ data: { quotationId: orders[0].quotationId, actorId: session.user.id,
       action: "ORDER_" + next, details: "SO-" + orders[0].id + (operation === "ship" ? " · " + value : "") } });
+    await queueNotice(tx, operation === "ship" ? "order-shipped" : operation === "deliver" ? "order-delivered" : "order-cancelled",
+      String(orders[0].id), "SO-" + orders[0].id);
     return true;
   });
 }

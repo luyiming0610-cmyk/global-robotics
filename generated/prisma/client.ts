@@ -141,3 +141,8 @@ export type Verification = Prisma.VerificationModel
  * 
  */
 export type RequestBudget = Prisma.RequestBudgetModel
+/**
+ * Model MailEvent
+ * 
+ */
+export type MailEvent = Prisma.MailEventModel

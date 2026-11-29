@@ -132,6 +132,77 @@ test("concurrent requests share one committed buyer, item and RFQ number", async
   assert.equal(new Set(receipts.map(r => r.referenceNumber)).size, 1);
   assert.deepEqual(await counts(), [1, 1, 1, 1]);
 });
+test("RFQ queues two notifications exactly once", async () => {
+  const key = randomUUID();
+
+  // 第一次提交 RFQ
+  const first = await submit(key);
+  assert.equal(first.status, 201);
+
+  // 查询刚创建的 RFQ
+  const inquiry = await prisma.inquiry.findUniqueOrThrow({
+    where: { submissionKey: key },
+  });
+
+  // 两种通知使用不同的唯一键
+  const keys = [
+    `rfq-admin:${inquiry.id}`,
+    `rfq-receipt:${inquiry.id}`,
+  ];
+
+  const notices = await prisma.mailEvent.findMany({
+    where: {
+      key: { in: keys },
+    },
+    orderBy: {
+      kind: "asc",
+    },
+  });
+
+  // 必须恰好创建两条通知
+  assert.equal(notices.length, 2);
+
+  // 检查通知类型
+  assert.deepEqual(
+    notices.map((item) => item.kind),
+    ["rfq-admin", "rfq-receipt"]
+  );
+
+  // 检查唯一键
+  assert.deepEqual(
+    new Set(notices.map((item) => item.key)),
+    new Set(keys)
+  );
+
+  // 客户回执必须对应提交的邮箱
+  const receipt = notices.find(
+    (item) => item.kind === "rfq-receipt"
+  );
+
+  assert.equal(receipt.recipient, buyer.email);
+
+  // 测试环境禁止真实发送邮件
+  for (const notice of notices) {
+    assert.equal(notice.live, false);
+    assert.equal(notice.status, "pending");
+    assert.equal(notice.attempts, 0);
+    assert.equal(notice.sentAt, null);
+  }
+
+  // 相同的提交键再次提交
+  const retry = await submit(key);
+  assert.equal(retry.status, 200);
+
+  // 不得产生额外邮件任务
+  const count = await prisma.mailEvent.count({
+    where: {
+      key: { in: keys },
+    },
+  });
+
+  assert.equal(count, 2);
+});
+
 test("retry after a lost receipt succeeds even after product withdrawal", async () => {
   const key = randomUUID();
   const product = await prisma.product.create({ data: { modelCode: "PUB", slug: "pub", name: "Fixture",
@@ -373,9 +444,128 @@ test("order conversion, cancellation and audit are atomic and restricted to admi
   assert.equal(await updateSalesOrder(id,"deliver",""),false);
   assert.equal(await updateSalesOrder(id,"ship"," "),false);
   assert.equal(await updateSalesOrder(id,"cancel",""),true);
+  const cancelledOrder = await prisma.salesOrder.findUniqueOrThrow({where:{quotationId:quote.id}});
+  const cancelledNotice = await prisma.mailEvent.findUniqueOrThrow({where:{key:`order-cancelled:${cancelledOrder.id}`}});
+  assert.equal(cancelledNotice.kind,"order-cancelled");
+  assert.equal(cancelledNotice.reference,`SO-${cancelledOrder.id}`);
+  assert.equal(cancelledNotice.recipient,null);
+  assert.equal(cancelledNotice.status,"pending");
   for (const op of ["confirm","ship","deliver","cancel"]) assert.equal(await updateSalesOrder(id,op,"QA"),false);
+  assert.equal(await prisma.mailEvent.count({where:{key:`order-cancelled:${cancelledOrder.id}`}}),1);
   const audit=await prisma.quotationActivity.findMany({where:{quotationId:quote.id},orderBy:{createdAt:"asc"}});
   assert.deepEqual(audit.map(row=>[row.action,row.actorId]),[["ORDER_CONFIRMED",user.id],["ORDER_CANCELLED",user.id]]);
+});
+
+test("quotation and order operations create exactly one corresponding notification", async () => {
+  const { updateSalesOrder } = require("../app/admin/inquiries/[id]/order-actions.ts");
+  const { issueCustomerLink, confirmDelivery, respondToQuotation } = require("../app/quotation/actions.ts");
+  const user = await prisma.user.create({ data: { id: randomUUID(), name: "Fixture", email: "events@example.invalid", role: "admin" } });
+  session = { user: { id: user.id, role: "admin" } };
+  for (const decision of ["ACCEPTED", "DECLINED"]) {
+    const key = randomUUID();
+    assert.equal((await submit(key, { email: `events-${decision.toLowerCase()}@example.invalid` })).status, 201);
+    const inquiry = await prisma.inquiry.findUniqueOrThrow({ where: { submissionKey: key } });
+    const number = `EVENT-${decision}`;
+    const quote = await prisma.quotation.create({ data: { inquiryId: inquiry.id, quotationNumber: number } });
+    const revision = await prisma.quotationRevision.create({ data: { quotationId: quote.id, version: 1, reviewedById: user.id,
+      snapshot: { quotationNumber: number, validUntil: "2099-11-30", currency: "USD", lines: [{ quantity: 1, unitPrice: "10.00" }] } } });
+    await prisma.quotationApproval.create({ data: { revisionId: revision.id, requestedById: user.id, status: "INTERNAL_APPROVED" } });
+    const link = await issueCustomerLink(revision.id);
+    const code = await confirmDelivery(revision.id, link.generation, true);
+    assert.equal(await respondToQuotation(link.token, code, decision, ""), true);
+    assert.equal(await respondToQuotation(link.token, code, decision, ""), false);
+    const events = await prisma.mailEvent.findMany({ where: { reference: number } });
+    assert.equal(events.length, 1);
+    assert.equal(events[0].kind, `quote-${decision.toLowerCase()}`);
+    assert.equal(events[0].recipient, null);
+    assert.equal(events[0].status, "pending");
+    if (decision === "ACCEPTED") {
+      for (const [op, value] of [["confirm", "PO-FIXTURE"], ["ship", "SHIP-FIXTURE"], ["deliver", ""]]) {
+        assert.equal(await updateSalesOrder(revision.id, op, value), true);
+        assert.equal(await updateSalesOrder(revision.id, op, value), false);
+      }
+      assert.equal(await updateSalesOrder(revision.id, "cancel", ""), false);
+      const order = await prisma.salesOrder.findUniqueOrThrow({ where: { quotationId: quote.id } });
+      const notices = await prisma.mailEvent.findMany({ where: { reference: `SO-${order.id}` } });
+      assert.deepEqual(notices.map(row => row.kind).sort(), ["order-confirmed", "order-delivered", "order-shipped"]);
+      assert.ok(notices.every(row => row.status === "pending" && row.recipient === null));
+    }
+  }
+});
+
+test("mail enqueue failure rolls back each business operation and permits retry", async t => {
+  const { updateSalesOrder } = require("../app/admin/inquiries/[id]/order-actions.ts");
+  const { issueCustomerLink, confirmDelivery, respondToQuotation } = require("../app/quotation/actions.ts");
+  const user = await prisma.user.create({ data: { id: randomUUID(), name: "Rollback fixture", email: "rollback-admin@example.invalid", role: "admin" } });
+  session = { user: { id: user.id, role: "admin" } };
+
+  async function withFailure(kind, operation) {
+    const allowed = ["rfq-receipt", "quote-accepted", "quote-declined", "order-confirmed", "order-shipped", "order-delivered", "order-cancelled"];
+    assert.ok(allowed.includes(kind));
+    await prisma.$executeRawUnsafe(`CREATE FUNCTION fixture_reject_mail() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN IF NEW.kind = '${kind}' THEN RAISE EXCEPTION 'fixture_mail_enqueue_failure'; END IF; RETURN NEW; END $$`);
+    try {
+      await prisma.$executeRawUnsafe("CREATE TRIGGER fixture_reject_mail BEFORE INSERT OR UPDATE ON mail_events FOR EACH ROW EXECUTE FUNCTION fixture_reject_mail()");
+      await operation();
+    } finally {
+      await prisma.$executeRawUnsafe("DROP TRIGGER IF EXISTS fixture_reject_mail ON mail_events");
+      await prisma.$executeRawUnsafe("DROP FUNCTION fixture_reject_mail()");
+    }
+  }
+
+  await t.test("RFQ", async () => {
+    const key = randomUUID();
+    const email = "rollback-rfq@example.invalid";
+    const before = await counts();
+    const beforeMail = await prisma.mailEvent.count();
+    await withFailure("rfq-receipt", async () => {
+      assert.equal((await submit(key, { email })).status, 500);
+      assert.equal(await prisma.inquiry.count({ where: { submissionKey: key } }), 0);
+      assert.deepEqual(await counts(), before);
+      assert.equal(await prisma.mailEvent.count(), beforeMail);
+    });
+    assert.equal((await submit(key, { email })).status, 201);
+    assert.equal((await submit(key, { email })).status, 200);
+    const inquiry = await prisma.inquiry.findUniqueOrThrow({ where: { submissionKey: key } });
+    assert.equal(await prisma.mailEvent.count({ where: { key: { in: [`rfq-admin:${inquiry.id}`, `rfq-receipt:${inquiry.id}`] } } }), 2);
+  });
+
+  for (const scenario of ["ACCEPTED", "DECLINED", "confirm", "ship", "deliver", "cancel"]) {
+    await t.test(scenario, async () => {
+      const submissionKey = randomUUID();
+      assert.equal((await submit(submissionKey, { email: `rollback-${scenario.toLowerCase()}@example.invalid` })).status, 201);
+      const inquiry = await prisma.inquiry.findUniqueOrThrow({ where: { submissionKey } });
+      const number = `ROLLBACK-${scenario}`;
+      const quote = await prisma.quotation.create({ data: { inquiryId: inquiry.id, quotationNumber: number } });
+      const revision = await prisma.quotationRevision.create({ data: { quotationId: quote.id, version: 1, reviewedById: user.id,
+        snapshot: { quotationNumber: number, validUntil: "2099-11-30", currency: "USD", lines: [{ quantity: 1, unitPrice: "10.00" }] } } });
+      await prisma.quotationApproval.create({ data: { revisionId: revision.id, requestedById: user.id, status: "INTERNAL_APPROVED" } });
+      const link = await issueCustomerLink(revision.id);
+      const code = await confirmDelivery(revision.id, link.generation, true);
+      const isDecision = scenario === "ACCEPTED" || scenario === "DECLINED";
+      if (!isDecision) {
+        assert.equal(await respondToQuotation(link.token, code, "ACCEPTED", ""), true);
+        if (scenario !== "confirm") assert.equal(await updateSalesOrder(revision.id, "confirm", "PO-FIXTURE"), true);
+        if (scenario === "deliver") assert.equal(await updateSalesOrder(revision.id, "ship", "SHIP-FIXTURE"), true);
+      }
+      const kind = isDecision ? `quote-${scenario.toLowerCase()}` : { confirm: "order-confirmed", ship: "order-shipped", deliver: "order-delivered", cancel: "order-cancelled" }[scenario];
+      const operation = () => isDecision ? respondToQuotation(link.token, code, scenario, "fixture") : updateSalesOrder(revision.id, scenario, "FIXTURE");
+      const snapshot = async () => ({
+        link: await prisma.quotationCustomerLink.findUnique({ where: { revisionId: revision.id } }),
+        order: await prisma.salesOrder.findUnique({ where: { quotationId: quote.id } }),
+        activities: await prisma.quotationActivity.findMany({ where: { quotationId: quote.id }, orderBy: { id: "asc" } }),
+        deliveries: await prisma.quotationDeliveryEvent.findMany({ where: { revisionId: revision.id }, orderBy: { id: "asc" } }),
+        notices: await prisma.mailEvent.count({ where: { kind } }),
+      });
+      const before = await snapshot();
+      await withFailure(kind, async () => {
+        await assert.rejects(operation(), /fixture_mail_enqueue_failure/);
+        assert.deepEqual(await snapshot(), before);
+      });
+      assert.equal(await operation(), true);
+      assert.equal(await operation(), false);
+      assert.equal(await prisma.mailEvent.count({ where: { kind } }), before.notices + 1);
+    });
+  }
 });
 
 test("isolated backup restores migrations, frozen revisions, decisions and audit history", () => {
@@ -416,6 +606,381 @@ test("P5 RFQ budget persists across concurrent submissions without charging a re
   assert.equal((await submit(randomUUID(),{email})).status,201);
   assert.equal((await submit(randomUUID(),{website:"filled"})).status,400);
 });
+
+
+test("mail worker retries failed delivery and records success", async () => {
+  const { Pool } = require("pg");
+  const { processNext } = await import("../scripts/mail-worker.mjs");
+
+  // Only allow this test to use the isolated PostgreSQL fixture.
+  const db = new URL(process.env.DATABASE_URL);
+  assert.equal(db.hostname, "127.0.0.1");
+  assert.equal(db.username, "fixture");
+  assert.ok(db.port && db.port !== "5432");
+
+  const pool = new Pool({
+    connectionString: process.env.DATABASE_URL,
+    max: 2,
+  });
+
+  const key = `test-retry:${randomUUID()}`;
+  const options = {
+    live: true,
+    admin: "admin@example.invalid",
+    from: "no-reply@example.invalid",
+  };
+
+  try {
+    await prisma.mailEvent.create({
+      data: {
+        key,
+        kind: "rfq-receipt",
+        reference: "TEST-RFQ",
+        recipient: "buyer@example.invalid",
+        live: true,
+      },
+    });
+
+    // Simulate an external email provider failure.
+    const failed = await processNext(pool, {
+      ...options,
+      send: async () => {
+        throw new Error("provider-503");
+      },
+    });
+
+    assert.equal(failed, true);
+
+    const pending = await prisma.mailEvent.findUniqueOrThrow({
+      where: { key },
+    });
+
+    assert.equal(pending.status, "pending");
+    assert.equal(pending.attempts, 1);
+    assert.equal(pending.lastError, "provider-503");
+    assert.equal(pending.sentAt, null);
+
+    // Advance only this synthetic task's retry time.
+    await prisma.mailEvent.update({
+      where: { key },
+      data: { dueAt: new Date(0) },
+    });
+
+    const delivered = [];
+
+    const retried = await processNext(pool, {
+      ...options,
+      send: async (idempotencyKey, message) => {
+        delivered.push({ idempotencyKey, message });
+      },
+    });
+
+    assert.equal(retried, true);
+    assert.equal(delivered.length, 1);
+    assert.equal(delivered[0].idempotencyKey, key);
+    assert.deepEqual(
+      delivered[0].message.to,
+      ["buyer@example.invalid"]
+    );
+
+    const completed = await prisma.mailEvent.findUniqueOrThrow({
+      where: { key },
+    });
+
+    assert.equal(completed.status, "accepted");
+    assert.equal(completed.attempts, 2);
+    assert.equal(completed.lastError, null);
+    assert.equal(completed.recipient, null);
+    assert.ok(completed.sentAt instanceof Date);
+
+    // Completed tasks must not be sent again.
+    assert.equal(
+      await processNext(pool, {
+        ...options,
+        send: async () => {
+          throw new Error("Unexpected extra delivery");
+        },
+      }),
+      false
+    );
+  } finally {
+    await pool.end();
+    await prisma.mailEvent.deleteMany({ where: { key } });
+  }
+});
+
+test("concurrent mail workers claim one task only once", async () => {
+  const { Pool } = require("pg");
+  const { processNext } = await import("../scripts/mail-worker.mjs");
+
+  const db = new URL(process.env.DATABASE_URL);
+  assert.equal(db.hostname, "127.0.0.1");
+  assert.equal(db.username, "fixture");
+  assert.ok(db.port && db.port !== "5432");
+
+  const pool = new Pool({
+    connectionString: process.env.DATABASE_URL,
+    max: 3,
+  });
+
+  const key = `test-concurrent:${randomUUID()}`;
+  const delivered = [];
+
+  try {
+    await prisma.mailEvent.create({
+      data: {
+        key,
+        kind: "rfq-admin",
+        reference: "TEST-CONCURRENT",
+        live: true,
+      },
+    });
+
+    const options = {
+      live: true,
+      admin: "admin@example.invalid",
+      from: "no-reply@example.invalid",
+      send: async (idempotencyKey) => {
+        delivered.push(idempotencyKey);
+
+        // Make overlapping claims more likely.
+        await new Promise((resolve) => setTimeout(resolve, 75));
+      },
+    };
+
+    // Run two workers against the same PostgreSQL task.
+    const results = await Promise.all([
+      processNext(pool, options),
+      processNext(pool, options),
+    ]);
+
+    assert.equal(results.filter(Boolean).length, 1);
+    assert.deepEqual(delivered, [key]);
+
+    const event = await prisma.mailEvent.findUniqueOrThrow({
+      where: { key },
+    });
+
+    assert.equal(event.status, "accepted");
+    assert.equal(event.attempts, 1);
+    assert.ok(event.sentAt instanceof Date);
+  } finally {
+    await pool.end();
+    await prisma.mailEvent.deleteMany({ where: { key } });
+  }
+});
+
+
+test("mail outbox rolls back with its transaction", async () => {
+  const { queueNotice } = require("../lib/mail-events.ts");
+
+  const id = randomUUID();
+  const key = `rfq-admin:${id}`;
+
+  await assert.rejects(
+    prisma.$transaction(async (tx) => {
+      await queueNotice(
+        tx,
+        "rfq-admin",
+        id,
+        "TEST-ROLLBACK"
+      );
+
+      throw new Error("forced rollback");
+    }),
+    /forced rollback/
+  );
+
+  const notice = await prisma.mailEvent.findUnique({
+    where: { key },
+  });
+
+  assert.equal(notice, null);
+});
+
+test("mail worker does not send non-live notifications", async () => {
+  const { Pool } = require("pg");
+  const { processNext } = await import("../scripts/mail-worker.mjs");
+
+  const db = new URL(process.env.DATABASE_URL);
+
+  assert.equal(db.hostname, "127.0.0.1");
+  assert.equal(db.username, "fixture");
+  assert.notEqual(db.port, "5432");
+
+  const key = `test-inactive:${randomUUID()}`;
+
+  const pool = new Pool({
+    connectionString: process.env.DATABASE_URL,
+    max: 2,
+  });
+
+  let sendCount = 0;
+
+  try {
+    await prisma.mailEvent.create({
+      data: {
+        key,
+        kind: "rfq-admin",
+        reference: "TEST-INACTIVE",
+        live: false,
+      },
+    });
+
+    const processed = await processNext(pool, {
+      live: true,
+      admin: "admin@example.invalid",
+      from: "no-reply@example.invalid",
+      send: async () => {
+        sendCount++;
+      },
+    });
+
+    assert.equal(processed, false);
+    assert.equal(sendCount, 0);
+
+    const notice = await prisma.mailEvent.findUniqueOrThrow({
+      where: { key },
+    });
+
+    assert.equal(notice.status, "pending");
+    assert.equal(notice.attempts, 0);
+    assert.equal(notice.sentAt, null);
+  } finally {
+    await pool.end();
+    await prisma.mailEvent.deleteMany({
+      where: { key },
+    });
+  }
+});
+
+test("mail worker recovers an expired lease, bounds retries and rejects malformed events", async () => {
+  const { Pool } = require("pg");
+  const { processNext } = await import("../scripts/mail-worker.mjs");
+  const pool = new Pool({ connectionString: process.env.DATABASE_URL, max: 2 });
+  const suffix = randomUUID();
+  const recovered = `test-recovered:${suffix}`;
+  const exhausted = `test-exhausted:${suffix}`;
+  const malformed = `test-malformed:${suffix}`;
+  const options = { live: true, admin: "admin@example.invalid", from: "no-reply@example.invalid" };
+  try {
+    await prisma.mailEvent.createMany({ data: [
+      { key: recovered, kind: "rfq-admin", reference: "LEASE-RECOVERY", live: true,
+        status: "processing", attempts: 1, dueAt: new Date(0) },
+      { key: exhausted, kind: "rfq-admin", reference: "RETRY-LIMIT", live: true, attempts: 7 },
+      { key: malformed, kind: "rfq-receipt", reference: "BAD-RECIPIENT", recipient: "not-an-address", live: true },
+    ] });
+    const delivered = [];
+    assert.equal(await processNext(pool, { ...options, send: async key => delivered.push(key) }), true);
+    assert.deepEqual(delivered, [recovered]);
+    assert.equal((await prisma.mailEvent.findUniqueOrThrow({ where: { key: recovered } })).status, "accepted");
+
+    await prisma.mailEvent.update({ where: { key: exhausted }, data: { dueAt: new Date(0) } });
+    assert.equal(await processNext(pool, { ...options, send: async () => { throw new Error("provider-503"); } }), true);
+    const limited = await prisma.mailEvent.findUniqueOrThrow({ where: { key: exhausted } });
+    assert.equal(limited.status, "failed");
+    assert.equal(limited.attempts, 8);
+    assert.equal(limited.lastError, "provider-503");
+
+    await prisma.mailEvent.update({ where: { key: malformed }, data: { dueAt: new Date(0) } });
+    assert.equal(await processNext(pool, { ...options, send: async () => { throw new Error("must not send"); } }), true);
+    const rejected = await prisma.mailEvent.findUniqueOrThrow({ where: { key: malformed } });
+    assert.equal(rejected.status, "failed");
+    assert.equal(rejected.lastError, "invalid-event");
+  } finally {
+    await pool.end();
+    await prisma.mailEvent.deleteMany({ where: { key: { in: [recovered, exhausted, malformed] } } });
+  }
+});
+
+test("mail worker treats provider timeout as a retry without logging provider details", async () => {
+  const { Pool } = require("pg");
+  const { processNext } = await import("../scripts/mail-worker.mjs");
+  const pool = new Pool({ connectionString: process.env.DATABASE_URL, max: 1 });
+  const key = `test-timeout:${randomUUID()}`;
+  try {
+    await prisma.mailEvent.create({ data: { key, kind: "rfq-admin", reference: "TIMEOUT", live: true } });
+    await processNext(pool, { live: true, admin: "admin@example.invalid", from: "no-reply@example.invalid",
+      send: async () => { throw new DOMException("request aborted", "AbortError"); } });
+    const event = await prisma.mailEvent.findUniqueOrThrow({ where: { key } });
+    assert.equal(event.status, "pending");
+    assert.equal(event.lastError, "send-error");
+  } finally {
+    await pool.end();
+    await prisma.mailEvent.deleteMany({ where: { key } });
+  }
+});
+
+test("mail worker executable refuses non-production and a disabled feature switch", () => {
+  const invoke = env => {
+    const result = spawn(process.execPath, ["scripts/mail-worker.mjs"], {
+      cwd: process.cwd(), windowsHide: true, env: { PATH: process.env.PATH, ...env }, stdio: "ignore",
+    });
+    return new Promise(resolve => result.once("close", code => resolve(code)));
+  };
+  return Promise.all([
+    invoke({ NODE_ENV: "test", MAIL_NOTIFICATIONS_ENABLED: "true" }),
+    invoke({ NODE_ENV: "production", MAIL_NOTIFICATIONS_ENABLED: "false" }),
+  ]).then(codes => assert.deepEqual(codes, [1, 1]));
+});
+
+
+
+test("production RFQ requires explicit enablement and HTTPS", async () => {
+  const previous = {
+    nodeEnv: process.env.NODE_ENV,
+    enabled: process.env.PRODUCTION_RFQ_ENABLED,
+    authUrl: process.env.BETTER_AUTH_URL,
+  };
+
+  const request = () =>
+    POST(
+      new Request("https://staging.example.invalid/api/inquiries", {
+        method: "POST",
+        headers: {
+          origin: "https://staging.example.invalid",
+          "content-type": "application/json",
+        },
+        body: "{invalid-json",
+      })
+    );
+
+  try {
+    process.env.NODE_ENV = "production";
+    process.env.BETTER_AUTH_URL =
+      "https://staging.example.invalid";
+
+    // Production must remain closed by default.
+    delete process.env.PRODUCTION_RFQ_ENABLED;
+    assert.equal((await request()).status, 503);
+
+    // Explicit enablement without HTTPS must fail.
+    process.env.PRODUCTION_RFQ_ENABLED = "true";
+    process.env.BETTER_AUTH_URL =
+      "http://staging.example.invalid";
+    assert.equal((await request()).status, 503);
+
+    // With HTTPS and explicit enablement,
+    // the request reaches normal JSON validation.
+    process.env.BETTER_AUTH_URL =
+      "https://staging.example.invalid";
+    assert.equal((await request()).status, 400);
+  } finally {
+    for (const [name, value] of [
+      ["NODE_ENV", previous.nodeEnv],
+      ["PRODUCTION_RFQ_ENABLED", previous.enabled],
+      ["BETTER_AUTH_URL", previous.authUrl],
+    ]) {
+      if (value === undefined) {
+        delete process.env[name];
+      } else {
+        process.env[name] = value;
+      }
+    }
+  }
+});
+
+
 
 if (process.env.VERIFY_PRODUCTION_BUILD === "1") {
   test("production readiness and restricted writes against isolated PostgreSQL", async () => {

@@ -54,3 +54,5 @@ jobs:
 
       - name: Verify isolated Linux application and restart persistence
         run: node tests/docker-smoke.mjs robotics-ci
+      - name: Verify mail worker shutdown
+        run: node tests/mail-docker-lifecycle.mjs robotics-ci

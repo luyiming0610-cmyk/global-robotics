@@ -1,5 +1,6 @@
 "use server";
 
+import { queueNotice } from "@/lib/mail-events";
 import { randomBytes } from "node:crypto";
 import { consumeBudget, subjectSlot } from "@/lib/request-budget";
 import { prisma } from "@/lib/prisma";
@@ -75,6 +76,10 @@ export async function respondToQuotation(token: string, code: string, decision: 
         AND l.decision IS NULL RETURNING l."revisionId"
     `;
     if (!rows.length) return false;
+    const revision = await tx.quotationRevision.findUniqueOrThrow({ where: { id: rows[0].revisionId },
+      select: { quotation: { select: { quotationNumber: true } } } });
+    await queueNotice(tx, decision === "ACCEPTED" ? "quote-accepted" : "quote-declined",
+      rows[0].revisionId + ":" + digest(token), revision.quotation.quotationNumber);
     await recordEvent(tx, rows[0].revisionId, decision, undefined, "Independent confirmation code");
     return true;
   });

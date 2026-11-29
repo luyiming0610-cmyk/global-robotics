@@ -85,6 +85,7 @@ export const siteConfig = {
     ],
 
     companyLinks: [
+      { label: "Privacy", href: "/privacy" },
       {
         label: "About Us",
         href: "/about",

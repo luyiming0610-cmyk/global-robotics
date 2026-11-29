@@ -105,8 +105,16 @@ function RFQFormContent() {
   const [submitStatus, setSubmitStatus] =
     useState<SubmitStatus>(null);
 
-  // Fetch only published, non-demo products.
-  // Never use the old hardcoded demo catalog.
+  const [accepting, setAccepting] = useState(false);
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch("/api/inquiries", { cache: "no-store", signal: controller.signal })
+      .then(async response => response.ok && (await response.json()).accepting === true)
+      .then(value => { if (!controller.signal.aborted) setAccepting(value); })
+      .catch(() => {});
+    return () => controller.abort();
+  }, []);
+
   useEffect(() => {
     let controller = new AbortController();
     manualSelection.current = null;
@@ -756,18 +764,18 @@ function RFQFormContent() {
               </div>
             </fieldset>
 
-            {/* Submit */}
+            <p className="text-sm text-slate-600">We use your contact and project details to respond to this enquiry. <Link className="underline" href="/privacy">Privacy notice</Link></p>
             <div className="border-t border-slate-200 pt-8">
               <button
                 type="submit"
                 disabled={
-                  process.env.NODE_ENV === "production" ||
+                  !accepting ||
                   catalogStatus === "loading" || !selection || isSubmitting ||
                   submitStatus?.type === "success"
                 }
                 className="inline-flex w-full items-center justify-center rounded-xl bg-blue-600 px-8 py-4 text-sm font-bold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
               >
-                {process.env.NODE_ENV === "production" ? "Online inquiries unavailable" : isSubmitting
+                {!accepting ? "Online inquiries unavailable" : isSubmitting
                   ? "Submitting…"
                   : submitStatus?.type === "success"
                     ? "Inquiry Saved"

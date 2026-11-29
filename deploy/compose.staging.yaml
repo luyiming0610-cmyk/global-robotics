@@ -1,0 +1,8 @@
+services:
+  web:
+    image: ${STAGING_IMAGE:?Set the immutable staging release tag}
+    build:
+      args:
+        PUBLIC_SITE_ORIGIN: ""
+    environment:
+      PUBLIC_SITE_ORIGIN: ""

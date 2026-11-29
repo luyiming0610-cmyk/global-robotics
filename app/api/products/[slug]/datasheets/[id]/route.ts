@@ -1,6 +1,6 @@
 
-import { readFile } from "node:fs/promises";
-import { mediaPath } from "@/lib/media-path";
+import { readMedia } from "@/lib/read-media";
+
 
 import { connection, NextResponse } from "next/server";
 
@@ -103,9 +103,7 @@ export async function GET(
   }
 
   try {
-    const file = await readFile(
-      mediaPath(media.path)
-    );
+    const file = await readMedia(media.path);
 
     const downloadName = (
       media.originalName ?? "product-datasheet.pdf"
@@ -119,7 +117,7 @@ export async function GET(
       ? downloadName
       : `${downloadName}.pdf`;
 
-    return new Response(new Uint8Array(file), {
+    return new Response(file, {
       status: 200,
       headers: {
         "Content-Type": "application/pdf",

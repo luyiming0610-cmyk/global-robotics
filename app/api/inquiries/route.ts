@@ -1,3 +1,5 @@
+import { connection } from "next/server";
+import { queueNotice } from "@/lib/mail-events";
 import { createHash } from "node:crypto";
 
 import { boundedBody } from "@/lib/bounded-body";
@@ -38,30 +40,21 @@ function validEmail(email: string): boolean {
   );
 }
 
-/**
- * POST /api/inquiries
- *
- * Local B2B RFQ submission.
- *
- * Product validation now uses PostgreSQL,
- * not the old hardcoded demo catalog.
- *
- * Only published, non-demo products
- * can be linked to an inquiry.
- *
- * Custom projects are allowed without
- * an existing product.
- *
- * Production submission is disabled
- * until additional security and
- * operational controls are ready.
- */
+function acceptingInquiries() {
+  if (process.env.NODE_ENV !== "production") return true;
+  const url = process.env.BETTER_AUTH_URL;
+  return process.env.PRODUCTION_RFQ_ENABLED === "true" && !!url && URL.canParse(url) && new URL(url).protocol === "https:";
+}
+
+export async function GET() {
+  await connection();
+  return NextResponse.json({ accepting: acceptingInquiries() }, { headers: { "Cache-Control": "no-store" } });
+}
+
 export async function POST(
   request: Request
 ) {
-  if (
-    process.env.NODE_ENV === "production"
-  ) {
+  if (!acceptingInquiries()) {
     return NextResponse.json(
       {
         success: false,
@@ -74,8 +67,12 @@ export async function POST(
 
   try {
     const origin = request.headers.get("origin");
-    if (origin && origin !== new URL(process.env.BETTER_AUTH_URL || request.url).origin) {
+    if ((!origin && process.env.NODE_ENV === "production") || origin && origin !== new URL(process.env.BETTER_AUTH_URL || request.url).origin) {
       return NextResponse.json({ success: false, error: "Invalid request origin." }, { status: 403 });
+    }
+    if (process.env.NODE_ENV === "production" &&
+        request.headers.get("content-type")?.split(";")[0].trim().toLowerCase() !== "application/json") {
+      return NextResponse.json({ success: false, error: "Expected JSON." }, { status: 415 });
     }
     if (!await consumeBudget(prisma, "rfq:requests", 240, 60) ||
         !await consumeBudget(prisma, "rfq:source:" + clientSlot(request), 90, 60)) {
@@ -349,7 +346,7 @@ export async function POST(
           application,
           message:
             message || null,
-          source: "WEBSITE_DEMO",
+          source: process.env.NODE_ENV === "production" ? "WEBSITE" : "WEBSITE_DEMO",
 
           items: {
             create: [
@@ -384,6 +381,9 @@ export async function POST(
           createdAt: true,
         },
       });
+      const reference = formatRfqReference(inquiry.referenceSeq, inquiry.createdAt);
+      await queueNotice(tx, "rfq-admin", inquiry.id, reference);
+      await queueNotice(tx, "rfq-receipt", inquiry.id, reference, email);
       return { inquiry, code: 201 } as const;
     }, { isolationLevel: "ReadCommitted" });
 

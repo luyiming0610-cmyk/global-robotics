@@ -1,6 +1,6 @@
-import { readFile } from "node:fs/promises";
+import { readMedia } from "@/lib/read-media";
 import { auth } from "@/lib/auth";
-import { mediaPath } from "@/lib/media-path";
+
 import { prisma } from "@/lib/prisma";
 
 export async function GET(request: Request, { params }: { params: Promise<{name: string}> }) {
@@ -16,8 +16,8 @@ export async function GET(request: Request, { params }: { params: Promise<{name:
     if (!session || session.user.banned || !String(session.user.role).split(",").some(r => r.trim() === "admin")) return missing();
   }
   try {
-    const file = await readFile(mediaPath(path.slice(1)));
+    const file = await readMedia(path.slice(1));
     const ext = name.split(".").pop()!.toLowerCase();
-    return new Response(new Uint8Array(file), { headers: { ...headers, "Content-Type": "image/" + (ext === "jpg" ? "jpeg" : ext) } });
+    return new Response(file, { headers: { ...headers, "Content-Type": "image/" + (ext === "jpg" ? "jpeg" : ext) } });
   } catch { return missing(); }
 }

@@ -41,6 +41,28 @@ const pages = [
   ["products", "Product Catalog"], ["products/[slug]", fixture.name],
   ["showcase", "Automation Concepts"], ["rfq", "Request a Quote"],
 ];
+
+test("privacy contact is shown only for valid configured email", async () => {
+  const Page = require("../app/(site)/privacy/page.tsx").default;
+  const previous = process.env.PRIVACY_CONTACT_EMAIL;
+  try {
+    for (const [email, visible] of [["privacy@example.invalid", true], ["bad address", false], ["", false], ["x@example.invalid\nInjected", false], ["<x>@example.invalid", false]]) {
+      process.env.PRIVACY_CONTACT_EMAIL = email;
+      const stream = await renderToReadableStream(createElement(Page));
+      await stream.allReady;
+      const html = await new Response(stream).text();
+      assert.equal(html.includes("mailto:"), visible);
+      if (visible) assert.ok(html.includes("mailto:privacy@example.invalid"));
+    }
+    delete process.env.PRIVACY_CONTACT_EMAIL;
+    const stream = await renderToReadableStream(createElement(Page));
+    await stream.allReady;
+    assert.ok(!(await new Response(stream).text()).includes("mailto:"));
+  } finally {
+    if (previous === undefined) delete process.env.PRIVACY_CONTACT_EMAIL;
+    else process.env.PRIVACY_CONTACT_EMAIL = previous;
+  }
+});
 for (const [route, heading] of pages) {
   test(`public page /${route} renders its heading`, async () => {
     const Page = require(`../app/(site)/${route}/page.tsx`).default;

@@ -493,3 +493,20 @@ model RequestBudget {
 
   @@map("request_budgets")
 }
+
+model MailEvent {
+  key       String    @id
+  kind      String
+  reference String
+  recipient String?
+  live      Boolean
+  status    String    @default("pending")
+  attempts  Int       @default(0)
+  createdAt DateTime  @default(now()) @db.Timestamptz(3)
+  dueAt     DateTime  @default(now()) @db.Timestamptz(3)
+  sentAt    DateTime? @db.Timestamptz(3)
+  lastError String?
+
+  @@index([live, status, dueAt])
+  @@map("mail_events")
+}

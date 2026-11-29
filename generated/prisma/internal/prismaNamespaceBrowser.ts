@@ -70,7 +70,8 @@ export const ModelName = {
   Session: 'Session',
   Account: 'Account',
   Verification: 'Verification',
-  RequestBudget: 'RequestBudget'
+  RequestBudget: 'RequestBudget',
+  MailEvent: 'MailEvent'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -382,6 +383,23 @@ export const RequestBudgetScalarFieldEnum = {
 } as const
 
 export type RequestBudgetScalarFieldEnum = (typeof RequestBudgetScalarFieldEnum)[keyof typeof RequestBudgetScalarFieldEnum]
+
+
+export const MailEventScalarFieldEnum = {
+  key: 'key',
+  kind: 'kind',
+  reference: 'reference',
+  recipient: 'recipient',
+  live: 'live',
+  status: 'status',
+  attempts: 'attempts',
+  createdAt: 'createdAt',
+  dueAt: 'dueAt',
+  sentAt: 'sentAt',
+  lastError: 'lastError'
+} as const
+
+export type MailEventScalarFieldEnum = (typeof MailEventScalarFieldEnum)[keyof typeof MailEventScalarFieldEnum]
 
 
 export const SortOrder = {
