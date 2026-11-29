@@ -13,7 +13,7 @@ Use Node.js 24 LTS, npm and PostgreSQL 17. From the repository root:
 
 ## Verification
 
-Provide PostgreSQL 17 command-line tools in `PG_BIN` and a Chrome or Chromium executable in `CHROMIUM_PATH`. Tests create their own database cluster and browser fixture. Run as a non-root user. From a clean checkout generate Prisma Client first.
+Provide PostgreSQL 17 command-line tools in `PG_BIN` and a Chrome or Chromium executable in `CHROMIUM_PATH`. For quotation PDF tests, use Python 3.12 on `PATH` and install the reader with `python -m pip install pypdf==6.14.2`. Tests create their own database cluster and browser fixture. Run as a non-root user. From a clean checkout generate Prisma Client first.
 
 ```sh
 npm test

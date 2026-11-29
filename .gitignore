@@ -49,3 +49,4 @@ next-env.d.ts
 *.dump
 /playwright-report/
 /test-results/
+/AGENTS.md
