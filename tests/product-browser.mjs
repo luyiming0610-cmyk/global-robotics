@@ -89,10 +89,10 @@ export async function verifyProductWorkflow(prisma, registerCleanup) {
       await admin.setViewportSize({ width, height: 900 });
       assert.ok(await admin.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "analytics overflow " + width);
       const cards = admin.locator("section").filter({ has: admin.getByRole("heading", { name: /^(RFQs Received|Quotations Created|Pending Approvals|Orders Confirmed|RFQ-to-Order Conversion|Published Products|Active Markets|Order Value)$/ }) });
-      assert.equal(await cards.count(), 8);
-      const first = await cards.nth(0).boundingBox();
-      const nextRow = await cards.nth(columns).boundingBox();
-      assert.ok(nextRow.y > first.y, "analytics KPI columns " + width);
+      await cards.nth(7).waitFor({ state: "visible" });
+      const positions = await cards.evaluateAll(elements => elements.map(element => element.getBoundingClientRect().y));
+      assert.equal(positions.length, 8);
+      assert.ok(positions[columns] > positions[0], "analytics KPI columns " + width);
     }
     await admin.getByLabel("Period").selectOption("7");
     await admin.getByRole("button", { name: "Apply" }).click();
