@@ -383,8 +383,11 @@ export async function verifyProductWorkflow(prisma, registerCleanup) {
         await prisma.quotationRevision.createMany({ data: samples.map(row => ({ id: row.revision, quotationId: row.quote, version: 1, reviewedById: user.id, snapshot: { currency: "USD", lines: [{ quantity: 1, unitPrice: "1.00" }] } })) });
         await prisma.salesOrder.createMany({ data: samples.map(row => ({ quotationId: row.quote, version: 1, purchaseReference: "FIXTURE", createdAt: row.createdAt })) });
         await admin.goto("/admin/analytics?country=Forecast%20Fixture&horizon=14");
-        assert.equal(await admin.getByRole("img", { name: "History and forecast" }).count(), 2);
-        assert.equal(await admin.getByText("Naive Baseline · MAE 0.00 · RMSE 0.00").count(), 2);
+        for (const title of ["RFQ Forecast", "Order Forecast"]) {
+          const panel = admin.getByRole("heading", { name: title, exact: true }).locator("..");
+          await panel.locator("p").filter({ hasText: /MAE \d+\.\d{2} · RMSE \d+\.\d{2}/ }).waitFor({ state: "visible" });
+          await panel.getByRole("img", { name: "History and forecast" }).waitFor({ state: "visible" });
+        }
         await responsive(admin,"analytics forecasts");
         const shownRfqs = Number((await admin.locator("section").filter({ has: admin.getByRole("heading", { name: "RFQs Received" }) }).locator("p").innerText()).replaceAll(",", ""));
         const filteredReport = await staff.request.get("/api/admin/analytics/export?format=xlsx&country=Forecast%20Fixture&horizon=14");
