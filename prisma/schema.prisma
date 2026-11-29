@@ -1,0 +1,495 @@
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// =====================================
+// ENUMS
+// =====================================
+
+enum InquiryStatus {
+  NEW
+  REVIEWING
+  QUOTED
+  CLOSED
+}
+
+enum FollowUpChannel {
+  EMAIL
+  PHONE
+  WHATSAPP
+  MEETING
+  OTHER
+}
+
+enum ProductMediaKind {
+  IMAGE
+  DATASHEET
+}
+
+enum QuotationStatus {
+  DRAFT
+  READY
+  SENT
+  CANCELLED
+}
+
+enum QuotationApprovalStatus {
+  PENDING
+  INTERNAL_APPROVED
+  REJECTED
+  WITHDRAWN
+}
+
+// Fixed business responsibilities.
+// This is separate from Better Auth's
+// administrator role.
+enum QuotationApprovalRole {
+  REQUESTER
+  REVIEWER
+}
+
+// =====================================
+// PRODUCT CATALOG
+// =====================================
+
+model Product {
+  id               String  @id @default(uuid()) @db.Uuid
+  slug             String  @unique
+  modelCode        String  @unique
+  name             String
+  category         String
+  shortDescription String?
+
+  description         String? @db.Text
+  applications        Json?
+  highlights          Json?
+  specifications      Json?
+  technicalAttributes Json?
+
+  visual   String?
+  imageUrl String? @db.Text
+  featured Boolean @default(false)
+
+  isDemo      Boolean @default(false)
+  isPublished Boolean @default(false)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  inquiryItems InquiryItem[]
+  media        ProductMedia[]
+
+  @@map("products")
+}
+
+model ProductMedia {
+  id        String @id @default(uuid()) @db.Uuid
+  productId String @db.Uuid
+
+  kind         ProductMediaKind
+  path         String @db.Text
+  originalName String?
+  mimeType     String
+  sizeBytes    Int
+  sortOrder    Int @default(0)
+
+  createdAt DateTime @default(now())
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([productId, kind, sortOrder])
+  @@map("product_media")
+}
+
+// =====================================
+// COMPANY AND CONTACT
+// =====================================
+
+model Company {
+  id      String @id @default(uuid()) @db.Uuid
+  name    String
+  country String
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  contacts  Contact[]
+  inquiries Inquiry[]
+
+  @@map("companies")
+}
+
+model Contact {
+  id        String  @id @default(uuid()) @db.Uuid
+  companyId String  @db.Uuid
+  fullName  String
+  email     String
+  phone     String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  company   Company   @relation(fields: [companyId], references: [id])
+  inquiries Inquiry[]
+
+  @@index([companyId])
+  @@index([email])
+  @@map("contacts")
+}
+
+// =====================================
+// RFQ AND INQUIRIES
+// =====================================
+
+model Inquiry {
+  id           String        @id @default(uuid()) @db.Uuid
+  submissionKey  String? @unique @db.Uuid
+  submissionHash String? @db.Char(64)
+  referenceSeq Int           @unique @default(autoincrement())
+  companyId    String        @db.Uuid
+  contactId    String        @db.Uuid
+  status       InquiryStatus @default(NEW)
+
+  industry         String?
+  purchaseTimeline String?
+  application      String  @db.Text
+  message          String? @db.Text
+  source           String  @default("WEBSITE")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  company Company @relation(fields: [companyId], references: [id])
+  contact Contact @relation(fields: [contactId], references: [id])
+
+  items     InquiryItem[]
+  followUps InquiryFollowUp[]
+  quotation Quotation?
+
+  @@index([companyId])
+  @@index([contactId])
+  @@index([status, createdAt])
+  @@map("inquiries")
+}
+
+model InquiryItem {
+  id        String  @id @default(uuid()) @db.Uuid
+  inquiryId String  @db.Uuid
+  productId String? @db.Uuid
+
+  modelSnapshot       String?
+  productNameSnapshot String?
+  quantity            Int @default(1)
+
+  inquiry Inquiry @relation(fields: [inquiryId], references: [id], onDelete: Cascade)
+  product Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+
+  @@index([inquiryId])
+  @@index([productId])
+  @@map("inquiry_items")
+}
+
+model InquiryFollowUp {
+  id        String @id @default(uuid()) @db.Uuid
+  inquiryId String @db.Uuid
+  authorId  String
+
+  channel        FollowUpChannel @default(OTHER)
+  note           String          @db.Text
+  nextFollowUpOn DateTime?       @db.Date
+
+  createdAt DateTime @default(now())
+
+  inquiry Inquiry @relation(fields: [inquiryId], references: [id], onDelete: Cascade)
+  author  User    @relation(fields: [authorId], references: [id], onDelete: Restrict)
+
+  @@index([inquiryId, createdAt])
+  @@index([authorId])
+  @@index([nextFollowUpOn])
+  @@map("inquiry_follow_ups")
+}
+
+// =====================================
+// QUOTATIONS
+// =====================================
+
+model Quotation {
+  id        String @id @default(uuid()) @db.Uuid
+  inquiryId String @unique @db.Uuid
+
+  quotationNumber String @unique
+  status          QuotationStatus @default(DRAFT)
+
+  currency      String @default("USD")
+  incoterm      String?
+  deliveryPlace String?
+  leadTime      String?
+  paymentTerms  String?
+  validUntil    DateTime? @db.Date
+
+  notes String? @db.Text
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  inquiry Inquiry @relation(fields: [inquiryId], references: [id], onDelete: Cascade)
+
+  lines      QuotationLine[]
+  revisions  QuotationRevision[]
+  activities QuotationActivity[]
+
+  @@index([status, createdAt])
+  @@map("quotations")
+}
+
+model QuotationLine {
+  id          String @id @default(uuid()) @db.Uuid
+  quotationId String @db.Uuid
+
+  position    Int @default(0)
+  modelCode   String?
+  description String
+  quantity    Int @default(1)
+  unitPrice   Decimal? @db.Decimal(14, 2)
+
+  quotation Quotation @relation(fields: [quotationId], references: [id], onDelete: Cascade)
+
+  @@index([quotationId, position])
+  @@map("quotation_lines")
+}
+
+// =====================================
+// IMMUTABLE QUOTATION REVISIONS
+// =====================================
+
+model QuotationRevision {
+  id          String @id @default(uuid()) @db.Uuid
+  quotationId String @db.Uuid
+  version     Int
+
+  snapshot     Json
+  reviewedById String
+
+  createdAt DateTime @default(now())
+
+  quotation Quotation @relation(fields: [quotationId], references: [id], onDelete: Cascade)
+
+  reviewedBy User @relation("QuotationRevisionReviewer", fields: [reviewedById], references: [id], onDelete: Restrict)
+
+  orders SalesOrder[]
+  customerLink QuotationCustomerLink?
+  approval QuotationApproval?
+
+  @@unique([quotationId, version])
+  @@index([reviewedById])
+  @@map("quotation_revisions")
+}
+
+enum OrderStatus {
+  CONFIRMED
+  SHIPPED
+  DELIVERED
+  CANCELLED
+}
+
+model SalesOrder {
+  id                Int @id @default(autoincrement())
+  quotationId       String @unique @db.Uuid
+  version           Int
+  purchaseReference String @db.VarChar(120)
+  status            OrderStatus @default(CONFIRMED)
+  shipmentReference String? @db.VarChar(120)
+  createdAt         DateTime @default(now()) @db.Timestamptz(3)
+  shippedAt         DateTime? @db.Timestamptz(3)
+  deliveredAt       DateTime? @db.Timestamptz(3)
+  revision          QuotationRevision @relation(fields: [quotationId, version], references: [quotationId, version], onDelete: Restrict, onUpdate: Restrict)
+
+  @@map("sales_orders")
+}
+
+model QuotationCustomerLink {
+  revisionId String @id @db.Uuid
+  tokenHash  String @unique @db.Char(64)
+  expiresAt  DateTime @db.Timestamptz(3)
+  revokedAt  DateTime? @db.Timestamptz(3)
+  deliveredAt DateTime? @db.Timestamptz(3)
+  viewedAt DateTime? @db.Timestamptz(3)
+  confirmationHash String? @db.Char(64)
+  decision String?
+  decidedAt DateTime? @db.Timestamptz(3)
+  reason String?
+  events QuotationDeliveryEvent[]
+  revision   QuotationRevision @relation(fields: [revisionId], references: [id], onDelete: Cascade)
+
+  @@map("quotation_customer_links")
+}
+
+model QuotationDeliveryEvent {
+  id Int @id @default(autoincrement())
+  revisionId String @db.Uuid
+  action String
+  actorId String?
+  detail String?
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  link QuotationCustomerLink @relation(fields: [revisionId], references: [revisionId], onDelete: Restrict)
+  @@index([revisionId, id])
+  @@map("quotation_delivery_events")
+}
+
+model QuotationActivity {
+  id          String @id @default(uuid()) @db.Uuid
+  quotationId String @db.Uuid
+  actorId     String
+
+  action  String
+  details String? @db.Text
+
+  createdAt DateTime @default(now())
+
+  quotation Quotation @relation(fields: [quotationId], references: [id], onDelete: Cascade)
+
+  actor User @relation("QuotationActivityActor", fields: [actorId], references: [id], onDelete: Restrict)
+
+  @@index([quotationId, createdAt])
+  @@index([actorId])
+  @@map("quotation_activities")
+}
+
+// =====================================
+// INTERNAL QUOTATION APPROVAL
+// =====================================
+
+model QuotationApproval {
+  id String @id @default(uuid()) @db.Uuid
+
+  revisionId String @unique @db.Uuid
+
+  status QuotationApprovalStatus @default(PENDING)
+
+  requestedById String
+  reviewedById  String?
+
+  requestNote  String? @db.Text
+  decisionNote String? @db.Text
+
+  requestedAt DateTime @default(now())
+  decidedAt   DateTime?
+
+  revision QuotationRevision @relation(fields: [revisionId], references: [id], onDelete: Restrict)
+
+  requestedBy User @relation("ApprovalRequester", fields: [requestedById], references: [id], onDelete: Restrict)
+
+  reviewedBy User? @relation("ApprovalReviewer", fields: [reviewedById], references: [id], onDelete: Restrict)
+
+  @@index([status, requestedAt])
+  @@index([requestedById])
+  @@index([reviewedById])
+  @@map("quotation_approvals")
+}
+
+// =====================================
+// BETTER AUTH USERS
+// =====================================
+
+model User {
+  id            String  @id
+  name          String
+  email         String  @unique
+  emailVerified Boolean @default(false)
+  image         String?
+
+  // General administrator access.
+  role String? @default("user")
+
+  // Business-specific quotation permission.
+  // NULL means no quotation approval role.
+  quotationApprovalRole QuotationApprovalRole?
+
+  banned     Boolean? @default(false)
+  banReason  String?
+  banExpires DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  sessions  Session[]
+  accounts  Account[]
+  followUps InquiryFollowUp[]
+
+  reviewedQuotationRevisions QuotationRevision[] @relation("QuotationRevisionReviewer")
+  quotationActivities       QuotationActivity[] @relation("QuotationActivityActor")
+
+  approvalRequests  QuotationApproval[] @relation("ApprovalRequester")
+  approvalDecisions QuotationApproval[] @relation("ApprovalReviewer")
+
+  @@map("user")
+}
+
+model Session {
+  id        String   @id
+  expiresAt DateTime
+  token     String   @unique
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  ipAddress      String?
+  userAgent      String?
+  impersonatedBy String?
+  userId         String
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("session")
+}
+
+model Account {
+  id         String @id
+  accountId  String
+  providerId String
+  userId     String
+
+  accessToken          String?   @db.Text
+  refreshToken         String?   @db.Text
+  idToken              String?   @db.Text
+  accessTokenExpiresAt DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                String?
+  password             String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("account")
+}
+
+model Verification {
+  id         String   @id
+  identifier String
+  value      String   @db.Text
+  expiresAt  DateTime
+
+  createdAt DateTime? @default(now())
+  updatedAt DateTime? @updatedAt
+
+  @@index([identifier])
+  @@map("verification")
+}
+
+model RequestBudget {
+  bucket String @id @db.VarChar(64)
+  hits Int
+  expires DateTime @db.Timestamptz(6)
+
+  @@map("request_budgets")
+}

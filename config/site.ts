@@ -1,31 +1,110 @@
 
+/**
+ * Global Robotics
+ * Central website configuration
+ *
+ * English-first B2B industrial automation website.
+ * Actual suppliers and published products must be verified.
+ */
+
 export const siteConfig = {
-  // Internal project name
   projectName: "Global Robotics",
 
-  // Public brand name: to be confirmed
-  brandName: "YOUR BRAND",
+  brandName: "Global Robotics",
 
-  // Website information
   description:
-    "A B2B website concept for industrial robotics and automation solutions.",
+    "Industrial robotics, equipment specifications and automation project enquiries.",
 
-  // Language configuration
   defaultLocale: "en",
+
   supportedLocales: ["en", "zh-CN"],
 
-  // Main navigation
   navigation: [
-    { label: "Home", href: "/" },
-    { label: "Products", href: "/products" },
-    { label: "Industries", href: "/industries" },
-    { label: "Solutions", href: "/solutions" },
-    { label: "About Us", href: "/about" },
+    {
+      label: "Home",
+      href: "/",
+    },
+    {
+      label: "Products",
+      href: "/products",
+    },
+    {
+      label: "Concepts", 
+      href: "/showcase" 
+      },
+    {
+      label: "Solutions",
+      href: "/solutions",
+    },
+    {
+      label: "Industries",
+      href: "/industries",
+    },
+    {
+      label: "About",
+      href: "/about",
+    },
+    {
+      label: "Contact",
+      href: "/contact",
+    },
   ],
 
-  // Primary call to action
   primaryCta: {
     label: "Request a Quote",
-    href: "/contact",
+    href: "/rfq",
+  },
+
+  footer: {
+    description:
+      "Product availability and specifications are subject to supplier confirmation.",
+
+    copyright: "Global Robotics",
+
+    productLinks: [
+      {
+        label: "Industrial Robot Arms",
+        href: "/products?category=robotic-arms",
+      },
+      {
+        label: "Collaborative Robots",
+        href: "/products?category=collaborative-robots",
+      },
+      {
+        label: "Autonomous Mobile Robots",
+        href: "/products?category=mobile-robots",
+      },
+      {
+        label: "Machine Vision",
+        href: "/products?category=machine-vision",
+      },
+      {
+        label: "Automation Systems",
+        href: "/products?category=automation-cells",
+      },
+    ],
+
+    companyLinks: [
+      {
+        label: "About Us",
+        href: "/about",
+      },
+      {
+        label: "Solutions",
+        href: "/solutions",
+      },
+      {
+        label: "Industries",
+        href: "/industries",
+      },
+      {
+        label: "Contact",
+        href: "/contact",
+      },
+      {
+        label: "Request a Quote",
+        href: "/rfq",
+      },
+    ],
   },
 } as const;

@@ -1,0 +1,66 @@
+
+import type { ReactNode } from "react";
+import { Suspense } from "react";
+
+import { prisma } from "@/lib/prisma";
+import { requireAdmin } from "@/lib/require-admin";
+import ProductMediaManager from "@/components/admin/ProductMediaManager";
+
+async function ProductMediaTools() {
+  await requireAdmin();
+
+  const products = await prisma.product.findMany({
+    where: { isPublished: false },
+    select: {
+      id: true,
+      slug: true,
+      name: true,
+      modelCode: true,
+      imageUrl: true,
+      isDemo: true,
+      media: {
+        select: {
+          id: true,
+          kind: true,
+          path: true,
+          originalName: true,
+          sortOrder: true,
+        },
+        orderBy: [
+          { kind: "asc" },
+          { sortOrder: "asc" },
+          { createdAt: "asc" },
+        ],
+      },
+    },
+    orderBy: { createdAt: "desc" },
+    take: 100,
+  });
+
+  return <ProductMediaManager products={products} />;
+}
+
+export default function ProductsLayout({
+  children,
+}: {
+  children: ReactNode;
+}) {
+  return (
+    <>
+      <Suspense
+        fallback={
+          <div
+            role="status"
+            className="bg-blue-50 p-5 text-center text-sm text-slate-600"
+          >
+            Loading media tools...
+          </div>
+        }
+      >
+        <ProductMediaTools />
+      </Suspense>
+
+      {children}
+    </>
+  );
+}

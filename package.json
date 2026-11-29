@@ -3,15 +3,27 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "test": "node --require tsx/cjs --test tests/*.test.mjs",
     "dev": "next dev",
     "build": "next build",
+    "build:local": "node scripts/build-local.mjs",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "prestart": "node --env-file-if-exists=.env scripts/check-runtime.mjs",
+    "test:production": "node --require tsx/cjs --test --test-name-pattern=\"production readiness\" tests/production-smoke.mjs"
   },
   "dependencies": {
+    "@better-auth/prisma-adapter": "^1.7.19",
+    "@prisma/adapter-pg": "^7.10.0",
+    "@prisma/client": "7.10.1",
+    "better-auth": "^1.7.19",
+    "dotenv": "^18.0.10",
     "next": "16.4.5",
+    "pg": "^8.23.1",
+    "playwright-core": "^1.65.0",
     "react": "19.3.0",
-    "react-dom": "19.3.0"
+    "react-dom": "19.3.0",
+    "sharp": "^0.35.5"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "^4",
@@ -20,7 +32,9 @@
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.4.5",
+    "prisma": "7.10.1",
     "tailwindcss": "^4",
+    "tsx": "^4.23.15",
     "typescript": "^5"
   }
 }

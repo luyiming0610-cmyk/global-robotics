@@ -1,0 +1,51 @@
+name: Application checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: windows-2025
+    timeout-minutes: 25
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Locate PostgreSQL 17 and Chrome
+        shell: pwsh
+        run: |
+          $pg = Join-Path $env:ProgramFiles 'PostgreSQL/17/bin'
+          $browser = Join-Path $env:ProgramFiles 'Google/Chrome/Application/chrome.exe'
+          if (!(Test-Path "$pg/initdb.exe") -or !(Test-Path $browser)) { throw "PostgreSQL 17 and Chrome required" }
+          "PG_BIN=$pg" >> $env:GITHUB_ENV
+          "CHROMIUM_PATH=$browser" >> $env:GITHUB_ENV
+      - run: npx --no-install prisma generate
+        env:
+          DATABASE_URL: postgresql://build@127.0.0.1:1/build_only
+      - name: Verify committed Prisma Client matches the schema
+        shell: pwsh
+        run: |
+          $changes = git status --porcelain --untracked-files=all -- generated/prisma
+          if ($LASTEXITCODE -ne 0 -or $changes) { throw "Regenerate and commit the Prisma Client before delivery." }
+      - run: npm test
+      - run: npx tsc --noEmit
+      - run: npm run lint
+      - run: npm run build:local
+      - run: npm run test:production
+
+  linux-image:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build deployment image
+        run: docker build --tag robotics-ci .
+      - name: Check container user and runtime binaries
+        run: docker run --rm --entrypoint sh robotics-ci -ec 'test "$(id -u)" != 0 && test -r "$PRIVATE_MEDIA_ROOT" && "$CHROMIUM_PATH" --version && node --version'
+
+      - name: Verify isolated Linux application and restart persistence
+        run: node tests/docker-smoke.mjs robotics-ci

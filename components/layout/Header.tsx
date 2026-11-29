@@ -1,19 +1,22 @@
 
 import Link from "next/link";
+
 import { siteConfig } from "@/config/site";
+import MobileNavigation from "./MobileNavigation";
+import GlobalSearch from "@/components/layout/GlobalSearch";
 
 export default function Header() {
   return (
     <header className="sticky top-0 z-50 w-full border-b border-slate-200/80 bg-white/95 backdrop-blur-md">
-      <div className="mx-auto flex h-20 max-w-[var(--container-width)] items-center justify-between px-5 sm:px-8 lg:px-10">
+      <div className="mx-auto flex min-h-20 w-full max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
 
-        {/* Brand Logo */}
+        {/* Brand */}
         <Link
           href="/"
-          aria-label={`${siteConfig.brandName} home`}
-          className="flex shrink-0 items-center gap-3"
+          aria-label={`${siteConfig.brandName} homepage`}
+          className="flex min-w-0 shrink-0 items-center gap-3"
         >
-          <span className="flex size-11 items-center justify-center rounded-lg bg-brand-navy text-white shadow-sm">
+          <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-[#102A43] text-white shadow-sm">
             <svg
               viewBox="0 0 40 40"
               fill="none"
@@ -34,12 +37,9 @@ export default function Header() {
             </svg>
           </span>
 
-          <span className="flex flex-col leading-tight">
-            <span className="text-sm font-bold tracking-wider text-brand-navy">
+          <span className="flex min-w-0 flex-col leading-tight">
+            <span className="text-sm font-bold tracking-wide text-[#102A43]">
               {siteConfig.brandName}
-            </span>
-            <span className="mt-1 text-[9px] font-semibold tracking-[0.18em] text-slate-500">
-              INDUSTRIAL AUTOMATION
             </span>
           </span>
         </Link>
@@ -47,77 +47,49 @@ export default function Header() {
         {/* Desktop Navigation */}
         <nav
           aria-label="Main navigation"
-          className="hidden items-center gap-7 lg:flex"
+          className="hidden items-center gap-6 xl:flex"
         >
           {siteConfig.navigation.map((item) => (
             <Link
               key={item.href}
               href={item.href}
-              className="text-sm font-medium text-slate-600 transition-colors hover:text-brand-blue"
+              className="whitespace-nowrap text-sm font-medium text-[#102A43] transition-colors hover:text-blue-600"
             >
               {item.label}
             </Link>
           ))}
         </nav>
 
-        {/* Desktop CTA */}
-        <Link
-          href={siteConfig.primaryCta.href}
-          className="hidden items-center gap-2 rounded-md bg-brand-blue px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-blue-700 lg:inline-flex"
-        >
-          {siteConfig.primaryCta.label}
-          <span aria-hidden="true">→</span>
-        </Link>
+        {/* Search / CTA / Mobile Menu */}
+        <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+          <GlobalSearch />
 
-        {/* Mobile Navigation */}
-        <details className="relative lg:hidden">
-          <summary
-            aria-label="Toggle navigation menu"
-            className="flex size-11 cursor-pointer list-none items-center justify-center rounded-md border border-slate-200 text-brand-navy [&::-webkit-details-marker]:hidden"
+          <Link
+            href={siteConfig.primaryCta.href}
+            className="hidden items-center gap-2 whitespace-nowrap rounded-lg bg-blue-600 px-5 py-3 text-sm font-semibold transition hover:bg-blue-700 xl:inline-flex"
+            style={{ color: "#ffffff" }}
           >
+            {siteConfig.primaryCta.label}
+
             <svg
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
               strokeWidth="2"
-              className="size-6"
+              className="size-4"
               aria-hidden="true"
             >
               <path
-                d="M4 7H20M4 12H20M4 17H20"
+                d="M5 12H19M12 5L19 12L12 19"
                 strokeLinecap="round"
+                strokeLinejoin="round"
               />
             </svg>
-          </summary>
+          </Link>
 
-          <div className="absolute right-0 top-[calc(100%+0.75rem)] w-[min(20rem,calc(100vw-2.5rem))] rounded-xl border border-slate-200 bg-white p-4 shadow-xl">
-            <nav
-              aria-label="Mobile navigation"
-              className="flex flex-col"
-            >
-              {siteConfig.navigation.map((item) => (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className="rounded-md px-3 py-3 text-sm font-medium text-slate-700 hover:bg-slate-50 hover:text-brand-blue"
-                >
-                  {item.label}
-                </Link>
-              ))}
-            </nav>
-
-            <div className="mt-3 border-t border-slate-100 pt-3">
-              <Link
-                href={siteConfig.primaryCta.href}
-                className="flex items-center justify-center gap-2 rounded-md bg-brand-blue px-4 py-3 text-sm font-semibold text-white hover:bg-blue-700"
-              >
-                {siteConfig.primaryCta.label}
-                <span aria-hidden="true">→</span>
-              </Link>
-            </div>
-          </div>
-        </details>
-
+          {/* Mobile / Tablet Navigation */}
+          <MobileNavigation />
+        </div>
       </div>
     </header>
   );

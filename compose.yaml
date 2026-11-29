@@ -1,0 +1,28 @@
+services:
+  web:
+    build:
+      context: .
+      args:
+        PUBLIC_SITE_ORIGIN: ${PUBLIC_SITE_ORIGIN:-}
+    init: true
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      DATABASE_URL: ${DATABASE_URL:?Set a database URL reachable from the container}
+      BETTER_AUTH_URL: ${BETTER_AUTH_URL:?Set the external HTTPS origin}
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?Supply a random secret}
+      PUBLIC_SITE_ORIGIN: ${PUBLIC_SITE_ORIGIN:-}
+    volumes:
+      - private-media:/srv/media:ro
+    security_opt:
+      - no-new-privileges:true
+      - seccomp=./deploy/chromium-seccomp.json
+    shm_size: 256mb
+    logging:
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  private-media:

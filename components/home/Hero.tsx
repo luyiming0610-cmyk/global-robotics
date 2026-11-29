@@ -1,9 +1,9 @@
+import Link from "next/link";
 
 export default function Hero() {
   return (
     <section className="relative isolate overflow-hidden bg-brand-navy text-white">
 
-      {/* Background decoration */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 -z-10"
@@ -33,68 +33,35 @@ export default function Hero() {
         }}
       />
 
-      {/* Main content */}
-      <div className="mx-auto grid min-h-[680px] max-w-[var(--container-width)] items-center gap-12 px-5 py-20 sm:px-8 lg:grid-cols-2 lg:px-10 lg:py-24">
+      <div className="mx-auto grid max-w-[var(--container-width)] items-center gap-12 px-5 py-20 sm:px-8 lg:grid-cols-2 lg:px-10 lg:py-16">
 
-        {/* Left content */}
         <div className="relative z-10 max-w-2xl">
 
-          <div className="mb-8 flex items-center gap-3">
-            <span className="h-px w-10 bg-blue-400" />
-            <span className="text-xs font-bold tracking-[0.22em] text-blue-300">
-              ENGINEERING THE FUTURE
-            </span>
-          </div>
-
           <h1 className="text-4xl font-bold leading-[1.12] tracking-tight sm:text-5xl lg:text-6xl xl:text-7xl">
-            Intelligent
-            <span className="block text-blue-400">
-              Automation.
-            </span>
-            Built for What’s Next.
+            Industrial Robotics <span className="block text-blue-400">and Automation</span>
           </h1>
 
-          <p className="mt-8 max-w-xl text-base leading-8 text-slate-300 sm:text-lg">
-            Advanced robotics and industrial automation
-            solutions designed to improve productivity,
-            enhance precision, and move your business forward.
-          </p>
-
-          {/* Action buttons */}
           <div className="mt-10 flex flex-wrap gap-4">
 
-            <a
-              href="#capabilities"
+            <Link
+              href="/products"
               className="inline-flex items-center gap-3 rounded-md bg-brand-blue px-7 py-4 text-sm font-semibold text-white transition-all hover:-translate-y-0.5 hover:bg-blue-500"
             >
-              Explore Solutions
+              Product catalog
               <span aria-hidden="true">→</span>
-            </a>
+            </Link>
 
-            <a
-              href="#approach"
+            <Link
+              href="/rfq"
               className="inline-flex items-center gap-3 rounded-md border border-slate-500 px-7 py-4 text-sm font-semibold text-white transition-colors hover:border-blue-400 hover:text-blue-300"
             >
-              Discover Our Approach
-            </a>
+              Request a quote
+            </Link>
 
-          </div>
-
-          <div className="mt-14 flex flex-wrap gap-x-8 gap-y-4 border-t border-white/15 pt-7">
-            <span className="text-xs font-semibold tracking-wider text-slate-300">
-              PRECISION ENGINEERING
-            </span>
-            <span className="text-xs font-semibold tracking-wider text-slate-300">
-              SMART AUTOMATION
-            </span>
-            <span className="text-xs font-semibold tracking-wider text-slate-300">
-              INDUSTRIAL SOLUTIONS
-            </span>
           </div>
 
         </div>
 
-        {/* Right visual */}
         <div className="relative mx-auto w-full max-w-xl">
 
           <div className="absolute -inset-5 rounded-full bg-blue-500/10 blur-3xl" />
@@ -210,23 +177,6 @@ export default function Hero() {
               </svg>
 
               {/* Technical label */}
-              <div className="absolute left-5 top-5 rounded border border-blue-300/20 bg-[#0B1F33]/80 px-3 py-2 backdrop-blur-md">
-                <span className="block text-[9px] tracking-[0.2em] text-blue-300">
-                  TECHNOLOGY
-                </span>
-                <span className="mt-1 block text-xs font-semibold text-white">
-                  Industrial Robotics
-                </span>
-              </div>
-
-              <div className="absolute bottom-5 right-5 rounded border border-white/15 bg-[#0B1F33]/80 px-3 py-2 backdrop-blur-md">
-                <span className="block text-[9px] tracking-[0.2em] text-slate-400">
-                  ENGINEERED FOR
-                </span>
-                <span className="mt-1 block text-xs font-semibold text-white">
-                  Performance
-                </span>
-              </div>
 
             </div>
           </div>
