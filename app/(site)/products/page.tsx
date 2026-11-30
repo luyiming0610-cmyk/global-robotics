@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 
 import { prisma } from "@/lib/prisma";
-import { requireAdmin } from "@/lib/require-admin";
+import { requirePermission } from "@/lib/require-admin";
 import { PRODUCT_CATEGORIES } from "@/types/product";
 import ProductArtwork from "@/components/products/ProductArtwork";
 
@@ -75,7 +75,7 @@ async function CatalogContent({
   const preview = params.preview === "1";
 
   if (preview) {
-    await requireAdmin();
+    await requirePermission("products.manage");
   }
 
   const q =

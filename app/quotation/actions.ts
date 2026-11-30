@@ -4,11 +4,11 @@ import { queueNotice } from "@/lib/mail-events";
 import { randomBytes } from "node:crypto";
 import { consumeBudget, subjectSlot } from "@/lib/request-budget";
 import { prisma } from "@/lib/prisma";
-import { requireAdmin } from "@/lib/require-admin";
+import { requirePermission } from "@/lib/require-admin";
 import { approved, digest, openQuotation, recordEvent, validId, validToken } from "@/lib/quotation-delivery";
 
 export async function issueCustomerLink(revisionId: string) {
-  const session = await requireAdmin();
+  const session = await requirePermission("sales.manage");
   if (!validId(revisionId)) return null;
   const token = randomBytes(32).toString("base64url");
   return prisma.$transaction(async tx => {
@@ -31,7 +31,7 @@ export async function issueCustomerLink(revisionId: string) {
 }
 
 export async function revokeCustomerLink(revisionId: string) {
-  const session = await requireAdmin();
+  const session = await requirePermission("sales.manage");
   if (!validId(revisionId)) return;
   await prisma.$transaction(async tx => {
     const result = await tx.quotationCustomerLink.updateMany({
@@ -48,7 +48,7 @@ export async function readCustomerQuotation(token: string) {
 // Staff attest delivery and independently verify the named buyer via a trusted callback.
 // The separate, single-use credential never appears in the quotation URL.
 export async function confirmDelivery(revisionId: string, expectedHash: string, attested: boolean) {
-  const session = await requireAdmin();
+  const session = await requirePermission("sales.manage");
   if (!validId(revisionId) || attested !== true || typeof expectedHash !== "string" || !/^[a-f0-9]{64}$/.test(expectedHash)) return null;
   const code = randomBytes(16).toString("hex");
   return prisma.$transaction(async tx => {

@@ -7,7 +7,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { prisma } from "@/lib/prisma";
-import { requireAdmin } from "@/lib/require-admin";
+import { requirePermission } from "@/lib/require-admin";
 
 import {
   priceToCents,
@@ -221,7 +221,7 @@ async function ApprovalContent({
   params,
   searchParams,
 }: Props) {
-  const session = await requireAdmin();
+  const session = await requirePermission("sales.manage");
 
   const [{ id }, query] = await Promise.all([
     params,

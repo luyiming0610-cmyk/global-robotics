@@ -81,8 +81,38 @@ export async function verifyProductWorkflow(prisma, registerCleanup) {
       headers: { origin: base }, data: { email: user.email, password },
     });
     assert.equal(login.status(), 200, "administrator sign-in");
+    const deniedRoleEndpoint = await staff.request.post("/api/auth/admin/set-role", { headers: { origin: base }, data: { userId: user.id, role: "admin" } });
+    assert.equal(deniedRoleEndpoint.status(), 404);
     const admin = await staff.newPage();
     const page = await buyer.newPage();
+    await admin.setViewportSize({ width: 1440, height: 900 });
+    await admin.goto("/admin");
+    await admin.getByRole("button", { name: "Collapse sidebar" }).click();
+    await admin.waitForFunction(() => Math.abs(document.querySelector("aside").getBoundingClientRect().width - 64) < 1);
+    await admin.getByRole("button", { name: "Products", exact: true }).click();
+    assert.ok(await admin.getByRole("navigation", { name: "Admin navigation" }).getByRole("link", { name: "Products", exact: true }).isVisible());
+    await admin.reload();
+    await admin.waitForFunction(() => Math.abs(document.querySelector("aside").getBoundingClientRect().width - 64) < 1);
+    await admin.getByRole("button", { name: "Expand sidebar" }).click();
+    await admin.waitForFunction(() => Math.abs(document.querySelector("aside").getBoundingClientRect().width - 240) < 1);
+    await admin.setViewportSize({ width: 390, height: 900 });
+    await admin.getByRole("button", { name: "Open navigation", exact: true }).click();
+    assert.ok(await admin.getByRole("navigation", { name: "Admin navigation" }).last().getByRole("button", { name: "System" }).isVisible());
+    await admin.getByRole("button", { name: "Close navigation", exact: true }).last().click();
+    const productUser = await prisma.user.create({ data: { id: randomUUID(), name: "QA Product", email: "product-role@example.invalid", role: "product_manager", emailVerified: true } });
+    await prisma.account.create({ data: { id: randomUUID(), userId: productUser.id, accountId: productUser.id, providerId: "credential", password: await hashPassword(password) } });
+    const productStaff = await browser.newContext({ baseURL: base });
+    assert.equal((await productStaff.request.post("/api/auth/sign-in/email", { headers: { origin: base }, data: { email: productUser.email, password } })).status(), 200);
+    const productPage = await productStaff.newPage();
+    await productPage.goto("/admin");
+    await productPage.waitForURL("**/admin/products");
+    assert.equal(await productPage.getByRole("navigation", { name: "Admin navigation" }).getByText("System", { exact: true }).count(), 0);
+    await productPage.goto("/admin/system/users");
+    await productPage.waitForURL(base + "/");
+    assert.equal(await productPage.getByRole("heading", { name: "Users & Roles" }).count(), 0);
+    const forbiddenExport = await productStaff.request.get("/api/admin/analytics/export?format=csv", { maxRedirects: 0 });
+    assert.equal(forbiddenExport.status(), 307);
+    await productStaff.close();
     await admin.goto("/admin/analytics");
     await admin.getByRole("heading", { name: "Analytics", exact: true }).waitFor();
     for (const [width, columns] of [[390, 1], [768, 2], [1440, 4]]) {
@@ -144,7 +174,7 @@ export async function verifyProductWorkflow(prisma, registerCleanup) {
     await page.getByRole("navigation",{name:"Mobile navigation"}).getByRole("link",{name:"Products",exact:true}).click();
     await page.waitForURL("**/products");
     assert.equal(await page.locator("header details[open]").count(),0);
-    for (const route of ["/admin","/admin/products","/admin/customers","/admin/inquiries","/admin/work-queue","/admin/analytics","/admin/orders"]) {
+    for (const route of ["/admin","/admin/products","/admin/customers","/admin/inquiries","/admin/work-queue","/admin/analytics","/admin/orders","/admin/system/users"]) {
       const res = await admin.goto(route);
       assert.match(res.headers()["x-robots-tag"],/noindex/);
       await admin.locator("main h1").first().waitFor();

@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import OrderControls from "@/components/admin/OrderControls";
 import { prisma } from "@/lib/prisma";
-import { requireAdmin } from "@/lib/require-admin";
+import { requirePermission } from "@/lib/require-admin";
 import { readSnapshot, subtotalLabel } from "@/lib/quotation-snapshot";
 import { formatQuotationMoney, priceToCents } from "@/lib/quotation-review";
 import { formatRfqReference } from "@/lib/rfq-reference";
@@ -12,7 +12,7 @@ type Props = { params: Promise<{ id: string }> };
 const date = (value: Date) => value.toISOString().slice(0,19).replace("T"," ") + " UTC";
 
 async function Detail({ params }: Props) {
-  await requireAdmin();
+  await requirePermission("sales.manage");
   const { id } = await params;
   if (!/^[1-9]\d{0,9}$/.test(id) || Number(id) > 2147483647) notFound();
   const order = await prisma.salesOrder.findUnique({ where: { id: Number(id) }, include: {

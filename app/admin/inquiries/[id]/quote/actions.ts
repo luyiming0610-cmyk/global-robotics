@@ -4,7 +4,7 @@
 import { revalidatePath } from "next/cache";
 
 import { prisma } from "@/lib/prisma";
-import { requireAdmin } from "@/lib/require-admin";
+import { requirePermission } from "@/lib/require-admin";
 import { formatRfqReference } from "@/lib/rfq-reference";
 import { getQuotationReviewIssues } from "@/lib/quotation-review";
 
@@ -223,7 +223,7 @@ export async function saveQuotation(
   _previous: SaveQuotationState,
   formData: FormData
 ): Promise<SaveQuotationState> {
-  await requireAdmin();
+  await requirePermission("sales.manage");
 
   const inquiryId = formData.get("inquiryId");
 

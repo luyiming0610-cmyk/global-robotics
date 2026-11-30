@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 
 import { prisma } from "@/lib/prisma";
-import { requireAdmin } from "@/lib/require-admin";
+import { requirePermission } from "@/lib/require-admin";
 import { getServerTimestamp } from "@/lib/server-timestamp";
 
 export const metadata: Metadata = {
@@ -87,7 +87,7 @@ function stageStyle(stage: Stage) {
 async function WorkQueueContent({
   searchParams,
 }: Props) {
-  await requireAdmin();
+  await requirePermission("crm.manage");
 
   const params = await searchParams;
   const rawView = Array.isArray(params.view)

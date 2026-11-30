@@ -1130,3 +1130,55 @@ if (process.env.VERIFY_PRODUCTION_BUILD === "1") {
     } finally { stop(); stopBrowserFixture = undefined; }
   });
 }
+
+test("administrator roles are assigned atomically and enforce module permissions", async () => {
+  const { hasAdminPermission } = require("../lib/admin-permissions.ts");
+  const { createUser, changeUserRole } = require("../app/admin/system/users/actions.ts");
+  const actor = await prisma.user.create({data:{id:randomUUID(),name:"Role admin",email:`role-${randomUUID()}@example.invalid`,role:"admin"}});
+  session = {user:{id:actor.id,role:"admin"}};
+  const form = new FormData();
+  form.set("name", "Synthetic employee"); form.set("email", `employee-${randomUUID()}@example.invalid`);
+  form.set("password", "synthetic-password-012345"); form.set("role", "product_manager");
+  await createUser(form);
+  const target = await prisma.user.findUniqueOrThrow({where:{email:form.get("email")}});
+  assert.equal(target.role, "product_manager");
+  assert.ok((await prisma.account.findFirstOrThrow({where:{userId:target.id}})).password);
+  assert.equal(hasAdminPermission(target.role, "products.manage"), true);
+  assert.equal(hasAdminPermission(target.role, "users.manage"), false);
+  assert.equal(hasAdminPermission(target.role, "sales.manage"), false);
+  assert.equal(hasAdminPermission("user", "analytics.view"), false);
+  assert.equal(hasAdminPermission("constructor", "users.manage"), false);
+  const change = new FormData(); change.set("userId",target.id); change.set("role","sales"); change.set("approval","REQUESTER");
+  await changeUserRole(change);
+  const updated = await prisma.user.findUniqueOrThrow({where:{id:target.id}});
+  assert.equal(updated.role,"sales"); assert.equal(updated.quotationApprovalRole,"REQUESTER");
+  assert.equal(await prisma.adminRoleAudit.count({where:{targetId:target.id}}),2);
+  await changeUserRole(change);
+  assert.equal(await prisma.adminRoleAudit.count({where:{targetId:target.id}}),2);
+  change.set("userId",actor.id);
+  await assert.rejects(changeUserRole(change));
+  session={user:{id:target.id,role:"sales"}}; change.set("userId",actor.id); change.set("role","admin");
+  await assert.rejects(changeUserRole(change));
+  assert.equal((await prisma.user.findUniqueOrThrow({where:{id:actor.id}})).role,"admin");
+});
+
+
+test("account disable and restore revoke sessions and audit privileged changes", async () => {
+  const { setUserDisabled } = require("../app/admin/system/users/actions.ts");
+  const actor = await prisma.user.create({data:{id:randomUUID(),name:"Security admin",email:`sec-${randomUUID()}@example.invalid`,role:"admin"}});
+  const target = await prisma.user.create({data:{id:randomUUID(),name:"Synthetic account",email:`sec-${randomUUID()}@example.invalid`,role:"sales"}});
+  await prisma.session.create({data:{id:randomUUID(),token:randomUUID(),userId:target.id,expiresAt:new Date(Date.now()+60000)}});
+  const form = new FormData(); form.set("userId",target.id); form.set("operation","disable");
+  session={user:{id:target.id,role:"sales"}}; await assert.rejects(setUserDisabled(form));
+  session={user:{id:actor.id,role:"admin"}}; await setUserDisabled(form);
+  assert.equal((await prisma.user.findUniqueOrThrow({where:{id:target.id}})).banned,true);
+  assert.equal(await prisma.session.count({where:{userId:target.id}}),0);
+  assert.equal(await prisma.adminRoleAudit.count({where:{targetId:target.id}}),1);
+  await setUserDisabled(form); assert.equal(await prisma.adminRoleAudit.count({where:{targetId:target.id}}),1);
+  form.set("operation","restore"); await setUserDisabled(form);
+  assert.equal((await prisma.user.findUniqueOrThrow({where:{id:target.id}})).banned,false);
+  assert.equal(await prisma.adminRoleAudit.count({where:{targetId:target.id}}),2);
+  form.set("userId",actor.id); form.set("operation","disable"); await assert.rejects(setUserDisabled(form));
+  session={user:{id:target.id,role:"sales",banned:true}};
+  await assert.rejects(require("../lib/require-admin.ts").requirePermission("crm.manage"));
+});

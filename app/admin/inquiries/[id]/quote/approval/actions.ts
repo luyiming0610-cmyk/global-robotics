@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { prisma } from "@/lib/prisma";
-import { requireAdmin } from "@/lib/require-admin";
+import { requirePermission } from "@/lib/require-admin";
 
 const UUID_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -145,7 +145,7 @@ function validSnapshotDate(snapshot: unknown) {
 export async function requestQuotationApproval(
   formData: FormData
 ) {
-  const session = await requireAdmin();
+  const session = await requirePermission("sales.manage");
 
   const inquiryId = getId(formData, "inquiryId");
   const revisionId = getId(formData, "revisionId");
@@ -279,7 +279,7 @@ export async function requestQuotationApproval(
 export async function decideQuotationApproval(
   formData: FormData
 ) {
-  const session = await requireAdmin();
+  const session = await requirePermission("sales.manage");
 
   const inquiryId = getId(formData, "inquiryId");
   const revisionId = getId(formData, "revisionId");
@@ -466,7 +466,7 @@ export async function decideQuotationApproval(
 export async function withdrawQuotationApproval(
   formData: FormData
 ) {
-  const session = await requireAdmin();
+  const session = await requirePermission("sales.manage");
 
   const inquiryId = getId(formData, "inquiryId");
   const revisionId = getId(formData, "revisionId");

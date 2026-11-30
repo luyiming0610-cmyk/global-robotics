@@ -3,6 +3,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
 import { auth } from "@/lib/auth";
+import { hasAdminPermission, type AdminPermission } from "@/lib/admin-permissions";
 
 /**
  * Server-side administrator access control.
@@ -29,5 +30,16 @@ export async function requireAdmin() {
     redirect("/");
   }
 
+  return session;
+}
+
+export async function requirePermission(permission: AdminPermission) {
+  const session = await auth.api.getSession({ headers: await headers() });
+  if (!session || session.user.banned) redirect("/admin/login");
+  if (!hasAdminPermission(session.user.role, permission)) {
+    if (permission === "dashboard.view" && hasAdminPermission(session.user.role, "products.manage")) redirect("/admin/products");
+    if (permission === "dashboard.view" && hasAdminPermission(session.user.role, "analytics.view")) redirect("/admin/analytics");
+    redirect("/");
+  }
   return session;
 }

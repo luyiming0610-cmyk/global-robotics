@@ -6,7 +6,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { prisma } from "@/lib/prisma";
-import { requireAdmin } from "@/lib/require-admin";
+import { requirePermission } from "@/lib/require-admin";
 import { PRODUCT_CATEGORIES } from "@/types/product";
 import ProductGallery from "@/components/products/ProductGallery";
 
@@ -113,7 +113,7 @@ async function ProductContent({
   const preview = query.preview === "1";
 
   if (preview) {
-    await requireAdmin();
+    await requirePermission("products.manage");
   }
 
   const product = await loadProduct(slug, preview);

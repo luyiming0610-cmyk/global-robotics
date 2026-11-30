@@ -4,7 +4,8 @@ import { Suspense } from "react";
 import Link from "next/link";
 
 import { prisma } from "@/lib/prisma";
-import { requireAdmin } from "@/lib/require-admin";
+import { requirePermission } from "@/lib/require-admin";
+import { hasAdminPermission } from "@/lib/admin-permissions";
 import { formatRfqReference } from "@/lib/rfq-reference";
 import SignOutButton from "@/components/admin/SignOutButton";
 
@@ -144,7 +145,7 @@ function getStatusStyle(status: string): string {
 }
 
 async function DashboardContent() {
-  await requireAdmin();
+  const session = await requirePermission("dashboard.view");
 
   const [
     totalInquiries,
@@ -361,7 +362,7 @@ async function DashboardContent() {
             aria-label="Admin modules"
             className="grid auto-rows-fr grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
           >
-            {modules.map((module) => (
+            {modules.filter((module) => hasAdminPermission(session.user.role, module.code === "PRD" ? "products.manage" : module.code === "BI" ? "analytics.view" : module.code === "SO" ? "sales.manage" : "crm.manage")).map((module) => (
               <Link
                 key={module.code}
                 href={module.href}

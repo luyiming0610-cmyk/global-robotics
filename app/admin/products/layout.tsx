@@ -3,11 +3,11 @@ import type { ReactNode } from "react";
 import { Suspense } from "react";
 
 import { prisma } from "@/lib/prisma";
-import { requireAdmin } from "@/lib/require-admin";
+import { requirePermission } from "@/lib/require-admin";
 import ProductMediaManager from "@/components/admin/ProductMediaManager";
 
 async function ProductMediaTools() {
-  await requireAdmin();
+  await requirePermission("products.manage");
 
   const products = await prisma.product.findMany({
     where: { isPublished: false },

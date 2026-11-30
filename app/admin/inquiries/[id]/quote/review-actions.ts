@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { prisma } from "@/lib/prisma";
-import { requireAdmin } from "@/lib/require-admin";
+import { requirePermission } from "@/lib/require-admin";
 import { getQuotationReviewIssues } from "@/lib/quotation-review";
 
 const UUID_RE =
@@ -44,7 +44,7 @@ function refresh(id: string) {
 export async function markQuotationReady(
   formData: FormData
 ) {
-  const session = await requireAdmin();
+  const session = await requirePermission("sales.manage");
   const inquiryId = getInquiryId(formData);
 
   if (!inquiryId) {
@@ -224,7 +224,7 @@ export async function markQuotationReady(
 export async function reopenQuotationDraft(
   formData: FormData
 ) {
-  const session = await requireAdmin();
+  const session = await requirePermission("sales.manage");
   const inquiryId = getInquiryId(formData);
 
   if (!inquiryId) {

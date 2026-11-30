@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
-import { requireAdmin } from "@/lib/require-admin";
+import { requirePermission } from "@/lib/require-admin";
 import { getProductInput, getPublicationIssues, getText, isUniqueConstraintError, uuidPattern } from "@/lib/admin-product-input";
 
 /**
@@ -12,7 +12,7 @@ import { getProductInput, getPublicationIssues, getText, isUniqueConstraintError
 export async function createProduct(
   formData: FormData
 ) {
-  await requireAdmin();
+  await requirePermission("products.manage");
 
   const input = getProductInput(formData);
 
@@ -56,7 +56,7 @@ export async function createProduct(
 export async function updateProduct(
   formData: FormData
 ) {
-  await requireAdmin();
+  await requirePermission("products.manage");
 
   const id = getText(formData, "id");
   const input = getProductInput(formData);
@@ -108,7 +108,7 @@ export async function updateProduct(
 export async function changeProductPublication(
   formData: FormData
 ) {
-  await requireAdmin();
+  await requirePermission("products.manage");
 
   const id = getText(formData, "id");
   const action = getText(formData, "publicationAction");

@@ -2,12 +2,12 @@
 
 import { queueNotice } from "@/lib/mail-events";
 import { prisma } from "@/lib/prisma";
-import { requireAdmin } from "@/lib/require-admin";
+import { requirePermission } from "@/lib/require-admin";
 import { validId } from "@/lib/quotation-delivery";
 import { getSubtotal, readSnapshot } from "@/lib/quotation-snapshot";
 
 export async function updateSalesOrder(revisionId: string, operation: string, reference: string) {
-  const session = await requireAdmin();
+  const session = await requirePermission("sales.manage");
   if (!validId(revisionId) || typeof reference !== "string" || reference.length > 120 ||
       !["confirm", "ship", "deliver", "cancel"].includes(operation)) return false;
   const value = reference.trim();

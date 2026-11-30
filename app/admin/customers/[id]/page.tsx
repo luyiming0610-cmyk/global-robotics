@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 import { prisma } from "@/lib/prisma";
-import { requireAdmin } from "@/lib/require-admin";
+import { requirePermission } from "@/lib/require-admin";
 import { formatRfqReference } from "@/lib/rfq-reference";
 
 export const metadata: Metadata = {
@@ -53,7 +53,7 @@ function dateLabel(value: Date) {
 }
 
 async function CustomerProfile({ params, searchParams }: Props) {
-  await requireAdmin();
+  await requirePermission("crm.manage");
 
   const { id } = await params;
 

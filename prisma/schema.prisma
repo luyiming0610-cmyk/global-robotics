@@ -510,3 +510,16 @@ model MailEvent {
   @@index([live, status, dueAt])
   @@map("mail_events")
 }
+
+// Auditable administrator role assignments.
+model AdminRoleAudit {
+  id        String   @id @default(uuid()) @db.Uuid
+  actorId   String
+  targetId  String
+  oldRole   String
+  newRole   String
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  @@index([targetId, createdAt])
+  @@map("admin_role_audits")
+}

@@ -1,3 +1,4 @@
+import { hasAdminPermission } from "@/lib/admin-permissions";
 import { readMedia } from "@/lib/read-media";
 import { auth } from "@/lib/auth";
 
@@ -13,7 +14,7 @@ export async function GET(request: Request, { params }: { params: Promise<{name:
     OR: [{ imageUrl: path }, { media: { some: { kind: "IMAGE", path } } }] }, select: { id: true } });
   if (!publicProduct) {
     const session = await auth.api.getSession({ headers: request.headers });
-    if (!session || session.user.banned || !String(session.user.role).split(",").some(r => r.trim() === "admin")) return missing();
+    if (!session || session.user.banned || !hasAdminPermission(session.user.role, "products.manage")) return missing();
   }
   try {
     const file = await readMedia(path.slice(1));

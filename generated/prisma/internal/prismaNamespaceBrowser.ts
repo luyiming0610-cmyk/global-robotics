@@ -71,7 +71,8 @@ export const ModelName = {
   Account: 'Account',
   Verification: 'Verification',
   RequestBudget: 'RequestBudget',
-  MailEvent: 'MailEvent'
+  MailEvent: 'MailEvent',
+  AdminRoleAudit: 'AdminRoleAudit'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -400,6 +401,18 @@ export const MailEventScalarFieldEnum = {
 } as const
 
 export type MailEventScalarFieldEnum = (typeof MailEventScalarFieldEnum)[keyof typeof MailEventScalarFieldEnum]
+
+
+export const AdminRoleAuditScalarFieldEnum = {
+  id: 'id',
+  actorId: 'actorId',
+  targetId: 'targetId',
+  oldRole: 'oldRole',
+  newRole: 'newRole',
+  createdAt: 'createdAt'
+} as const
+
+export type AdminRoleAuditScalarFieldEnum = (typeof AdminRoleAuditScalarFieldEnum)[keyof typeof AdminRoleAuditScalarFieldEnum]
 
 
 export const SortOrder = {

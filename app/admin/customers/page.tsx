@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 
 import { prisma } from "@/lib/prisma";
-import { requireAdmin } from "@/lib/require-admin";
+import { requirePermission } from "@/lib/require-admin";
 import { formatRfqReference } from "@/lib/rfq-reference";
 
 export const metadata: Metadata = {
@@ -65,7 +65,7 @@ function formatDate(date: Date) {
 async function CustomerDirectory({
   searchParams,
 }: PageProps) {
-  await requireAdmin();
+  await requirePermission("crm.manage");
 
   const params = await searchParams;
 

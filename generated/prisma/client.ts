@@ -146,3 +146,8 @@ export type RequestBudget = Prisma.RequestBudgetModel
  * 
  */
 export type MailEvent = Prisma.MailEventModel
+/**
+ * Model AdminRoleAudit
+ * 
+ */
+export type AdminRoleAudit = Prisma.AdminRoleAuditModel

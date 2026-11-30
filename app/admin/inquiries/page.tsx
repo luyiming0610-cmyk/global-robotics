@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 
 import { prisma } from "@/lib/prisma";
-import { requireAdmin } from "@/lib/require-admin";
+import { requirePermission } from "@/lib/require-admin";
 import { formatRfqReference } from "@/lib/rfq-reference";
 import SignOutButton from "@/components/admin/SignOutButton";
 
@@ -43,7 +43,7 @@ function getStatusStyle(status: string): string {
 }
 
 async function InquiryListContent() {
-  await requireAdmin();
+  await requirePermission("crm.manage");
 
   const [totalCount, inquiries] = await Promise.all([
     prisma.inquiry.count(),

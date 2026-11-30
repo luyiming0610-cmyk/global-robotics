@@ -1,3 +1,4 @@
+import { hasAdminPermission } from "@/lib/admin-permissions";
 import { mediaPath } from "@/lib/media-path";
 import { boundedBody } from "@/lib/bounded-body";
 
@@ -93,13 +94,7 @@ async function checkAdmin(
       );
     }
 
-    const roles = String(
-      session.user.role ?? ""
-    )
-      .split(",")
-      .map((role) => role.trim());
-
-    if (!roles.includes("admin")) {
+    if (!hasAdminPermission(session.user.role, "products.manage")) {
       return json(
         {
           success: false,

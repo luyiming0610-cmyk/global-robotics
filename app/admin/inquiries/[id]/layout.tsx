@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 
-import { requireAdmin } from "@/lib/require-admin";
+import { requirePermission } from "@/lib/require-admin";
 import InquiryWorkspaceTabs from "@/components/admin/InquiryWorkspaceTabs";
 
 type Props = {
@@ -21,7 +21,7 @@ async function ProtectedTabs({
 }: {
   params: Props["params"];
 }) {
-  await requireAdmin();
+  await requirePermission("crm.manage");
 
   const { id } = await params;
 

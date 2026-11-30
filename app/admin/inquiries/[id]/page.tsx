@@ -7,7 +7,7 @@ import { notFound, redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 
 import { prisma } from "@/lib/prisma";
-import { requireAdmin } from "@/lib/require-admin";
+import { requirePermission } from "@/lib/require-admin";
 import { formatRfqReference } from "@/lib/rfq-reference";
 import SignOutButton from "@/components/admin/SignOutButton";
 
@@ -76,7 +76,7 @@ function formatDay(date: Date): string {
 async function updateInquiryStatus(formData: FormData) {
   "use server";
 
-  await requireAdmin();
+  await requirePermission("crm.manage");
 
   const inquiryId = formData.get("inquiryId");
   const nextStatus = formData.get("status");
@@ -120,7 +120,7 @@ async function updateInquiryStatus(formData: FormData) {
 async function createFollowUp(formData: FormData) {
   "use server";
 
-  const session = await requireAdmin();
+  const session = await requirePermission("crm.manage");
 
   const inquiryId = formData.get("inquiryId");
   const rawChannel = formData.get("channel");
@@ -212,7 +212,7 @@ async function InquiryDetailContent({
   searchParams,
 }: PageProps) {
   // Authenticate before reading customer records.
-  await requireAdmin();
+  await requirePermission("crm.manage");
 
   const { id } = await params;
   const { followup } = await searchParams;

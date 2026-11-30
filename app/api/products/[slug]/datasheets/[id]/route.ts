@@ -1,3 +1,4 @@
+import { hasAdminPermission } from "@/lib/admin-permissions";
 
 import { readMedia } from "@/lib/read-media";
 
@@ -72,16 +73,10 @@ export async function GET(
         headers: request.headers,
       });
 
-      const roles = String(
-        session?.user.role ?? ""
-      )
-        .split(",")
-        .map((role) => role.trim());
-
       if (
         !session ||
         session.user.banned ||
-        !roles.includes("admin")
+        !hasAdminPermission(session.user.role, "products.manage")
       ) {
         return unavailable();
       }

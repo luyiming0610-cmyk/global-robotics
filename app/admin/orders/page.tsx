@@ -3,14 +3,14 @@ import { Suspense } from "react";
 import { Prisma } from "@/generated/prisma/client";
 import { OrderStatus } from "@/generated/prisma/enums";
 import { prisma } from "@/lib/prisma";
-import { requireAdmin } from "@/lib/require-admin";
+import { requirePermission } from "@/lib/require-admin";
 import { readSnapshot, subtotalLabel } from "@/lib/quotation-snapshot";
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 const pageSize = 10;
 
 async function Orders({ searchParams }: Props) {
-  await requireAdmin();
+  await requirePermission("sales.manage");
   const params = await searchParams;
   const q = typeof params.q === "string" ? params.q.trim().slice(0,120) : "";
   const status = Object.values(OrderStatus).find(value => value === params.status);

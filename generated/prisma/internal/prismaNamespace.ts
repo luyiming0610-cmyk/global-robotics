@@ -417,7 +417,8 @@ export const ModelName = {
   Account: 'Account',
   Verification: 'Verification',
   RequestBudget: 'RequestBudget',
-  MailEvent: 'MailEvent'
+  MailEvent: 'MailEvent',
+  AdminRoleAudit: 'AdminRoleAudit'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -433,7 +434,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "product" | "productMedia" | "company" | "contact" | "inquiry" | "inquiryItem" | "inquiryFollowUp" | "quotation" | "quotationLine" | "quotationRevision" | "salesOrder" | "quotationCustomerLink" | "quotationDeliveryEvent" | "quotationActivity" | "quotationApproval" | "user" | "session" | "account" | "verification" | "requestBudget" | "mailEvent"
+    modelProps: "product" | "productMedia" | "company" | "contact" | "inquiry" | "inquiryItem" | "inquiryFollowUp" | "quotation" | "quotationLine" | "quotationRevision" | "salesOrder" | "quotationCustomerLink" | "quotationDeliveryEvent" | "quotationActivity" | "quotationApproval" | "user" | "session" | "account" | "verification" | "requestBudget" | "mailEvent" | "adminRoleAudit"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1991,6 +1992,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    AdminRoleAudit: {
+      payload: Prisma.$AdminRoleAuditPayload<ExtArgs>
+      fields: Prisma.AdminRoleAuditFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.AdminRoleAuditFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminRoleAuditPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.AdminRoleAuditFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminRoleAuditPayload>
+        }
+        findFirst: {
+          args: Prisma.AdminRoleAuditFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminRoleAuditPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.AdminRoleAuditFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminRoleAuditPayload>
+        }
+        findMany: {
+          args: Prisma.AdminRoleAuditFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminRoleAuditPayload>[]
+        }
+        create: {
+          args: Prisma.AdminRoleAuditCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminRoleAuditPayload>
+        }
+        createMany: {
+          args: Prisma.AdminRoleAuditCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.AdminRoleAuditCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminRoleAuditPayload>[]
+        }
+        delete: {
+          args: Prisma.AdminRoleAuditDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminRoleAuditPayload>
+        }
+        update: {
+          args: Prisma.AdminRoleAuditUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminRoleAuditPayload>
+        }
+        deleteMany: {
+          args: Prisma.AdminRoleAuditDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.AdminRoleAuditUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.AdminRoleAuditUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminRoleAuditPayload>[]
+        }
+        upsert: {
+          args: Prisma.AdminRoleAuditUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminRoleAuditPayload>
+        }
+        aggregate: {
+          args: Prisma.AdminRoleAuditAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateAdminRoleAudit>
+        }
+        groupBy: {
+          args: Prisma.AdminRoleAuditGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AdminRoleAuditGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.AdminRoleAuditCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AdminRoleAuditCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -2340,6 +2415,18 @@ export const MailEventScalarFieldEnum = {
 } as const
 
 export type MailEventScalarFieldEnum = (typeof MailEventScalarFieldEnum)[keyof typeof MailEventScalarFieldEnum]
+
+
+export const AdminRoleAuditScalarFieldEnum = {
+  id: 'id',
+  actorId: 'actorId',
+  targetId: 'targetId',
+  oldRole: 'oldRole',
+  newRole: 'newRole',
+  createdAt: 'createdAt'
+} as const
+
+export type AdminRoleAuditScalarFieldEnum = (typeof AdminRoleAuditScalarFieldEnum)[keyof typeof AdminRoleAuditScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -2756,6 +2843,7 @@ export type GlobalOmitConfig = {
   verification?: Prisma.VerificationOmit
   requestBudget?: Prisma.RequestBudgetOmit
   mailEvent?: Prisma.MailEventOmit
+  adminRoleAudit?: Prisma.AdminRoleAuditOmit
 }
 
 /* Types for Logging */

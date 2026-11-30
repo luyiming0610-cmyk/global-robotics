@@ -7,7 +7,7 @@ import { getPublicationIssues, isValidProductImagePath } from "@/lib/admin-produ
 import { createProduct, updateProduct, changeProductPublication } from "./actions";
 
 import { prisma } from "@/lib/prisma";
-import { requireAdmin } from "@/lib/require-admin";
+import { requirePermission } from "@/lib/require-admin";
 import { PRODUCT_CATEGORIES } from "@/types/product";
 import SignOutButton from "@/components/admin/SignOutButton";
 
@@ -556,7 +556,7 @@ function FeedbackMessage({
 async function ProductManagementContent({
   searchParams,
 }: PageProps) {
-  await requireAdmin();
+  await requirePermission("products.manage");
 
   const params = await searchParams;
   const result = params.result;
