@@ -1,3 +1,6 @@
+﻿import { LocalizedElement as FinalUiElement } from "@/components/i18n/LanguageProvider";
+import { T as UiText } from "@/components/i18n/LanguageProvider";
+import { T, Label } from "@/components/i18n/LanguageProvider";
 
 import { publicMetadata } from "@/lib/site-seo";
 import Link from "next/link";
@@ -174,7 +177,7 @@ export default function IndustriesPage() {
     <main className="min-h-screen bg-slate-50">
       <header className="bg-brand-navy text-white">
         <div className="mx-auto max-w-7xl px-5 py-14 sm:px-6">
-          <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">Industry Applications</h1>
+          <h1 className="text-4xl font-bold tracking-tight sm:text-5xl"><T k="Industry Applications" /></h1>
         </div>
       </header>
 
@@ -187,13 +190,11 @@ export default function IndustriesPage() {
           <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
             <div>
 
-              <h2 className="mt-3 text-3xl font-bold text-[#102A43] sm:text-4xl">
-                Industries
-              </h2>
+              <h2 className="mt-3 text-3xl font-bold text-[#102A43] sm:text-4xl"><T k="Industries" /></h2>
             </div>
           </div>
 
-          <nav
+          <FinalUiElement as="nav" i18nFields={["aria-label"]}
             aria-label="Industry sections"
             className="mt-9 grid gap-3 sm:grid-cols-2 lg:grid-cols-3"
           >
@@ -206,7 +207,7 @@ export default function IndustriesPage() {
                 <div>
 
                   <p className="mt-2 text-base font-bold text-[#102A43]">
-                    {industry.name}
+                    <Label value={industry.name} />
                   </p>
                 </div>
 
@@ -215,22 +216,17 @@ export default function IndustriesPage() {
                 </span>
               </a>
             ))}
-          </nav>
+          </FinalUiElement>
         </div>
       </section>
 
       <section className="mx-auto max-w-7xl px-5 py-20 sm:px-6">
         <div className="mb-12 max-w-3xl">
 
-          <h2 className="mt-4 text-3xl font-bold text-[#102A43] sm:text-4xl">
-            Application requirements
-          </h2>
+          <h2 className="mt-4 text-3xl font-bold text-[#102A43] sm:text-4xl"><T k="Application requirements" /></h2>
 
           <p className="mt-5 text-sm leading-8 text-slate-600">
-            The examples below illustrate possible
-            engineering considerations. They are not
-            delivered customer projects or claims
-            of product availability.
+            <T k="The examples below illustrate possible engineering considerations. They are not delivered customer projects or claims of product availability." />
           </p>
         </div>
 
@@ -251,28 +247,26 @@ export default function IndustriesPage() {
                 {/* Story side */}
                 <div className="p-7 sm:p-10 lg:p-12">
                   <p className="text-xs font-bold uppercase tracking-[0.18em] text-blue-600">
-                    INDUSTRY {industry.number}
+                    <UiText k={"INDUSTRY"} /> {industry.number}
                   </p>
 
                   <h3 className="mt-4 text-3xl font-bold text-[#102A43]">
-                    {industry.name}
+                    <Label value={industry.name} />
                   </h3>
 
                   <p className="mt-3 text-sm font-semibold text-blue-700">
-                    {industry.subtitle}
+                    <Label value={industry.subtitle} />
                   </p>
 
                   <p className="mt-6 text-sm leading-8 text-slate-600">
-                    {industry.description}
+                    <Label value={industry.description} />
                   </p>
 
                   <div className="mt-8 border-l-4 border-blue-600 bg-blue-50 p-5">
-                    <p className="text-xs font-bold uppercase tracking-wider text-blue-800">
-                      A Typical Challenge
-                    </p>
+                    <p className="text-xs font-bold uppercase tracking-wider text-blue-800"><T k="A Typical Challenge" /></p>
 
                     <p className="mt-3 text-sm leading-7 text-[#102A43]">
-                      {industry.challenge}
+                      <Label value={industry.challenge} />
                     </p>
                   </div>
 
@@ -282,23 +276,19 @@ export default function IndustriesPage() {
                       className="inline-flex items-center rounded-lg bg-blue-600 px-5 py-3 text-sm font-bold transition hover:bg-blue-700"
                       style={{ color: "#ffffff" }}
                     >
-                      {industry.solution.label} →
+                      <Label value={industry.solution.label} /> →
                     </Link>
 
                     <Link
                       href="/products"
                       className="inline-flex items-center rounded-lg border border-slate-200 px-5 py-3 text-sm font-semibold text-[#102A43] transition hover:bg-slate-50"
-                    >
-                      Browse Products
-                    </Link>
+                    ><T k="Browse Products" /></Link>
                   </div>
                 </div>
 
                 {/* Workflow and engineering side */}
                 <div className="bg-[#102A43] p-7 text-white sm:p-10 lg:p-12">
-                  <p className="text-xs font-bold uppercase tracking-[0.18em] text-blue-300">
-                    EXAMPLE PROCESS FLOW
-                  </p>
+                  <p className="text-xs font-bold uppercase tracking-[0.18em] text-blue-300"><T k="EXAMPLE PROCESS FLOW" /></p>
 
                   <div className="mt-7 grid grid-cols-2 gap-3">
                     {industry.workflow.map((step, stepIndex) => (
@@ -307,20 +297,18 @@ export default function IndustriesPage() {
                         className="min-h-28 rounded-xl border border-blue-300/20 bg-white/5 p-4"
                       >
                         <span className="text-xs font-bold text-blue-300">
-                          STEP {String(stepIndex + 1).padStart(2, "0")}
+                          <UiText k={"STEP"} /> {String(stepIndex + 1).padStart(2, "0")}
                         </span>
 
                         <p className="mt-4 text-sm font-bold leading-6 text-white">
-                          {step}
+                          <Label value={step} />
                         </p>
                       </div>
                     ))}
                   </div>
 
                   <div className="mt-9 border-t border-white/15 pt-8">
-                    <h4 className="text-base font-bold text-white">
-                      Information to Confirm
-                    </h4>
+                    <h4 className="text-base font-bold text-white"><T k="Information to Confirm" /></h4>
 
                     <ul className="mt-5 space-y-4">
                       {industry.considerations.map((item) => (
@@ -331,7 +319,7 @@ export default function IndustriesPage() {
                           <span className="mt-1 text-blue-400">
                             ✓
                           </span>
-                          <span>{item}</span>
+                          <span><Label value={item} /></span>
                         </li>
                       ))}
                     </ul>
@@ -348,15 +336,10 @@ export default function IndustriesPage() {
         <div className="mx-auto flex max-w-7xl flex-col gap-6 px-5 sm:px-6 lg:flex-row lg:items-center lg:justify-between">
           <div>
 
-            <h2 className="mt-3 text-2xl font-bold text-[#102A43] sm:text-3xl">
-              Your Application Does Not Fit a Standard Category?
-            </h2>
+            <h2 className="mt-3 text-2xl font-bold text-[#102A43] sm:text-3xl"><T k="Your Application Does Not Fit a Standard Category?" /></h2>
 
             <p className="mt-4 max-w-2xl text-sm leading-7 text-slate-600">
-              Many automation projects require
-              application-specific evaluation.
-              You can describe a custom project
-              without selecting an existing product.
+              <T k="Many automation projects require application-specific evaluation. You can describe a custom project without selecting an existing product." />
             </p>
           </div>
 
@@ -365,7 +348,7 @@ export default function IndustriesPage() {
             className="inline-flex shrink-0 justify-center rounded-xl bg-[#102A43] px-7 py-4 text-sm font-bold transition hover:bg-blue-700"
             style={{ color: "#ffffff" }}
           >
-            Describe Your Project →
+            <T k="Describe Your Project" /> →
           </Link>
         </div>
       </section>

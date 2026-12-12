@@ -10,26 +10,26 @@
 :root {
   /* Brand colors */
 
-  --brand-navy: #102a43;
-  --brand-navy-deep: #0b1f33;
+  --brand-navy: #24364b;
+  --brand-navy-deep: #1e293b;
 
   --brand-blue: #2563eb;
   --brand-blue-hover: #1d4ed8;
 
   /* Backgrounds */
 
-  --background: #f4f7fb;
+  --background: #f5f8fc;
   --surface: #ffffff;
-  --surface-muted: #eef3f8;
+  --surface-muted: #eff6ff;
 
   /* Typography */
 
-  --foreground: #0f172a;
-  --text-secondary: #526579;
+  --foreground: #24364b;
+  --text-secondary: #64748b;
 
   /* Borders */
 
-  --border: #d9e2ec;
+  --border: #e2e8f0;
 
   /* Layout */
 
@@ -117,7 +117,26 @@ main :where(input:not([type=checkbox]):not([type=radio]), textarea, select) { ma
 main :where(th, td) { vertical-align: top; }
 main :where(h1,h2,h3,dd,td) { overflow-wrap: anywhere; }
 main :where(button:disabled) { cursor: not-allowed; }
+main :where(button, input, select, textarea) { border-radius: 0.75rem; }
+main :where(input, select, textarea) { min-height: 2.75rem; }
+main :where(table) { border-collapse: separate; border-spacing: 0; }
+main :where(th) { background: #eff6ff; color: #334155; font-weight: 600; }
+main :where(th, td) { border-bottom: 1px solid #e2e8f0; }
 html { scroll-padding-top: 5rem; }
+}
+
+/* Shared page surfaces for the public site and admin workspace. */
+.site-shell main, .admin-shell main { color: #24364b; }
+.site-shell main :where(h1, h2, h3), .admin-shell main :where(h1, h2, h3) { letter-spacing: -0.025em; line-height: 1.18; }
+.site-shell main :where(.rounded-xl, .rounded-2xl), .admin-shell main :where(.rounded-xl, .rounded-2xl) { border-color: #e2e8f0; }
+.admin-shell main :where(section.rounded-xl, section.rounded-2xl, div.rounded-xl.border.bg-white, div.rounded-2xl.border.bg-white) { box-shadow: 0 8px 24px -22px #64748b; }
+.admin-shell main :where(table) { overflow: hidden; border-radius: 0.875rem; }
+.admin-shell main :where(th, td) { padding-block: max(.65rem, .5em); }
+.site-shell main :where(button, a), .admin-shell main :where(button, a) { transition: color .15s ease, background-color .15s ease, border-color .15s ease; }
+.site-shell main :where(button:disabled), .admin-shell main :where(button:disabled) { opacity: .55; }
+@media (max-width: 767px) {
+  .site-shell main, .admin-shell main { min-width: 0; }
+  .admin-shell main :where(.overflow-x-auto) { overscroll-behavior-x: contain; }
 }
 
 /* =================================
@@ -145,4 +164,5 @@ html { scroll-padding-top: 5rem; }
   html {
     scroll-behavior: auto;
   }
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }

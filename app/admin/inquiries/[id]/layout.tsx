@@ -1,8 +1,10 @@
 
+import { T as AdminUiText } from "@/components/i18n/LanguageProvider";
 import type { ReactNode } from "react";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 
+import { hasAdminPermission } from "@/lib/admin-permissions";
 import { requirePermission } from "@/lib/require-admin";
 import InquiryWorkspaceTabs from "@/components/admin/InquiryWorkspaceTabs";
 
@@ -21,7 +23,7 @@ async function ProtectedTabs({
 }: {
   params: Props["params"];
 }) {
-  await requirePermission("crm.manage");
+  const session = await requirePermission("inquiries.manage");
 
   const { id } = await params;
 
@@ -30,7 +32,7 @@ async function ProtectedTabs({
   }
 
   return (
-    <InquiryWorkspaceTabs inquiryId={id} />
+    <InquiryWorkspaceTabs inquiryId={id} canQuote={hasAdminPermission(session.user.role, "sales.manage")} />
   );
 }
 
@@ -45,9 +47,7 @@ export default function InquiryWorkspaceLayout({
           <div
             role="status"
             className="border-b border-slate-200 bg-white px-6 py-5 text-center text-sm text-slate-500"
-          >
-            Loading inquiry navigation...
-          </div>
+          ><AdminUiText k={"Loading inquiry navigation..."} /></div>
         }
       >
         <ProtectedTabs params={params} />

@@ -70,7 +70,7 @@ export default function CustomerQuotation() {
     <div className="overflow-x-auto"><table className="w-full text-left text-sm">
       <thead><tr>{["Item", "Quantity", "Unit price", "Amount"].map(title => <th key={title} className="p-2">{title}</th>)}</tr></thead>
       <tbody>{quote.lines.map((line, i) => <tr key={i} className="border-t border-slate-200">
-        <td className="p-2">{line.modelCode} {line.description}</td><td className="p-2">{line.quantity}</td>
+        <td className="p-2">{line.modelCode} {line.description}{line.requirements && <p className="whitespace-pre-wrap">{line.requirements}</p>}</td><td className="p-2">{line.quantity}</td>
         <td className="p-2">{quote.currency} {line.unitPrice}</td><td className="p-2">{line.amount}</td>
       </tr>)}</tbody></table></div>
     <p className="text-right font-bold">Total {quote.subtotal}</p>

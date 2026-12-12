@@ -1,11 +1,13 @@
 "use client";
 
+import { T as FinalUiText } from "@/components/i18n/LanguageProvider";
+import { T as AdminUiText } from "@/components/i18n/LanguageProvider";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { updateSalesOrder } from "@/app/admin/inquiries/[id]/order-actions";
 import type { OrderStatus } from "@/generated/prisma/enums";
 
-export default function OrderControls({ revisionId, status }: { revisionId: string; status?: OrderStatus }) {
+export default function OrderControls({ revisionId, status, canCancel = true }: { revisionId: string; status?: OrderStatus; canCancel?: boolean }) {
   const router = useRouter();
   const [pending, start] = useTransition();
   const [message, setMessage] = useState("");
@@ -29,11 +31,11 @@ export default function OrderControls({ revisionId, status }: { revisionId: stri
     {field && <label>{field}<input required maxLength={120} value={reference} onChange={e => setReference(e.target.value)}
       className="block rounded border p-2" /></label>}
     <button disabled={pending} className="rounded bg-blue-700 px-4 py-2 font-semibold text-white">
-      {!status ? "Confirm order" : status === "CONFIRMED" ? "Mark shipped" : "Mark delivered"}
+      {!status ? <FinalUiText k={"Confirm order"} /> : status === "CONFIRMED" ? <FinalUiText k={"Mark shipped"} /> : <FinalUiText k={"Mark delivered"} />}
     </button>
-    {status === "CONFIRMED" && <button type="button" disabled={pending} className="p-2 text-red-700"
-      onClick={() => cancelling ? submit("cancel") : setCancelling(true)}>{cancelling ? "Confirm cancellation" : "Cancel order"}</button>}
-    {cancelling && <button type="button" onClick={() => setCancelling(false)}>Keep order</button>}
+    {status === "CONFIRMED" && canCancel && <button type="button" disabled={pending} className="p-2 text-red-700"
+      onClick={() => cancelling ? submit("cancel") : setCancelling(true)}>{cancelling ? <FinalUiText k={"Confirm cancellation"} /> : <FinalUiText k={"Cancel order"} />}</button>}
+    {cancelling && <button type="button" onClick={() => setCancelling(false)}><AdminUiText k={"Keep order"} /></button>}
     {message && <p role="status">{message}</p>}
   </form>;
 }

@@ -1,5 +1,6 @@
 import { boundedBody } from "@/lib/bounded-body";
 import { consumeBudget, clientSlot } from "@/lib/request-budget";
+import { isPublicSameOrigin } from "@/lib/request-origin";
 
 import { NextResponse } from "next/server";
 
@@ -218,29 +219,10 @@ export async function POST(
   const origin =
     request.headers.get("origin");
 
-  if (origin) {
-    try {
-      if (
-        new URL(origin).host !==
-        new URL(request.url).host
-      ) {
-        return json(
-          {
-            error:
-              "Cross-origin requests are not allowed.",
-          },
-          403
-        );
-      }
-    } catch {
-      return json(
-        {
-          error:
-            "Invalid request origin.",
-        },
-        403
-      );
-    }
+  // Browser chat is same-origin only. The configured public origin is the
+  // authority behind the HTTPS proxy, independent of internal request URLs.
+  if (!isPublicSameOrigin(origin, process.env.BETTER_AUTH_URL, request.url)) {
+    return json({ error: "Cross-origin requests are not allowed." }, 403);
   }
 
   const length = Number(

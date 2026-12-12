@@ -1,4 +1,46 @@
 # Global Robotics
+**Full-stack B2B industrial commerce and sales management platform**
+**Release: V1.0.0**
+Global Robotics is an independently developed platform connecting
+public industrial product discovery with internal sales operations,
+customer management, quotation approval and order fulfillment.
+## Core capabilities
+| Module | Capabilities |
+| --- | --- |
+| Product Catalog | Search, structured filters, specifications and comparison |
+| Product Selection | Rules-based industrial product recommendations |
+| RFQ | Multi-item inquiries, validation and idempotent submission |
+| CRM | Customers, contacts, ownership, sales teams and follow-ups |
+| Quotations | Drafts, version history, review and independent approval |
+| Customer Delivery | Protected quotation links, PDF and one-time confirmation |
+| Orders | Confirmation, shipment, delivery and cancellation |
+| Analytics | Dashboards, trends, forecasting and spreadsheet exports |
+| Marketing | Campaigns, SEO, content and consent-based attribution |
+| AI Assistant | Product assistance through a configured LLM API |
+| Administration | Scoped permissions, account management and audit records |
+| Operations | Monitoring, Docker deployment, encrypted backups and recovery |
+## Technology stack
+- Next.js 16 App Router, React, TypeScript and Tailwind CSS
+- PostgreSQL 17 and Prisma ORM
+- Better Auth and role-based authorization
+- Server Actions and HTTP APIs
+- Playwright and sandboxed Chromium
+- Docker, Compose, Caddy and background workers
+- GitHub Actions and automated regression testing
+## Release validation
+- 131 automated tests passed, zero failures and zero skips.
+- Production build generated 70/70 pages.
+- 34 database migrations verified.
+- Full HTTPS RFQ-to-delivered-order workflow passed.
+- Buyer rejection and sequential replay protection passed.
+- Concurrent decision and transaction rollback regression passed.
+- Encrypted backup, restore and restart checks passed.
+See [Release Notes](RELEASE_NOTES.md) for acceptance evidence,
+known limitations and deployment requirements.
+This is a tested, self-hostable software release. A live commercial
+deployment requires separate infrastructure and configuration.
+
+Production Linux installation and release commands are in [deploy/PRODUCTION.md](deploy/PRODUCTION.md). See [operations and 31-to-34 upgrade rehearsal](deploy/OPERATIONS.md) and [V1.0.0 release notes](RELEASE_NOTES.md).
 
 Next.js 16 application for an industrial product catalog, RFQs, quotation approvals and sales orders. PostgreSQL 17 stores business records and sessions. PDF rendering runs locally in sandboxed Chromium.
 
@@ -23,13 +65,15 @@ npm run build:local
 npm run test:production
 ```
 
-The local build uses a loopback authentication origin, a temporary secret and a disconnected database URL. Leave `PUBLIC_SITE_ORIGIN` unset for this check. The production smoke test starts the compiled application against a new disposable PostgreSQL instance. GitHub Actions runs these checks on a Windows hosted runner.
+The local build uses a loopback authentication origin, a temporary secret and a disconnected database URL. Leave `PUBLIC_SITE_ORIGIN` unset for this check. Production readiness and isolated Compose business acceptance are separate checks. The Compose business test uses a disposable PostgreSQL database and the candidate Web image. GitHub Actions runs these checks on a Windows hosted runner.
 
 ## Analytics
 
 Forecasts use up to 180 completed UTC days, beginning with the first observed event in the selected market and product. Missing days after that event are treated as zero. The database does not record collection uptime or historical coverage, so missing records caused by outages or incomplete imports cannot be distinguished from zero activity. Review data coverage before relying on a forecast.
 
 The XLSX export depends on `exceljs-community` and its `archiver` / `readdir-glob` / `minimatch` dependency chain. The current production dependency audit reports four moderate findings associated with [GHSA-g3hv-75wg-m249](https://github.com/advisories/GHSA-g3hv-75wg-m249), concerning glob pattern amplification. Monitor the advisory and evaluate compatible upstream fixes before upgrading. The report generator does not accept user-supplied glob patterns.
+
+An isolated trial of `readdir-glob` 4 and `minimatch` 11 passed a basic XLSX round trip and archive glob check. This exceeds `archiver`'s declared dependency range and is not a production upgrade; validate upstream compatibility and the full regression suite before adopting an override.
 
 ## Self-hosting
 
@@ -69,3 +113,33 @@ pg_restore --list <new-timestamped-archive>
 Check exit status, size and SHA256 (`Get-FileHash -Algorithm SHA256` or `sha256sum`). Restore with `pg_restore --exit-on-error --single-transaction --dbname=service=disposable_restore <archive>` into a new empty database in an independent PostgreSQL 17 cluster with the required roles. Compare table counts, data fingerprints and business relationships. Rehearse the reviewed migration chain against that restored copy and verify its final migration status. Back up private media separately and check restored files against their database references.
 
 Before changing an existing database, verify the exact target, backup hash, changes since backup, pending SQL and blocking locks. Obtain explicit approval, run `npx prisma migrate deploy` with the migration role, then verify `npx prisma migrate status` and historical data. Use a maintenance window if the reviewed changes require one.
+
+## Operational audit notes
+
+The SEO inventory is administrator-only and enumerates published products and resources in bounded batches. The browser audit is limited to same-origin public routes; links outside its allowlist are reported as unverified. A configured public HTTPS origin is required for meaningful canonical and sitemap checks. Results are an operational aid, not an external search-engine ranking.
+
+The XLSX export uses `exceljs-community` ? `archiver` ? `readdir-glob` ? `minimatch`. Current production audit findings include GHSA-g3hv-75wg-m249 and GHSA-c859-jr93-m5j4. The export constructs spreadsheets in memory and does not accept user-supplied glob patterns; this limits the observed exposure but is not a proof that the dependency is unreachable. Track a compatible upstream fix rather than forcing a major upgrade.
+
+## System operations
+
+`/api/live` checks Web process liveness; `/api/health` checks database readiness. Administrators can inspect queue aggregates in System ? System Status. Worker liveness and backup recency remain Unknown until a trusted monitoring source is configured.
+
+For an isolated local stack, see [staging operations](deploy/STAGING.md) and [P15 progress](P15_PROGRESS.md). `scripts/backup-postgres.mjs` uses a protected libpq service and `BACKUP_DIRECTORY`; it verifies its archive and writes SHA256 metadata. The scheduler supports automated backups and maintenance. Retention protects minimum recovery points. Encrypted archive deletion requires explicit authorization and a verified offsite copy. See deploy/OPERATIONS.md.
+
+## Production business acceptance
+Build the candidate with a matching local HTTPS origin.
+~~~sh
+docker build --build-arg PUBLIC_SITE_ORIGIN=https://localhost:18443 -t robotics-ci .
+~~~
+From PowerShell:
+~~~powershell
+$env:RC_IMAGE = "robotics-ci"
+npm.cmd run test:production:business
+$env:GR_TEST_BUYER_DECISION = "DECLINED"
+python tests/compose-rc.py --business-stage feedback
+Remove-Item Env:GR_TEST_BUYER_DECISION
+~~~
+These tests use isolated Compose projects and synthetic records.
+They do not deploy to a customer database or enable real email delivery.
+For public deployment, follow deploy/PRODUCTION.md and
+deploy/OPERATIONS.md and configure the intended HTTPS domain.

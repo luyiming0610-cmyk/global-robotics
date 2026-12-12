@@ -39,8 +39,13 @@ if (
   );
 }
 
+const startupOptions = databaseUrl.searchParams.get("options") ?? process.env.PGOPTIONS;
+databaseUrl.searchParams.set(
+  "options",
+  [startupOptions, "-c TimeZone=UTC"].filter(Boolean).join(" ")
+);
 const adapter = new PrismaPg({
-  connectionString,
+  connectionString: databaseUrl.toString(),
 });
 
 const prisma = new PrismaClient({

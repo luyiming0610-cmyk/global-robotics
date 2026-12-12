@@ -1,0 +1,1 @@
+ALTER TYPE "StaffGrantPurpose" ADD VALUE 'PRODUCT_DEMAND';

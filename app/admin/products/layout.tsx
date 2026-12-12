@@ -1,4 +1,5 @@
 
+import { T as AdminUiText } from "@/components/i18n/LanguageProvider";
 import type { ReactNode } from "react";
 import { Suspense } from "react";
 
@@ -52,9 +53,7 @@ export default function ProductsLayout({
           <div
             role="status"
             className="bg-blue-50 p-5 text-center text-sm text-slate-600"
-          >
-            Loading media tools...
-          </div>
+          ><AdminUiText k={"Loading media tools..."} /></div>
         }
       >
         <ProductMediaTools />

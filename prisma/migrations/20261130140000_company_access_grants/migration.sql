@@ -1,0 +1,3 @@
+CREATE TYPE "StaffGrantPurpose" AS ENUM ('OPERATIONS', 'FINANCE', 'ANALYST');
+CREATE TABLE "company_access_grants" ("userId" TEXT NOT NULL, "companyId" UUID NOT NULL, "purpose" "StaffGrantPurpose" NOT NULL, "createdAt" TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP, CONSTRAINT "company_access_grants_pkey" PRIMARY KEY ("userId", "companyId", "purpose"), CONSTRAINT "company_access_grants_userId_fkey" FOREIGN KEY ("userId") REFERENCES "user"("id") ON DELETE RESTRICT ON UPDATE CASCADE, CONSTRAINT "company_access_grants_companyId_fkey" FOREIGN KEY ("companyId") REFERENCES "companies"("id") ON DELETE RESTRICT ON UPDATE CASCADE);
+CREATE INDEX "company_access_grants_companyId_idx" ON "company_access_grants"("companyId");

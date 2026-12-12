@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
 import { spawn, execFileSync } from "node:child_process";
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
+import { createRequire } from "node:module";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { once } from "node:events";
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:net";
@@ -17,6 +20,10 @@ export async function verifyProductWorkflow(prisma, registerCleanup) {
   mkdirSync(path.join(root, ".next"), { recursive: true });
   const dir = mkdtempSync(path.join(root, ".next", "p2-browser-"));
   let server, browser, browserServer;
+  let serverOutput = "";
+  const collectServerOutput = chunk => {
+    serverOutput = (serverOutput + chunk.toString("utf8")).slice(-131072);
+  };
   function stop() {
     const chrome = browserServer?.process();
     if (chrome && chrome.exitCode === null && chrome.signalCode === null) {
@@ -42,6 +49,7 @@ export async function verifyProductWorkflow(prisma, registerCleanup) {
       `turbopack: { root: ${JSON.stringify(root)},`);
     writeFileSync(path.join(dir, "next.config.ts"), config);
     mkdirSync(path.join(dir, "public/product-images"), { recursive: true });
+    for (const asset of ["robotics-concept-hero.webp","mobile-robot-concept.webp","automation-concept.webp","cobot-concept.webp","vision-concept.webp"]) cpSync(path.join(root,"public",asset),path.join(dir,"public",asset));
     await sharp({ create: { width: 64, height: 48, channels: 3, background: "#102a43" } })
       .png().toFile(path.join(dir, "public/product-images/qa-fixture.png"));
     const socket = createServer();
@@ -57,10 +65,14 @@ export async function verifyProductWorkflow(prisma, registerCleanup) {
       providerId: "credential", password: await hashPassword(password) } });
     server = spawn(process.execPath, [path.join(root, "node_modules/next/dist/bin/next"), "dev",
       "--hostname", "127.0.0.1", "--port", String(port)], {
-      cwd: dir, windowsHide: true, detached: process.platform !== "win32", stdio: "ignore",
+      cwd: dir, windowsHide: true, detached: process.platform !== "win32",
+      stdio: ["ignore", "pipe", "pipe"],
       env: { ...process.env, NODE_ENV: "development", NEXT_TELEMETRY_DISABLED: "1",
+        GR_BUYER_FEEDBACK_DIAGNOSTICS: "1",
         PUBLIC_SITE_ORIGIN: base.replace("http:", "https:"), BETTER_AUTH_SECRET: randomUUID() + randomUUID(), BETTER_AUTH_URL: base },
     });
+    server.stdout.on("data", collectServerOutput);
+    server.stderr.on("data", collectServerOutput);
     const deadline = Date.now() + 60000;
     while (true) {
       const response = await fetch(base + "/api/products").catch(() => null);
@@ -84,9 +96,63 @@ export async function verifyProductWorkflow(prisma, registerCleanup) {
     const deniedRoleEndpoint = await staff.request.post("/api/auth/admin/set-role", { headers: { origin: base }, data: { userId: user.id, role: "admin" } });
     assert.equal(deniedRoleEndpoint.status(), 404);
     const admin = await staff.newPage();
+    const hydrationErrors = [];
+    admin.on("pageerror", error => { if (/hydrat/i.test(error.message)) hydrationErrors.push(error.message); });
+    admin.on("console", message => { if (message.type() === "error" && /hydrat/i.test(message.text())) hydrationErrors.push(message.text()); });
     const page = await buyer.newPage();
+    for (const width of [390,768,1440,1920]) {
+      const context=await browser.newContext({baseURL:base,viewport:{width,height:900}});
+      const check=await context.newPage();const errors=[];let tracking=0;
+      check.on("pageerror",error=>{if(/hydrat/i.test(error.message))errors.push(error.message)});
+      check.on("console",message=>{if(message.type()==="error"&&/hydrat/i.test(message.text()))errors.push(message.text())});
+      check.on("request",request=>{if(request.url().endsWith("/api/traffic")&&request.method()==="POST")tracking++});
+      await check.goto("/");let panel=check.getByRole("region",{name:"Analytics privacy"});await panel.getByRole("button",{name:"Accept"}).waitFor();
+      await check.reload();await panel.getByRole("button",{name:"Decline"}).waitFor();assert.equal(tracking,0);
+      const bounds=await panel.boundingBox();assert.ok(Math.abs(bounds.x+bounds.width/2-width/2)<3,`consent centred ${width}`);
+      const buttons=await panel.getByRole("button").all();const a=await buttons[0].boundingBox(),b=await buttons[1].boundingBox();assert.ok(Math.abs(a.width-b.width)<2);
+      if(width>=768){const assistant=await check.getByRole("button",{name:"Open AI chat"}).boundingBox();assert.ok(bounds.x+bounds.width<=assistant.x||assistant.x+assistant.width<=bounds.x||bounds.y+bounds.height<=assistant.y||assistant.y+assistant.height<=bounds.y,`assistant overlap ${width}`)}
+      await panel.getByRole("button",{name:"Decline"}).click();await panel.waitFor({state:"detached"});assert.equal(await check.evaluate(()=>localStorage.getItem("gr-traffic-consent")),"no");
+      await check.getByRole("button",{name:"Open AI chat"}).click();await check.getByRole("button",{name:"Close AI assistant"}).click();
+      for(const route of ["/product-selection","/rfq"]){await check.goto(route);assert.ok(await check.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),`overflow ${route} ${width}`)}
+      await check.evaluate(()=>localStorage.removeItem("gr-traffic-consent"));await check.reload();await check.getByRole("button",{name:"Accept",exact:true}).waitFor();
+      await check.setViewportSize({width:width===390?768:390,height:900});assert.ok(await check.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+      const record=check.waitForResponse(response=>response.url().endsWith("/api/traffic")&&response.request().postDataJSON()?.action==="record");
+      await check.getByRole("button",{name:"Accept",exact:true}).click();assert.equal((await record).status(),200);await check.getByRole("region",{name:"Analytics privacy"}).waitFor({state:"detached"});
+      await check.goto("/privacy");const withdrawn=check.waitForResponse(response=>response.url().endsWith("/api/traffic")&&response.request().postDataJSON()?.action==="withdraw");await check.getByRole("button",{name:"Withdraw analytics consent"}).click();assert.equal((await withdrawn).status(),200);
+      assert.deepEqual(errors,[],`hydration ${width}`);await context.close();
+    }
+    const privacyContext=await browser.newContext({baseURL:base,viewport:{width:390,height:844}});
+    const privacy=await privacyContext.newPage();await privacy.goto("/");
+    const privacyPanel=privacy.getByRole("region",{name:"Analytics privacy"});
+    await privacyPanel.getByRole("button",{name:"Accept",exact:true}).waitFor();
+    assert.equal(await prisma.trafficEvent.count(),0);
+    const recorded=privacy.waitForResponse(response=>response.url().endsWith("/api/traffic") && response.request().postDataJSON()?.action==="record");
+    await privacyPanel.getByRole("button",{name:"Accept",exact:true}).click();assert.equal((await recorded).status(),200);
+    const secret=await privacy.evaluate(()=>localStorage.getItem("gr-traffic-visitor"));
+    const visitorHash=createHash("sha256").update(secret).digest("hex");
+    assert.equal(await prisma.trafficEvent.count({where:{visitorHash}}),1);
+    const trafficSession=await privacy.evaluate(()=>sessionStorage.getItem("gr-traffic-session"));
+    const trafficKey=randomUUID();
+    const attributed=await privacyContext.request.post("/api/inquiries",{headers:{origin:base,"Idempotency-Key":trafficKey,"X-Traffic-Visitor":secret,"X-Traffic-Session":trafficSession},data:{company:"Traffic browser fixture",contact:"Fixture",country:"DE",email:"traffic-browser@example.invalid",application:"Synthetic requirements",quantity:1,product:"Not sure yet"}});
+    assert.equal(attributed.status(),201);const trafficInquiry=await prisma.inquiry.findUniqueOrThrow({where:{submissionKey:trafficKey}});
+    assert.equal(await prisma.trafficConversion.count({where:{inquiryId:trafficInquiry.id}}),1);
+    await admin.goto("/admin/analytics/traffic");await admin.getByRole("heading",{name:"Traffic Analytics"}).waitFor();
+    await admin.goto("/admin/analytics/traffic/funnel");await admin.getByRole("heading",{name:"Conversion Funnel"}).waitFor();
+    await admin.goto("/admin/analytics/traffic/attribution");await admin.getByRole("heading",{name:"Marketing Attribution"}).waitFor();
+    await admin.goto("/admin/marketing/geo");await admin.getByRole("heading",{name:"GEO Checks"}).waitFor();
+    await admin.goto("/admin/marketing/content");await admin.getByRole("heading",{name:"Content",exact:true}).waitFor();
+    await privacy.goto("/privacy");
+    const removed=privacy.waitForResponse(response=>response.url().endsWith("/api/traffic") && response.request().postDataJSON()?.action==="withdraw");
+    await privacy.getByRole("button",{name:"Withdraw analytics consent"}).click();assert.equal((await removed).status(),200);
+    assert.equal(await prisma.trafficEvent.count({where:{visitorHash}}),0);assert.equal(await prisma.trafficConversion.count({where:{inquiryId:trafficInquiry.id}}),0);assert.ok(await prisma.inquiry.findUnique({where:{id:trafficInquiry.id}}));await privacyContext.close();
+    const Loading=createRequire(import.meta.url)("../app/(site)/products/loading.tsx").default;
+    const loadingPage=await buyer.newPage();await loadingPage.setContent(renderToStaticMarkup(createElement(Loading)));
+    assert.equal(await loadingPage.locator('main[aria-busy="true"]').count(),1);await loadingPage.close();
     await admin.setViewportSize({ width: 1440, height: 900 });
     await admin.goto("/admin");
+    await admin.getByRole("navigation", {name:"Admin navigation"}).waitFor();
+    assert.ok(await admin.getByRole("navigation", {name:"Admin navigation"}).locator("svg").count() >= 7);
+    assert.equal(await admin.getByRole("button", { name: "Collapse sidebar" }).locator("svg").count(), 1);
     await admin.getByRole("button", { name: "Collapse sidebar" }).click();
     await admin.waitForFunction(() => Math.abs(document.querySelector("aside").getBoundingClientRect().width - 64) < 1);
     await admin.getByRole("button", { name: "Products", exact: true }).click();
@@ -99,12 +165,33 @@ export async function verifyProductWorkflow(prisma, registerCleanup) {
     await admin.getByRole("button", { name: "Open navigation", exact: true }).click();
     assert.ok(await admin.getByRole("navigation", { name: "Admin navigation" }).last().getByRole("button", { name: "System" }).isVisible());
     await admin.getByRole("button", { name: "Close navigation", exact: true }).last().click();
+    await admin.goto("/admin/system/status");
+    await admin.getByRole("heading",{name:"System Status"}).waitFor();
+    await admin.getByText("Database response",{exact:true}).waitFor();
+    for(const width of [390,768,1440,1920]) {await admin.setViewportSize({width,height:900});assert.ok(await admin.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),`system status overflow ${width}`);}
+    await admin.goto("/admin/marketing/seo");
+    await admin.getByRole("button", { name: "Check pages" }).click();
+    await admin.getByRole("button", { name: "Check pages" }).waitFor({ state: "visible" });
+    await admin.waitForFunction(() => [...document.querySelectorAll("table")].some(table => table.querySelectorAll("tbody tr").length === 12));
+    const auditTable = admin.getByRole("table").last();
+    assert.ok((await auditTable.locator("tbody tr").count()) === 12);
+    assert.ok(!(await auditTable.innerText()).includes("Unable to inspect response"));
     const productUser = await prisma.user.create({ data: { id: randomUUID(), name: "QA Product", email: "product-role@example.invalid", role: "product_manager", emailVerified: true } });
     await prisma.account.create({ data: { id: randomUUID(), userId: productUser.id, accountId: productUser.id, providerId: "credential", password: await hashPassword(password) } });
+    await admin.goto("/admin/system/users");
+    await admin.getByRole("heading", { name: "Users & Roles" }).waitFor();
+    const productRow = admin.locator("div").filter({ has: admin.getByText("product-role@example.invalid", { exact: true }) }).filter({ has: admin.getByRole("button", { name: "Disable", exact: true }) }).last();
+    await productRow.getByRole("button", { name: "Disable", exact: true }).click();
+    await admin.getByRole("button", { name: "Restore", exact: true }).waitFor();
+    await admin.getByRole("button", { name: "Restore", exact: true }).click();
+    await admin.getByRole("button", { name: "Disable", exact: true }).waitFor();
+    assert.deepEqual(hydrationErrors, []);
     const productStaff = await browser.newContext({ baseURL: base });
     assert.equal((await productStaff.request.post("/api/auth/sign-in/email", { headers: { origin: base }, data: { email: productUser.email, password } })).status(), 200);
     const productPage = await productStaff.newPage();
     await productPage.goto("/admin");
+    await productPage.getByRole("heading",{name:"Dashboard"}).waitFor();
+    await productPage.getByRole("link",{name:"Products",exact:true}).click();
     await productPage.waitForURL("**/admin/products");
     assert.equal(await productPage.getByRole("navigation", { name: "Admin navigation" }).getByText("System", { exact: true }).count(), 0);
     await productPage.goto("/admin/system/users");
@@ -113,6 +200,77 @@ export async function verifyProductWorkflow(prisma, registerCleanup) {
     const forbiddenExport = await productStaff.request.get("/api/admin/analytics/export?format=csv", { maxRedirects: 0 });
     assert.equal(forbiddenExport.status(), 307);
     await productStaff.close();
+    const salesUser = await prisma.user.create({ data: { id: randomUUID(), name: "QA Sales", email: "sales-role@example.invalid", role: "sales", emailVerified: true } });
+    await prisma.account.create({ data: { id: randomUUID(), userId: salesUser.id, accountId: salesUser.id, providerId: "credential", password: await hashPassword(password) } });
+    const own = await prisma.company.create({data:{name:"Scope Own Fixture",country:"ZZ",ownerId:salesUser.id}});
+    const hidden = await prisma.company.create({data:{name:"Scope Hidden Fixture",country:"ZZ"}});
+    const salesStaff = await browser.newContext({baseURL:base});
+    assert.equal((await salesStaff.request.post("/api/auth/sign-in/email", {headers:{origin:base},data:{email:salesUser.email,password}})).status(),200);
+    const salesPage=await salesStaff.newPage();
+    await salesPage.goto("/admin"); await salesPage.getByRole("heading",{name:"Dashboard"}).waitFor();
+    assert.equal(await salesPage.getByRole("heading",{name:"My Customers"}).locator("..").locator("p").innerText(),"1");
+    await salesPage.getByRole("link",{name:"Companies",exact:true}).click(); await salesPage.waitForURL("**/admin/customers");
+    await salesPage.getByText("Scope Own Fixture", {exact:true}).waitFor();
+    assert.equal(await salesPage.getByText("Scope Hidden Fixture", {exact:true}).count(),0);
+    await salesPage.goto("/admin/customers/"+own.id); await salesPage.getByRole("heading",{name:"Scope Own Fixture"}).waitFor();
+    await salesPage.goto("/admin/customers/"+hidden.id);
+    assert.equal(await salesPage.getByText("Scope Hidden Fixture", {exact:true}).count(),0);
+    const ownContact=await prisma.contact.create({data:{companyId:own.id,fullName:"Own fixture",email:"own@example.invalid"}});
+    const hiddenContact=await prisma.contact.create({data:{companyId:hidden.id,fullName:"Hidden fixture",email:"hidden@example.invalid"}});
+    const ownInquiry=await prisma.inquiry.create({data:{companyId:own.id,contactId:ownContact.id,application:"Synthetic scope test"}});
+    const hiddenInquiry=await prisma.inquiry.create({data:{companyId:hidden.id,contactId:hiddenContact.id,application:"Synthetic private fixture"}});
+    await prisma.inquiryItem.createMany({data:[{inquiryId:ownInquiry.id,productNameSnapshot:"Authorized demand fixture",modelSnapshot:"ALLOWED",quantity:3},{inquiryId:hiddenInquiry.id,productNameSnapshot:"Private demand fixture",modelSnapshot:"HIDDEN",quantity:9}]});
+    await prisma.companyAccessGrant.create({data:{userId:productUser.id,companyId:own.id,purpose:"PRODUCT_DEMAND"}});
+    const scopedProductStaff=await browser.newContext({baseURL:base});
+    assert.equal((await scopedProductStaff.request.post("/api/auth/sign-in/email",{headers:{origin:base},data:{email:productUser.email,password}})).status(),200);
+    const scopedProductPage=await scopedProductStaff.newPage();
+    for(const width of [390,768,1440]) { await scopedProductPage.setViewportSize({width,height:900}); await scopedProductPage.goto("/admin/product-demand"); await scopedProductPage.getByText("Authorized demand fixture").waitFor(); assert.equal(await scopedProductPage.getByText("Private demand fixture").count(),0); assert.ok(await scopedProductPage.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),"product demand overflow "+width); }
+    await scopedProductPage.goto("/admin"); assert.equal(await scopedProductPage.getByRole("heading",{name:"Product Demand"}).locator("..").locator("p").innerText(),"3");
+    await scopedProductStaff.close();
+    await salesPage.goto("/admin/inquiries"); await salesPage.getByText("Scope Own Fixture",{exact:true}).waitFor();
+    assert.equal(await salesPage.getByText("Scope Hidden Fixture",{exact:true}).count(),0);
+    await salesPage.goto("/admin/inquiries/"+ownInquiry.id); await salesPage.getByRole("heading",{name:"Inquiry Details"}).waitFor();
+    const statusForm=salesPage.locator("form").filter({has:salesPage.getByRole("button",{name:"Save Status"})});
+    await statusForm.locator("select").selectOption("REVIEWING"); await statusForm.getByRole("button",{name:"Save Status"}).click();
+    await salesPage.waitForTimeout(500); assert.equal((await prisma.inquiry.findUniqueOrThrow({where:{id:ownInquiry.id}})).status,"REVIEWING");
+    await statusForm.locator('input[name="inquiryId"]').evaluate((el,value)=>{el.value=value;},hiddenInquiry.id);
+    await statusForm.locator("select").selectOption("CLOSED");
+    await statusForm.getByRole("button",{name:"Save Status"}).click();
+    await salesPage.waitForTimeout(500);
+    assert.equal((await prisma.inquiry.findUniqueOrThrow({where:{id:hiddenInquiry.id}})).status,"NEW");
+    await salesPage.goto("/admin/inquiries/"+hiddenInquiry.id);
+    assert.equal(await salesPage.getByText("Synthetic private fixture",{exact:true}).count(),0);
+    assert.equal((await salesStaff.request.get("/api/admin/analytics/export?format=csv",{maxRedirects:0})).status(),307);
+    await salesStaff.close();
+    const opsUser=await prisma.user.create({data:{id:randomUUID(),name:"QA Operations",email:"operations-role@example.invalid",role:"operations",emailVerified:true}});
+    const financeUser=await prisma.user.create({data:{id:randomUUID(),name:"QA Finance",email:"finance-role@example.invalid",role:"finance",emailVerified:true}});
+    const analystUser=await prisma.user.create({data:{id:randomUUID(),name:"QA Analyst",email:"analyst-role@example.invalid",role:"analyst",emailVerified:true}});
+    for(const u of [opsUser,financeUser,analystUser]) await prisma.account.create({data:{id:randomUUID(),userId:u.id,accountId:u.id,providerId:"credential",password:await hashPassword(password)}});
+    await prisma.companyAccessGrant.createMany({data:[{userId:opsUser.id,companyId:own.id,purpose:"OPERATIONS"},{userId:financeUser.id,companyId:own.id,purpose:"FINANCE"},{userId:analystUser.id,companyId:own.id,purpose:"ANALYST"}]});
+    const scopeQuote=await prisma.quotation.create({data:{inquiryId:ownInquiry.id,quotationNumber:"BROWSER-SCOPE"}});
+    await prisma.quotationRevision.create({data:{quotationId:scopeQuote.id,version:1,reviewedById:user.id,snapshot:{quotationNumber:"BROWSER-SCOPE",companyName:own.name,contactName:"Secret Contact",currency:"USD",lines:[{quantity:1,unitPrice:"73.00"}]}}});
+    const scopeOrder=await prisma.salesOrder.create({data:{quotationId:scopeQuote.id,version:1,purchaseReference:"BROWSER-PO"}});
+    async function roleContext(u){const ctx=await browser.newContext({baseURL:base});assert.equal((await ctx.request.post("/api/auth/sign-in/email",{headers:{origin:base},data:{email:u.email,password}})).status(),200);return ctx;}
+    const ops=await roleContext(opsUser);const opsPage=await ops.newPage();await opsPage.goto("/admin/orders/"+scopeOrder.id);
+    await opsPage.getByRole("heading",{name:"SO-"+scopeOrder.id}).waitFor();assert.equal(await opsPage.getByText("Secret Contact").count(),0);assert.equal(await opsPage.getByText("USD 73.00").count(),0);
+    await opsPage.getByLabel("Shipment reference").fill("TRACK-FIXTURE");await opsPage.getByRole("button",{name:"Mark shipped"}).click();
+    await opsPage.waitForFunction(()=>document.body.innerText.includes("SHIPPED"));assert.equal((await prisma.salesOrder.findUniqueOrThrow({where:{id:scopeOrder.id}})).status,"SHIPPED");
+    assert.equal((await ops.request.get("/api/admin/analytics/export?format=csv",{maxRedirects:0})).status(),307);await ops.close();
+    const finance=await roleContext(financeUser);const financePage=await finance.newPage();await financePage.goto("/admin/analytics");await financePage.getByRole("heading",{name:"Order Value"}).waitFor();
+    assert.equal((await finance.request.get("/api/admin/analytics/export?format=csv")).status(),200);await finance.close();
+    const managerUser=await prisma.user.create({data:{id:randomUUID(),name:"QA Manager",email:"manager-role@example.invalid",role:"sales_manager",emailVerified:true}});
+    await prisma.account.create({data:{id:randomUUID(),userId:managerUser.id,accountId:managerUser.id,providerId:"credential",password:await hashPassword(password)}});
+    await prisma.salesTeamMember.create({data:{managerId:managerUser.id,memberId:salesUser.id}});
+    const manager=await roleContext(managerUser);const managerPage=await manager.newPage();await managerPage.goto("/admin/customers");
+    await managerPage.getByText("Scope Own Fixture",{exact:true}).waitFor();assert.equal(await managerPage.getByText("Scope Hidden Fixture",{exact:true}).count(),0);
+    await managerPage.goto("/admin/inquiries/"+ownInquiry.id+"/quote");await managerPage.getByRole("heading",{name:"Quotation Workspace"}).waitFor();
+    await prisma.salesTeamMember.delete({where:{managerId_memberId:{managerId:managerUser.id,memberId:salesUser.id}}});
+    await managerPage.reload();assert.equal(await managerPage.getByRole("heading",{name:"Quotation Workspace"}).count(),0);await manager.close();
+    const analyst=await roleContext(analystUser);const analystPage=await analyst.newPage();await analystPage.goto("/admin/analytics");await analystPage.getByRole("heading",{name:"Analytics",exact:true}).waitFor();
+    assert.equal(await analystPage.getByRole("heading",{name:"Order Value"}).count(),0);
+    const analystCsv=await (await analyst.request.get("/api/admin/analytics/export?format=csv")).text();assert.ok(!analystCsv.includes("Order Value") && !analystCsv.includes("73.00"));
+    const analystXlsx=await analyst.request.get("/api/admin/analytics/export?format=xlsx");assert.equal(analystXlsx.status(),200);const analystBook=new ExcelJS.Workbook();await analystBook.xlsx.load(await analystXlsx.body());
+    const analystRows=JSON.stringify(analystBook.worksheets.map(sheet=>sheet.getSheetValues()));assert.ok(!analystRows.includes("Order Value") && !analystRows.includes("Associated order value"));await analyst.close();
     await admin.goto("/admin/analytics");
     await admin.getByRole("heading", { name: "Analytics", exact: true }).waitFor();
     for (const [width, columns] of [[390, 1], [768, 2], [1440, 4]]) {
@@ -174,7 +332,7 @@ export async function verifyProductWorkflow(prisma, registerCleanup) {
     await page.getByRole("navigation",{name:"Mobile navigation"}).getByRole("link",{name:"Products",exact:true}).click();
     await page.waitForURL("**/products");
     assert.equal(await page.locator("header details[open]").count(),0);
-    for (const route of ["/admin","/admin/products","/admin/customers","/admin/inquiries","/admin/work-queue","/admin/analytics","/admin/orders","/admin/system/users"]) {
+    for (const route of ["/admin","/admin/products","/admin/customers","/admin/inquiries","/admin/work-queue","/admin/analytics","/admin/orders","/admin/system/users","/admin/contacts","/admin/leads","/admin/followups"]) {
       const res = await admin.goto(route);
       assert.match(res.headers()["x-robots-tag"],/noindex/);
       await admin.locator("main h1").first().waitFor();
@@ -241,6 +399,14 @@ export async function verifyProductWorkflow(prisma, registerCleanup) {
     await row.locator("form:has([name=verified]) button[type=submit]").click();
     await admin.waitForURL(/result=published/);
     assert.ok((await catalog()).some(p => p.id === draft.id));
+    await page.goto(`/products?q=${encodeURIComponent(model)}`);
+    await page.getByRole("heading", { name, exact: true }).waitFor();
+    if (process.env.P11_CAPTURE_DIR) {
+      for (const width of [390, 768, 1440, 1920]) {
+        await page.setViewportSize({ width, height: 900 });
+        await page.screenshot({ path: path.join(process.env.P11_CAPTURE_DIR, `catalog-synthetic-${width}.png`), fullPage: true });
+      }
+    }
     const publicImage = await buyer.request.get(imagePath);
     assert.equal(publicImage.status(),200);
     assert.match(publicImage.headers()["cache-control"],/no-store/);
@@ -271,19 +437,25 @@ export async function verifyProductWorkflow(prisma, registerCleanup) {
     assert.ok(await image.evaluate(async img => { await img.decode(); return img.naturalWidth > 0; }));
     await page.getByRole("button", { name: "Enlarge product image" }).click();
     await page.getByRole("dialog").waitFor();
+    assert.equal(await page.evaluate(() => document.body.style.overflow), "hidden");
+    assert.equal(await page.getByRole("button", {name:/^Close/}).evaluate(el => document.activeElement === el), true);
     await page.keyboard.press("Escape");
+    await page.getByRole("dialog").waitFor({state:"hidden"});
+    assert.equal(await page.getByRole("button", {name:"Enlarge product image"}).evaluate(el => document.activeElement === el), true);
     for (const width of [390, 1440]) {
       await page.setViewportSize({ width, height: 900 });
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "product detail width " + width);
       assert.ok(await image.evaluate(img => getComputedStyle(img).objectFit === "contain"));
     }
-    await page.locator(`a[href*="productId=${draft.id}"]`).click();
+    const detailQuote = page.getByRole("link", { name: "Request a Quote →", exact: true });
+    assert.ok((await detailQuote.getAttribute("href")).includes(`productId=${draft.id}`));
+    await detailQuote.click();
     await page.waitForFunction(id => document.querySelector("#product")?.value === id, draft.id);
     await page.setViewportSize({ width: 390, height: 844 });
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "mobile RFQ");
     for (const [field, value] of Object.entries({ company: "QA buyer", contact: "QA contact", country: "DE",
       email: "buyer@example.invalid", quantity: "3", application: "Browser workflow acceptance" })) {
-      await page.locator(`[name="${field}"]`).fill(value);
+      await page.locator(field === "application" ? "#application" : `[name="${field}"]`).fill(value);
     }
     const sent = page.waitForRequest(r => r.url().endsWith("/api/inquiries") && r.method() === "POST");
     await page.getByRole("button", { name: /Submit Inquiry/ }).click();
@@ -345,11 +517,152 @@ export async function verifyProductWorkflow(prisma, registerCleanup) {
         const pdfText = execFileSync("python",["-c","from pypdf import PdfReader; import sys; print(' '.join(p.extract_text() for p in PdfReader(sys.argv[1]).pages))",file],{encoding:"utf8"});
         for (const expected of ["QA-BROWSER-Q","19.95","59.85","QA terms"]) assert.ok(pdfText.includes(expected),"PDF field " + expected);
       }
-      await page.getByRole("button",{name:decision === "DECLINED" ? "Decline Quote" : "Accept Quote"}).click();
-      await page.getByLabel("Confirmation code").fill(code);
-      if (decision === "DECLINED") await page.getByLabel("Reason (optional)").fill("Delivery window");
-      await page.getByRole("button",{name:"Confirm feedback"}).click();
-      await page.getByRole("status").filter({hasText:"Feedback: " + decision}).waitFor();
+      // FINAL_BUYER_FEEDBACK_DIAGNOSTICS
+      serverOutput = "";
+      const diagnostics = {
+        version,
+        expectedDecision: decision,
+        pageErrors: 0,
+        failedRequests: 0,
+        actionRequests: 0,
+        actionResponses: []
+      };
+      const isQuotationPost = request =>
+        request.method() === "POST" &&
+        ["/quotation", "/quotation/"].includes(new URL(request.url()).pathname);
+      const onPageError = () => {
+        diagnostics.pageErrors++;
+      };
+      const onRequest = request => {
+        if (isQuotationPost(request)) diagnostics.actionRequests++;
+      };
+      const onRequestFailed = request => {
+        if (isQuotationPost(request)) diagnostics.failedRequests++;
+      };
+      const onResponse = response => {
+        if (isQuotationPost(response.request())) {
+          diagnostics.actionResponses.push(response.status());
+        }
+      };
+      page.on("pageerror", onPageError);
+      page.on("request", onRequest);
+      page.on("requestfailed", onRequestFailed);
+      page.on("response", onResponse);
+      try {
+        await page.getByRole("button",{name:decision === "DECLINED" ? "Decline Quote" : "Accept Quote"}).click();
+        await page.getByLabel("Confirmation code").fill(code);
+        if (decision === "DECLINED") await page.getByLabel("Reason (optional)").fill("Delivery window");
+        await page.getByRole("button",{name:"Confirm feedback"}).click();
+        await page.getByRole("status").filter({hasText:"Feedback: " + decision}).waitFor();
+        const saved = await prisma.quotationCustomerLink.findUniqueOrThrow({
+          where: { revisionId: revision.id },
+          select: {
+            decision: true,
+            decidedAt: true,
+            confirmationHash: true,
+            reason: true
+          }
+        });
+        assert.equal(saved.decision, decision);
+        assert.ok(saved.decidedAt);
+        assert.equal(saved.confirmationHash, null);
+        if (decision === "DECLINED") {
+          assert.equal(saved.reason, "Delivery window");
+        }
+        console.log("BUYER FEEDBACK DATABASE VERIFIED:", decision);
+      } catch (error) {
+        const failures = [];
+        const marker = "[Buyer feedback failure]";
+        for (const line of serverOutput.split(/\r?\n/)) {
+          const position = line.indexOf(marker);
+          if (position < 0) continue;
+          const json = line.slice(position + marker.length)
+            .match(/\{[^{}]*\}/)?.[0];
+          if (!json) continue;
+          try {
+            const parsed = JSON.parse(json);
+            if (![
+              "transaction-start", "request-budget", "decision-update",
+              "revision-lookup", "mail-outbox", "audit-event", "commit"
+            ].includes(parsed.phase)) continue;
+            const safeCode = value =>
+              typeof value === "string" &&
+              /^(?:P[0-9]{4}|[0-9A-Z]{5})$/.test(value)
+                ? value : null;
+            failures.push({
+              phase: parsed.phase,
+              elapsedMs: Number(parsed.elapsedMs),
+              prismaCode: safeCode(parsed.prismaCode),
+              databaseCode: safeCode(parsed.databaseCode),
+              category: [
+                "transaction-expired", "deadlock", "timeout",
+                "unique-constraint", "foreign-key", "connection", "other"
+              ].includes(parsed.category) ? parsed.category : "unknown"
+            });
+          } catch {
+            // Never print unfiltered server output.
+          }
+        }
+        console.error("BUYER FEEDBACK SERVER SUMMARY", JSON.stringify({
+          actionEntered: serverOutput.includes("[Buyer feedback] ENTERED"),
+          actionCompleted: serverOutput.includes("[Buyer feedback] COMPLETED"),
+          failures,
+          prismaCodes: [...new Set(
+            serverOutput.match(/\bP[0-9]{4}\b/g) ?? []
+          )],
+          serverActionNotFound:
+            /failed to find server action|server action.{0,100}not found/i.test(serverOutput),
+          transactionExpired:
+            /transaction already closed|expired transaction/i.test(serverOutput),
+          transactionStartTimeout:
+            /unable to start a transaction|transaction start timeout/i.test(serverOutput),
+          connectionFailure:
+            /connection terminated|connection refused|connection reset/i.test(serverOutput),
+          deadlock:
+            /deadlock detected/i.test(serverOutput),
+          typeError:
+            /TypeError:/i.test(serverOutput),
+          capturedLogCharacters: serverOutput.length
+        }));
+        try {
+          const state = await prisma.quotationCustomerLink.findUnique({
+            where: { revisionId: revision.id },
+            select: {
+              decision: true,
+              decidedAt: true,
+              deliveredAt: true,
+              viewedAt: true,
+              confirmationHash: true
+            }
+          });
+          const statuses = await page.getByRole("status").allTextContents();
+          console.error("BUYER FEEDBACK DIAGNOSTICS", JSON.stringify({
+            ...diagnostics,
+            databaseDecision: state?.decision ?? null,
+            decisionRecorded: Boolean(state?.decidedAt),
+            deliveryRecorded: Boolean(state?.deliveredAt),
+            viewRecorded: Boolean(state?.viewedAt),
+            confirmationPending: Boolean(state?.confirmationHash),
+            confirmationCodeValidFormat: /^[a-f0-9]{32}$/.test(code),
+            uiConfirmationFailed: statuses.some(value =>
+              value.includes("Confirmation failed")),
+            uiFeedbackError: statuses.some(value =>
+              value.includes("Unable to record feedback")),
+            uiUnavailable: statuses.some(value =>
+              value.includes("Quotation unavailable")),
+            uiLoading: statuses.some(value =>
+              value.includes("Loading quotation"))
+          }));
+        } catch {
+          console.error("BUYER FEEDBACK DIAGNOSTICS UNAVAILABLE");
+        }
+        throw error;
+      } finally {
+        page.off("pageerror", onPageError);
+        page.off("request", onRequest);
+        page.off("requestfailed", onRequestFailed);
+        page.off("response", onResponse);
+      }
       await admin.goto("/admin/inquiries/" + inquiry.id);
       await admin.getByRole("heading",{name:"Quotation delivery"}).waitFor();
       await admin.locator("article p").filter({hasText:decision}).first().waitFor();
@@ -442,6 +755,206 @@ export async function verifyProductWorkflow(prisma, registerCleanup) {
       await page.getByText("Quotation unavailable.",{exact:true}).waitFor();
       assert.equal((await buyer.request.post("/api/quotation/pdf",{headers:{authorization:"Bearer " + new URL(url).hash.slice(1)}})).status(),404);
     }
+    for (const [index, category] of ["robotic-arms", "collaborative-robots"].entries()) {
+      const definition=await prisma.productAttributeDefinition.create({data:{category,key:`qa-selection-${index}`,label:`Synthetic range ${index}`,kind:"NUMBER",standardUnit:"mm",allowedUnits:["mm","cm"],options:[],filterable:true}});
+      const item=await prisma.product.create({data:{name:`Synthetic selection ${index}`,modelCode:`QA-SELECTION-${index}`,slug:`qa-selection-${index}`,category,isPublished:true,isDemo:false}});
+      await prisma.productAttributeValue.create({data:{productId:item.id,attributeId:definition.id,numberValue:"25"}});
+      await page.goto(`/product-selection?category=${category}`);
+      await page.getByLabel(`Synthetic range ${index} minimum (mm)`).fill("20");
+      await page.getByRole("button",{name:"Find products"}).click();
+      await page.getByRole("link",{name:new RegExp(`Synthetic selection ${index}`)}).waitFor();
+      assert.equal(await page.getByRole("link",{name:new RegExp(`Synthetic selection ${1-index}`)}).count(),0);
+      if (process.env.P11_CAPTURE_DIR) for (const width of [390,768,1440,1920]) {await page.setViewportSize({width,height:900});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),`selection ${width}`);await page.screenshot({path:path.join(process.env.P11_CAPTURE_DIR,`selection-synthetic-${index}-${width}.png`),fullPage:true});}
+    }
+    for (const index of [1, 2]) await prisma.product.create({ data: { name:`Multi browser ${index}`, modelCode:`MULTI-BROWSER-${index}`, slug:`multi-browser-${index}`, category:"robotic-arms", isPublished:true, isDemo:false } });
+    const filteredProduct=await prisma.product.findUniqueOrThrow({where:{slug:"multi-browser-1"}});
+    await prisma.product.update({where:{id:filteredProduct.id},data:{applications:["Welding"]}});
+    await prisma.productMetricValue.create({data:{productId:filteredProduct.id,key:"payloadKg",value:"12.5"}});
+    await prisma.productMarket.create({data:{productId:filteredProduct.id,country:"DE"}});
+    if (process.env.P11_CAPTURE_DIR) {
+      await prisma.resourceArticle.create({data:{slug:"synthetic-resource-acceptance",title:"Synthetic guide",kind:"GUIDE",summary:"Synthetic test content",body:"Synthetic test content for visual acceptance.",author:"Test fixture",source:"",seoTitle:"Synthetic guide",seoDescription:"Synthetic test content",status:"PUBLISHED",publishedAt:new Date(),productId:filteredProduct.id}});
+      const routes=[
+        ["home",page,"/"],["products",page,"/products"],["detail",page,"/products/multi-browser-1"],["compare",page,`/compare-products?product=${filteredProduct.id}&product=${(await prisma.product.findUniqueOrThrow({where:{slug:"multi-browser-2"}})).id}`],["selection",page,"/product-selection"],["rfq",page,"/rfq"],["solutions",page,"/solutions"],["resources",page,"/resources"],["article",page,"/resources/synthetic-resource-acceptance"],
+        ["admin-dashboard",admin,"/admin"],["admin-products",admin,"/admin/products"],["admin-crm",admin,"/admin/customers"],["admin-sales",admin,"/admin/inquiries"],["admin-analytics",admin,"/admin/analytics"],["admin-marketing",admin,"/admin/marketing/seo"],["admin-system",admin,"/admin/system/users"]
+      ];
+      const visualErrors=[];const reportError=error=>visualErrors.push(error.message);page.on("pageerror",reportError);admin.on("pageerror",reportError);
+      try {for (const [label,target,url] of routes) {for(const width of [390,768,1440,1920]) {await target.setViewportSize({width,height:900});await target.goto(url,{waitUntil:"domcontentloaded"});await target.locator("main").first().waitFor();if(label==="home"){const failures=await target.evaluate(async()=>{const images=[...document.images].filter(image=>image.getAttribute("src")?.includes("concept"));await Promise.all(images.map(image=>{image.loading="eager";return image.decode().catch(()=>{});}));return images.filter(image=>!image.naturalWidth).length});assert.equal(failures,0,"home concept image loading");}assert.ok(await target.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),`${label} overflow ${width}`);await target.screenshot({path:path.join(process.env.P11_CAPTURE_DIR,`${label}-synthetic-${width}.png`),fullPage:true});}}assert.deepEqual(visualErrors,[]);} finally {page.off("pageerror",reportError);admin.off("pageerror",reportError);}
+    }
+    await page.goto("/products?q=MULTI-BROWSER");
+    await page.getByRole("button",{name:/^Filters/}).click();
+    await page.getByLabel("Minimum payload (kg)").fill("10");await page.getByLabel("Market country code").fill("DE");await page.getByLabel("Application",{exact:true}).fill("Weld");
+    await page.getByRole("button",{name:"Apply",exact:true}).click();
+    await page.getByRole("heading",{name:"Multi browser 1"}).waitFor();assert.equal(await page.getByRole("heading",{name:"Multi browser 2"}).count(),0);
+    await page.getByRole("button",{name:/^Filters/}).click();
+    for(const width of [390,768,1440,1920]) {await page.setViewportSize({width,height:900});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),`filter width ${width}`);if(process.env.P11_CAPTURE_DIR)await page.screenshot({path:path.join(process.env.P11_CAPTURE_DIR,`filters-synthetic-${width}.png`),fullPage:true});}
+    await page.goto("/products?q=MULTI-BROWSER");
+    await page.getByRole("heading",{name:"Multi browser 1"}).waitFor();
+    await page.getByRole("button",{name:"Add to inquiry list +"}).first().click();
+    await page.getByRole("button",{name:"Add to inquiry list +"}).last().click();
+    await page.getByRole("link",{name:"Inquiry list, 2 products"}).click();
+    await page.getByRole("heading",{name:"Inquiry list"}).waitFor();
+    await page.getByLabel("Quantity for Multi browser 1").fill("3");
+    await page.getByLabel("Requirements for Multi browser 1").fill("Synthetic line requirement");
+    await page.reload();
+    assert.equal(await page.getByLabel("Requirements for Multi browser 1").inputValue(),"Synthetic line requirement");
+    for (const width of [390, 768, 1440, 1920]) {
+      await page.setViewportSize({width,height:900});
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `multi RFQ width ${width}`);
+      if (process.env.P11_CAPTURE_DIR) await page.screenshot({path:path.join(process.env.P11_CAPTURE_DIR,`multi-rfq-synthetic-${width}.png`),fullPage:true});
+    }
+    for(const [field,value] of Object.entries({company:"Multi QA buyer",contact:"Fixture",country:"DE",email:"multi@example.invalid",application:"Synthetic multi-line requirement"})) await page.locator(field === "application" ? "#application" : `[name="${field}"]`).fill(value);
+    const multiRequest=page.waitForRequest(r=>r.url().endsWith("/api/inquiries")&&r.method()==="POST");
+    await page.getByRole("button",{name:/Submit Inquiry/}).click();
+    const multiKey=(await multiRequest).headers()["idempotency-key"];
+    await page.getByText("Inquiry received",{exact:true}).waitFor();
+    const multiInquiry=await prisma.inquiry.findUniqueOrThrow({where:{submissionKey:multiKey},include:{items:true}});
+    assert.equal(multiInquiry.items.length,2);
+    assert.equal(multiInquiry.items.find(item=>item.modelSnapshot==="MULTI-BROWSER-1").requirements,"Synthetic line requirement");
+    await admin.goto(`/admin/inquiries/${multiInquiry.id}`);
+    await admin.getByText("Synthetic line requirement",{exact:true}).waitFor();
+    await admin.goto(`/admin/inquiries/${multiInquiry.id}/quote`);
+    await admin.locator('input[value="MULTI-BROWSER-1"]').first().waitFor();
+    await admin.locator('input[value="MULTI-BROWSER-2"]').first().waitFor();
+    await admin.getByLabel("Unit Price").nth(0).fill("10.00");
+    await admin.getByLabel("Unit Price").nth(1).fill("20.00");
+    await admin.getByRole("button",{name:"Save Draft"}).click();
+    await admin.waitForFunction(()=>document.body.innerText.includes("Draft saved"));
+    const multiQuote=await prisma.quotation.findUniqueOrThrow({where:{inquiryId:multiInquiry.id},include:{lines:true}});
+    assert.equal(multiQuote.lines.length,2);
+    assert.deepEqual(multiQuote.lines.map(line=>Number(line.unitPrice)).sort((a,b)=>a-b),[10,20]);
+    await admin.goto("/admin/marketing/seo");
+    await admin.getByRole("button",{name:"Check pages"}).click();
+    await admin.getByRole("button",{name:"Check pages"}).waitFor({state:"visible"});
+    const productAudit=admin.getByRole("table").last();
+    await productAudit.getByRole("link",{name:/\/products\/multi-browser-1/}).waitFor();
+    assert.ok(!(await productAudit.innerText()).includes("Unable to inspect response"));
+    // GR BILINGUAL ACCEPTANCE
+    const localePage = await staff.newPage();
+    const localeErrors = [];
+    localePage.on("pageerror", error => {
+      localeErrors.push(error.message);
+    });
+    localePage.on("console", message => {
+      if (
+        message.type() === "error" &&
+        /hydrat/i.test(message.text())
+      ) {
+        localeErrors.push(message.text());
+      }
+    });
+    const chinese = "\u7b80\u4f53\u4e2d\u6587";
+    async function switchLanguage(name, expected) {
+      await localePage.getByRole("button", {
+        name, exact: true
+      }).click();
+      await localePage.waitForFunction(
+        value => document.documentElement.lang === value,
+        expected
+      );
+      await localePage.getByRole("button", {
+        name, exact: true, pressed: true
+      }).waitFor();
+      assert.equal(
+        await localePage.evaluate(
+          () => localStorage.getItem("gr-locale")
+        ),
+        expected
+      );
+    }
+    async function checkChineseHeading() {
+      await localePage.locator("main h1").first().waitFor();
+      await localePage.waitForFunction(() =>
+        /[\u3400-\u9fff]/u.test(
+          document.querySelector("main h1")?.textContent || ""
+        )
+      );
+    }
+    async function checkWidths(label) {
+      for (const width of [390, 768, 1440, 1920]) {
+        await localePage.setViewportSize({
+          width, height: 900
+        });
+        await localePage.evaluate(() =>
+          new Promise(resolve =>
+            requestAnimationFrame(() =>
+              requestAnimationFrame(resolve)
+            )
+          )
+        );
+        assert.ok(
+          await localePage.evaluate(() =>
+            document.documentElement.scrollWidth <= innerWidth
+          ),
+          label + " overflow " + width
+        );
+      }
+    }
+    try {
+      await localePage.setViewportSize({
+        width: 1440, height: 900
+      });
+      await localePage.goto("/");
+      await localePage.locator("main h1").first().waitFor();
+      await switchLanguage("English", "en");
+      const englishHeading =
+        await localePage.locator("main h1").first().innerText();
+      await switchLanguage(chinese, "zh-CN");
+      await checkChineseHeading();
+      assert.notEqual(
+        await localePage.locator("main h1").first().innerText(),
+        englishHeading
+      );
+      await checkWidths("Chinese homepage");
+      console.log("PASS: public language switch");
+      await localePage.reload();
+      await checkChineseHeading();
+      assert.equal(
+        await localePage.evaluate(
+          () => document.documentElement.lang
+        ),
+        "zh-CN"
+      );
+      console.log("PASS: locale persists after reload");
+      await localePage.goto("/products");
+      await checkChineseHeading();
+      await checkWidths("Chinese catalog");
+      console.log("PASS: public navigation preserves locale");
+      await localePage.goto("/admin/orders");
+      await checkChineseHeading();
+      await checkWidths("Chinese admin orders");
+      console.log("PASS: public and admin share locale");
+      const statusSelect = localePage.locator("select").filter({
+        has: localePage.locator('option[value="CONFIRMED"]')
+      });
+      await statusSelect.selectOption("CONFIRMED");
+      const chineseOption = await statusSelect
+        .locator("option:checked").innerText();
+      assert.match(chineseOption, /[\u3400-\u9fff]/u);
+      await switchLanguage("English", "en");
+      assert.equal(
+        await statusSelect.inputValue(),
+        "CONFIRMED"
+      );
+      const englishOption = await statusSelect
+        .locator("option:checked").innerText();
+      assert.notEqual(chineseOption, englishOption);
+      assert.equal(
+        await statusSelect.evaluate(
+          el => new FormData(el.form).get(el.name)
+        ),
+        "CONFIRMED"
+      );
+      console.log("PASS: translated options preserve business values");
+      await localePage.reload();
+      await localePage.getByRole("button", {
+        name: "English", exact: true, pressed: true
+      }).waitFor();
+      assert.deepEqual(localeErrors, []);
+      console.log("BILINGUAL ACCEPTANCE PASSED");
+    } finally {
+      await localePage.close();
+    }
+
   } finally {
     try { await browser?.close(); await browserServer?.close(); } finally { stop(); registerCleanup(undefined); }
   }

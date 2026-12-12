@@ -1,9 +1,15 @@
+﻿import { LocalizedElement as FinalUiElement } from "@/components/i18n/LanguageProvider";
+import { T as AdminUiText } from "@/components/i18n/LanguageProvider";
+import { T, Label } from "@/components/i18n/LanguageProvider";
 
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
 
 import { prisma } from "@/lib/prisma";
+import { getProductDemandTotal } from "@/lib/product-demand";
+import { getAnalytics } from "@/lib/analytics";
+import { companyScope } from "@/lib/company-scope";
 import { requirePermission } from "@/lib/require-admin";
 import { hasAdminPermission } from "@/lib/admin-permissions";
 import { formatRfqReference } from "@/lib/rfq-reference";
@@ -146,6 +152,37 @@ function getStatusStyle(status: string): string {
 
 async function DashboardContent() {
   const session = await requirePermission("dashboard.view");
+  if (!hasAdminPermission(session.user.role, "crm.manage")) {
+    const role=String(session.user.role ?? "");
+    if (role.split(",").map(x=>x.trim()).includes("product_manager")) {
+      const [published,draft,demand]=await Promise.all([prisma.product.count({where:{isPublished:true,isDemo:false}}),prisma.product.count({where:{isPublished:false,isDemo:false}}),getProductDemandTotal(session.user)]);
+      return <main className="mx-auto max-w-7xl p-4 sm:p-8"><h1 className="text-3xl font-bold"><T k="Dashboard" /></h1><div className="mt-6 grid gap-4 sm:grid-cols-2">{[["Published Products",published],["Draft Products",draft],["Product Demand",demand]].map(([label,value])=><section key={label} className="rounded-xl border bg-white p-5"><h2 className="font-semibold text-slate-600"><Label value={String(label)} /></h2><p className="mt-4 text-3xl font-bold">{value}</p></section>)}</div><Link href="/admin/products" className="mt-6 inline-block rounded bg-blue-700 px-4 py-2 text-white"><T k="Products" /></Link><Link href="/admin/product-demand" className="ml-3 mt-6 inline-block rounded border bg-white px-4 py-2"><T k="Product Demand" /></Link></main>;
+    }
+    if (role.split(",").some(x=>["finance","analyst"].includes(x.trim()))) {
+      const data=await getAnalytics({days:"30"},{viewer:session.user});
+      const financial=hasAdminPermission(session.user.role,"analytics.financial.view");
+      const metrics=financial ? [["Authorized Order Value",data.amounts.join(", ") || "—"],["Orders",data.orders],["Order Status",data.statuses.map(x=>`${x.label}: ${x.count}`).join(", ") || "—"]] : [["RFQs",data.rfqs],["Orders",data.orders],["Active Markets",data.markets.length]];
+      return <main className="mx-auto max-w-7xl p-4 sm:p-8"><h1 className="text-3xl font-bold"><T k="Dashboard" /></h1><div className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{metrics.map(([label,value])=><section key={label} className="rounded-xl border bg-white p-5"><h2 className="font-semibold text-slate-600"><Label value={String(label)} /></h2><p className="mt-4 break-words text-2xl font-bold">{value}</p></section>)}</div><FinalUiElement as="nav" i18nFields={["aria-label"]} aria-label="Dashboard links" className="mt-6 flex flex-wrap gap-3"><Link href="/admin/analytics" className="rounded bg-blue-700 px-4 py-2 text-white"><T k="Analytics" /></Link><Link href="/admin/analytics#forecast" className="rounded border bg-white px-4 py-2"><T k="Forecast" /></Link><a href="/api/admin/analytics/export?format=xlsx" className="rounded border bg-white px-4 py-2"><T k="Reports" /></a></FinalUiElement></main>;
+    }
+    if (role.split(",").map(x=>x.trim()).includes("operations")) {
+      const scope=companyScope(session.user);
+      const base={revision:{quotation:{inquiry:{company:{is:scope}}}}};
+      const [confirmed,shipped,delivered]=await Promise.all([prisma.salesOrder.count({where:{...base,status:"CONFIRMED"}}),prisma.salesOrder.count({where:{...base,status:"SHIPPED"}}),prisma.salesOrder.count({where:{...base,status:"DELIVERED"}})]);
+      const metrics=[["Orders to Process",confirmed],["Pending Deliveries",shipped],["Completed Deliveries",delivered]] as const;
+      return <main className="mx-auto max-w-7xl p-4 sm:p-8"><h1 className="text-3xl font-bold"><T k="Dashboard" /></h1><div className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{metrics.map(([label,value])=><section key={label} className="rounded-xl border bg-white p-5"><h2 className="font-semibold text-slate-600"><Label value={String(label)} /></h2><p className="mt-4 text-3xl font-bold">{value}</p></section>)}</div><Link href="/admin/orders" className="mt-6 inline-block rounded bg-blue-700 px-4 py-2 text-white"><T k="Orders" /></Link></main>;
+    }
+    const scope=companyScope(session.user); const isManager=role.split(",").map(x=>x.trim()).includes("sales_manager");
+    const today=new Date();today.setUTCHours(0,0,0,0);
+    const [customers,rfqs,orders,tasks,approvals]=await Promise.all([
+      prisma.company.count({where:scope}),
+      prisma.inquiry.count({where:{company:{is:scope}}}),
+      prisma.salesOrder.count({where:{revision:{quotation:{inquiry:{company:{is:scope}}}}}}),
+      prisma.inquiryFollowUp.count({where:{completedAt:null,nextFollowUpOn:isManager ? {lt:today} : {not:null},inquiry:{company:{is:scope}}}}),
+      prisma.quotationApproval.count({where:{status:"PENDING",revision:{quotation:{inquiry:{company:{is:scope}}}}}}),
+    ]);
+    const metrics=isManager ? [["Team Customers",customers],["Team RFQs",rfqs],["Overdue Follow-ups",tasks],["Pending Approvals",approvals]] as const : [["My Customers",customers],["My RFQs",rfqs],["My Orders",orders],["My Follow-ups",tasks]] as const;
+    return <main className="mx-auto max-w-7xl p-4 sm:p-8"><h1 className="text-3xl font-bold"><T k="Dashboard" /></h1><div className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">{metrics.map(([label,value])=><section key={label} className="rounded-xl border bg-white p-5"><h2 className="font-semibold text-slate-600"><Label value={String(label)} /></h2><p className="mt-4 text-3xl font-bold">{value}</p></section>)}</div><FinalUiElement as="nav" i18nFields={["aria-label"]} aria-label="Dashboard links" className="mt-6 flex flex-wrap gap-3"><Link className="rounded bg-blue-700 px-4 py-2 text-white" href="/admin/customers"><T k="Companies" /></Link><Link className="rounded border bg-white px-4 py-2" href="/admin/inquiries"><T k="RFQs" /></Link><Link className="rounded border bg-white px-4 py-2" href="/admin/followups"><T k="Follow-ups" /></Link></FinalUiElement></main>;
+  }
 
   const [
     totalInquiries,
@@ -319,16 +356,14 @@ async function DashboardContent() {
         {/* Header */}
         <header className="flex flex-wrap items-center justify-between gap-5 border-b border-slate-200 pb-7">
           <div>
-            <h1 className="text-3xl font-bold tracking-tight text-[#102A43] sm:text-4xl">
-              Operations Dashboard
-            </h1>
+            <h1 className="text-3xl font-bold tracking-tight text-[#102A43] sm:text-4xl"><T k="Operations Dashboard" /></h1>
           </div>
 
           <SignOutButton />
         </header>
 
         {/* Statistics */}
-        <section
+        <FinalUiElement as="section" i18nFields={["aria-label"]}
           aria-label="Inquiry statistics"
           className="mt-7 grid grid-cols-2 gap-4 lg:grid-cols-4"
         >
@@ -348,17 +383,15 @@ async function DashboardContent() {
               </p>
             </div>
           ))}
-        </section>
+        </FinalUiElement>
 
         {/* Main Navigation */}
         <section className="mt-10">
           <div className="mb-5 flex items-center justify-between">
-            <h2 className="text-xl font-bold text-[#102A43]">
-              Workspace
-            </h2>
+            <h2 className="text-xl font-bold text-[#102A43]"><AdminUiText k={"Workspace"} /></h2>
           </div>
 
-          <nav
+          <FinalUiElement as="nav" i18nFields={["aria-label"]}
             aria-label="Admin modules"
             className="grid auto-rows-fr grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
           >
@@ -390,23 +423,19 @@ async function DashboardContent() {
                 </svg>
               </Link>
             ))}
-          </nav>
+          </FinalUiElement>
         </section>
 
         {/* Follow-up Center */}
         <section className="mt-10 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
 
           <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 px-5 py-5 sm:px-6">
-            <h2 className="text-xl font-bold text-[#102A43]">
-              Follow-up Center
-            </h2>
+            <h2 className="text-xl font-bold text-[#102A43]"><AdminUiText k={"Follow-up Center"} /></h2>
 
             <Link
               href="/admin/inquiries"
               className="text-sm font-semibold text-blue-700 transition hover:text-blue-900"
-            >
-              View Inquiries →
-            </Link>
+            ><AdminUiText k={"View Inquiries →"} /></Link>
           </div>
 
           <div className="grid grid-cols-3 gap-3 p-5 sm:gap-4 sm:p-6">
@@ -431,16 +460,12 @@ async function DashboardContent() {
           <div className="border-t border-slate-100">
             {visibleTasks.length === 0 ? (
               <div className="flex flex-wrap items-center justify-between gap-4 px-5 py-8 sm:px-6">
-                <p className="font-medium text-slate-600">
-                  No scheduled follow-ups
-                </p>
+                <p className="font-medium text-slate-600"><AdminUiText k={"No scheduled follow-ups"} /></p>
 
                 <Link
                   href="/admin/inquiries"
                   className="rounded-lg bg-[#102A43] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#173954]"
-                >
-                  Open Inquiries
-                </Link>
+                ><AdminUiText k={"Open Inquiries"} /></Link>
               </div>
             ) : (
               <div className="divide-y divide-slate-100">
@@ -478,16 +503,14 @@ async function DashboardContent() {
                         <div className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-xs text-slate-500">
                           <span>{task.channel}</span>
                           <span>{task.status}</span>
-                          <span>Due: {task.dueDate}</span>
+                          <span><AdminUiText k={"Due:"} />{" "}{task.dueDate}</span>
                         </div>
                       </div>
 
                       <Link
                         href={`/admin/inquiries/${task.inquiryId}#followups`}
                         className="inline-flex shrink-0 items-center justify-center rounded-lg border border-slate-200 px-4 py-2.5 text-sm font-semibold text-[#102A43] transition hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700"
-                      >
-                        View →
-                      </Link>
+                      ><AdminUiText k={"View →"} /></Link>
                     </article>
                   );
                 })}
@@ -499,9 +522,7 @@ async function DashboardContent() {
                 <Link
                   href="/admin/inquiries"
                   className="text-sm font-semibold text-blue-700 hover:underline"
-                >
-                  View All Follow-ups →
-                </Link>
+                ><AdminUiText k={"View All Follow-ups →"} /></Link>
               </div>
             )}
           </div>
@@ -511,46 +532,30 @@ async function DashboardContent() {
         <section className="mt-10 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
 
           <div className="flex items-center justify-between gap-4 border-b border-slate-200 px-5 py-5 sm:px-6">
-            <h2 className="text-xl font-bold text-[#102A43]">
-              Recent Inquiries
-            </h2>
+            <h2 className="text-xl font-bold text-[#102A43]"><AdminUiText k={"Recent Inquiries"} /></h2>
 
             <Link
               href="/admin/inquiries"
               className="text-sm font-semibold text-blue-700 hover:text-blue-900"
-            >
-              View All →
-            </Link>
+            ><AdminUiText k={"View All →"} /></Link>
           </div>
 
           {recentInquiries.length === 0 ? (
-            <div className="px-6 py-12 text-center text-sm text-slate-500">
-              No inquiries yet.
-            </div>
+            <div className="px-6 py-12 text-center text-sm text-slate-500"><AdminUiText k={"No inquiries yet."} /></div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full min-w-[700px] text-left text-sm">
                 <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
                   <tr>
-                    <th className="px-6 py-4 font-semibold">
-                      Customer
-                    </th>
+                    <th className="px-6 py-4 font-semibold"><AdminUiText k={"Customer"} /></th>
 
-                    <th className="px-6 py-4 font-semibold">
-                      Products
-                    </th>
+                    <th className="px-6 py-4 font-semibold"><AdminUiText k={"Products"} /></th>
 
-                    <th className="px-6 py-4 font-semibold">
-                      Status
-                    </th>
+                    <th className="px-6 py-4 font-semibold"><AdminUiText k={"Status"} /></th>
 
-                    <th className="px-6 py-4 font-semibold">
-                      Submitted
-                    </th>
+                    <th className="px-6 py-4 font-semibold"><AdminUiText k={"Submitted"} /></th>
 
-                    <th className="px-6 py-4 text-right font-semibold">
-                      Action
-                    </th>
+                    <th className="px-6 py-4 text-right font-semibold"><AdminUiText k={"Action"} /></th>
                   </tr>
                 </thead>
 
@@ -595,9 +600,7 @@ async function DashboardContent() {
                         <Link
                           href={`/admin/inquiries/${inquiry.id}`}
                           className="inline-flex whitespace-nowrap rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-[#102A43] transition hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700"
-                        >
-                          Open →
-                        </Link>
+                        ><AdminUiText k={"Open →"} /></Link>
                       </td>
                     </tr>
                   ))}
@@ -619,9 +622,7 @@ export default function AdminDashboardPage() {
         <div
           role="status"
           className="min-h-[60vh] bg-[#F5F7FA] p-10 text-center text-sm text-slate-500"
-        >
-          Loading...
-        </div>
+        ><AdminUiText k={"Loading..."} /></div>
       }
     >
       <DashboardContent />

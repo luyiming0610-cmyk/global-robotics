@@ -1,3 +1,5 @@
+import { T as FinalUiText, LocalizedOption as FinalUiOption, LocalizedElement as FinalUiElement } from "@/components/i18n/LanguageProvider";
+import { T as AdminUiText } from "@/components/i18n/LanguageProvider";
 import QuotationDeliveryHistory from "@/components/admin/QuotationDeliveryHistory";
 
 import type { Metadata } from "next";
@@ -6,6 +8,8 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 
+import { companyScope } from "@/lib/company-scope";
+import { hasAdminPermission } from "@/lib/admin-permissions";
 import { prisma } from "@/lib/prisma";
 import { requirePermission } from "@/lib/require-admin";
 import { formatRfqReference } from "@/lib/rfq-reference";
@@ -76,7 +80,7 @@ function formatDay(date: Date): string {
 async function updateInquiryStatus(formData: FormData) {
   "use server";
 
-  await requirePermission("crm.manage");
+  const session = await requirePermission("inquiries.manage");
 
   const inquiryId = formData.get("inquiryId");
   const nextStatus = formData.get("status");
@@ -97,9 +101,11 @@ async function updateInquiryStatus(formData: FormData) {
     throw new Error("Invalid inquiry status.");
   }
 
-  const result = await prisma.inquiry.updateMany({
-    where: { id: inquiryId },
-    data: { status: nextStatus },
+  const result = await prisma.$transaction(async tx => {
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(104283719)`;
+    const actor = await tx.user.findUnique({where:{id:session.user.id},select:{id:true,role:true,banned:true}});
+    if (!actor || actor.banned || !hasAdminPermission(actor.role,"inquiries.manage")) throw new Error("Not authorized.");
+    return tx.inquiry.updateMany({where:{id:inquiryId,company:{is:companyScope(actor)}},data:{status:nextStatus}});
   });
 
   if (result.count === 0) {
@@ -120,7 +126,7 @@ async function updateInquiryStatus(formData: FormData) {
 async function createFollowUp(formData: FormData) {
   "use server";
 
-  const session = await requirePermission("crm.manage");
+  const session = await requirePermission("inquiries.manage");
 
   const inquiryId = formData.get("inquiryId");
   const rawChannel = formData.get("channel");
@@ -180,24 +186,13 @@ async function createFollowUp(formData: FormData) {
     nextFollowUpOn = date;
   }
 
-  const existingInquiry = await prisma.inquiry.findUnique({
-    where: { id: inquiryId },
-    select: { id: true },
-  });
-
-  if (!existingInquiry) {
-    throw new Error("Inquiry not found.");
-  }
-
-  await prisma.inquiryFollowUp.create({
-    data: {
-      inquiryId,
-      authorId: session.user.id,
-      channel:
-        rawChannel as (typeof allowedChannels)[number],
-      note,
-      nextFollowUpOn,
-    },
+  await prisma.$transaction(async tx => {
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(104283719)`;
+    const actor = await tx.user.findUnique({where:{id:session.user.id},select:{id:true,role:true,banned:true}});
+    if (!actor || actor.banned || !hasAdminPermission(actor.role,"inquiries.manage")) throw new Error("Not authorized.");
+    const existingInquiry = await tx.inquiry.findFirst({where:{id:inquiryId,company:{is:companyScope(actor)}},select:{id:true}});
+    if (!existingInquiry) throw new Error("Inquiry not found.");
+    await tx.inquiryFollowUp.create({data:{inquiryId,authorId:session.user.id,channel:rawChannel as (typeof allowedChannels)[number],note,nextFollowUpOn}});
   });
 
   revalidatePath(`/admin/inquiries/${inquiryId}`);
@@ -212,7 +207,7 @@ async function InquiryDetailContent({
   searchParams,
 }: PageProps) {
   // Authenticate before reading customer records.
-  await requirePermission("crm.manage");
+  const session = await requirePermission("inquiries.manage");
 
   const { id } = await params;
   const { followup } = await searchParams;
@@ -221,8 +216,8 @@ async function InquiryDetailContent({
     notFound();
   }
 
-  const inquiry = await prisma.inquiry.findUnique({
-    where: { id },
+  const inquiry = await prisma.inquiry.findFirst({
+    where: { id, company:{is:companyScope(session.user)} },
     include: {
       company: true,
       contact: true,
@@ -262,32 +257,23 @@ async function InquiryDetailContent({
             <Link
               href="/admin/inquiries"
               className="text-sm font-semibold text-blue-600 hover:text-blue-800"
-            >
-              ← Back to Inquiry List
-            </Link>
+            ><AdminUiText k={"← Back to Inquiry List"} /></Link>
 
 
-            <h1 className="mt-3 text-3xl font-bold text-[#102A43] sm:text-4xl">
-              Inquiry Details
-            </h1>
+            <h1 className="mt-3 text-3xl font-bold text-[#102A43] sm:text-4xl"><AdminUiText k={"Inquiry Details"} /></h1>
 
-            <p className="mt-3 text-sm leading-7 text-slate-600">
-              Review purchasing requirements,
-              manage sales status and record follow-ups.
-            </p>
+            <p className="mt-3 text-sm leading-7 text-slate-600"><AdminUiText k={"Review purchasing requirements, manage sales status and record follow-ups."} /></p>
           </div>
 
           <SignOutButton />
         </div>
 
-        <QuotationDeliveryHistory inquiryId={id} />
+        {hasAdminPermission(session.user.role, "sales.manage") && <QuotationDeliveryHistory inquiryId={id} />}
           {/* RFQ Summary */}
         <section className="mt-8 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
           <div className="flex flex-wrap items-start justify-between gap-5">
             <div className="min-w-0">
-              <p className="text-xs font-bold uppercase tracking-widest text-blue-600">
-                RFQ Reference Number
-              </p>
+              <p className="text-xs font-bold uppercase tracking-widest text-blue-600"><AdminUiText k={"RFQ Reference Number"} /></p>
 
               <h2 className="mt-3 break-words text-2xl font-bold text-[#102A43] sm:text-3xl">
                 {referenceNumber}
@@ -306,27 +292,21 @@ async function InquiryDetailContent({
 
           <div className="mt-7 grid gap-5 border-t border-slate-100 pt-6 sm:grid-cols-3">
             <div>
-              <p className="text-xs font-semibold text-slate-500">
-                Submitted At
-              </p>
+              <p className="text-xs font-semibold text-slate-500"><AdminUiText k={"Submitted At"} /></p>
               <p className="mt-2 text-sm text-slate-800">
                 {formatDate(inquiry.createdAt)}
               </p>
             </div>
 
             <div>
-              <p className="text-xs font-semibold text-slate-500">
-                Last Updated
-              </p>
+              <p className="text-xs font-semibold text-slate-500"><AdminUiText k={"Last Updated"} /></p>
               <p className="mt-2 text-sm text-slate-800">
                 {formatDate(inquiry.updatedAt)}
               </p>
             </div>
 
             <div>
-              <p className="text-xs font-semibold text-slate-500">
-                Inquiry Source
-              </p>
+              <p className="text-xs font-semibold text-slate-500"><AdminUiText k={"Inquiry Source"} /></p>
               <p className="mt-2 text-sm text-slate-800">
                 {inquiry.source}
               </p>
@@ -340,19 +320,13 @@ async function InquiryDetailContent({
 
             {/* Buyer Information */}
             <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
-              <p className="text-xs font-bold uppercase tracking-widest text-blue-600">
-                Buyer Information
-              </p>
+              <p className="text-xs font-bold uppercase tracking-widest text-blue-600"><AdminUiText k={"Buyer Information"} /></p>
 
-              <h2 className="mt-2 border-b border-slate-100 pb-5 text-xl font-bold text-[#102A43]">
-                Customer Information
-              </h2>
+              <h2 className="mt-2 border-b border-slate-100 pb-5 text-xl font-bold text-[#102A43]"><AdminUiText k={"Customer Information"} /></h2>
 
               <dl className="mt-6 grid gap-6 sm:grid-cols-2">
                 <div>
-                  <dt className="text-xs font-semibold text-slate-500">
-                    Company
-                  </dt>
+                  <dt className="text-xs font-semibold text-slate-500"><AdminUiText k={"Company"} /></dt>
                   <dd className="mt-2 break-words text-sm font-semibold text-[#102A43]">
                     <Link href={`/admin/customers/${inquiry.companyId}`} className="font-semibold text-blue-700 hover:underline">
                       {inquiry.company.name}
@@ -361,38 +335,30 @@ async function InquiryDetailContent({
                 </div>
 
                 <div>
-                  <dt className="text-xs font-semibold text-slate-500">
-                    Country / Region
-                  </dt>
+                  <dt className="text-xs font-semibold text-slate-500"><AdminUiText k={"Country / Region"} /></dt>
                   <dd className="mt-2 text-sm text-slate-800">
                     {inquiry.company.country}
                   </dd>
                 </div>
 
                 <div>
-                  <dt className="text-xs font-semibold text-slate-500">
-                    Contact Person
-                  </dt>
+                  <dt className="text-xs font-semibold text-slate-500"><AdminUiText k={"Contact Person"} /></dt>
                   <dd className="mt-2 text-sm text-slate-800">
                     {inquiry.contact.fullName}
                   </dd>
                 </div>
 
                 <div>
-                  <dt className="text-xs font-semibold text-slate-500">
-                    Business Email
-                  </dt>
+                  <dt className="text-xs font-semibold text-slate-500"><AdminUiText k={"Business Email"} /></dt>
                   <dd className="mt-2 break-all text-sm text-slate-800">
                     {inquiry.contact.email}
                   </dd>
                 </div>
 
                 <div className="sm:col-span-2">
-                  <dt className="text-xs font-semibold text-slate-500">
-                    Phone / WhatsApp
-                  </dt>
+                  <dt className="text-xs font-semibold text-slate-500"><AdminUiText k={"Phone / WhatsApp"} /></dt>
                   <dd className="mt-2 text-sm text-slate-800">
-                    {inquiry.contact.phone || "Not provided"}
+                    {inquiry.contact.phone || <FinalUiText k={"Not provided"} />}
                   </dd>
                 </div>
               </dl>
@@ -400,19 +366,13 @@ async function InquiryDetailContent({
 
             {/* Requested Products */}
             <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
-              <p className="text-xs font-bold uppercase tracking-widest text-blue-600">
-                Purchasing Requirements
-              </p>
+              <p className="text-xs font-bold uppercase tracking-widest text-blue-600"><AdminUiText k={"Purchasing Requirements"} /></p>
 
-              <h2 className="mt-2 border-b border-slate-100 pb-5 text-xl font-bold text-[#102A43]">
-                Requested Products
-              </h2>
+              <h2 className="mt-2 border-b border-slate-100 pb-5 text-xl font-bold text-[#102A43]"><AdminUiText k={"Requested Products"} /></h2>
 
               <div className="mt-6 space-y-3">
                 {inquiry.items.length === 0 ? (
-                  <p className="text-sm text-slate-500">
-                    No product details recorded.
-                  </p>
+                  <p className="text-sm text-slate-500"><AdminUiText k={"No product details recorded."} /></p>
                 ) : (
                   inquiry.items.map((item) => (
                     <div
@@ -422,17 +382,17 @@ async function InquiryDetailContent({
                       <div className="min-w-0">
                         <p className="text-sm font-bold text-[#102A43]">
                           {item.modelSnapshot ||
-                            "Product not specified"}
+                            <FinalUiText k={"Product not specified"} />}
                         </p>
 
                         <p className="mt-2 text-xs leading-6 text-slate-600">
                           {item.productNameSnapshot ||
-                            "No description available"}
+                            <FinalUiText k={"No description available"} />}
                         </p>
+                        {item.requirements && <p className="mt-2 whitespace-pre-wrap break-words text-sm text-slate-700">{item.requirements}</p>}
                       </div>
 
-                      <div className="rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm font-bold text-[#102A43]">
-                        Qty: {item.quantity}
+                      <div className="rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm font-bold text-[#102A43]"><AdminUiText k={"Qty:"} />{" "}{item.quantity}
                       </div>
                     </div>
                   ))
@@ -442,48 +402,36 @@ async function InquiryDetailContent({
 
             {/* Technical Requirements */}
             <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
-              <p className="text-xs font-bold uppercase tracking-widest text-blue-600">
-                Project Details
-              </p>
+              <p className="text-xs font-bold uppercase tracking-widest text-blue-600"><AdminUiText k={"Project Details"} /></p>
 
-              <h2 className="mt-2 border-b border-slate-100 pb-5 text-xl font-bold text-[#102A43]">
-                Technical Requirements
-              </h2>
+              <h2 className="mt-2 border-b border-slate-100 pb-5 text-xl font-bold text-[#102A43]"><AdminUiText k={"Technical Requirements"} /></h2>
 
               <dl className="mt-6 space-y-6">
                 <div>
-                  <dt className="text-xs font-semibold text-slate-500">
-                    Industry
-                  </dt>
+                  <dt className="text-xs font-semibold text-slate-500"><AdminUiText k={"Industry"} /></dt>
                   <dd className="mt-2 text-sm text-slate-800">
-                    {inquiry.industry || "Not specified"}
+                    {inquiry.industry || <FinalUiText k={"Not specified"} />}
                   </dd>
                 </div>
 
                 <div>
-                  <dt className="text-xs font-semibold text-slate-500">
-                    Expected Purchase Timeline
-                  </dt>
+                  <dt className="text-xs font-semibold text-slate-500"><AdminUiText k={"Expected Purchase Timeline"} /></dt>
                   <dd className="mt-2 text-sm text-slate-800">
-                    {inquiry.purchaseTimeline || "Not specified"}
+                    {inquiry.purchaseTimeline || <FinalUiText k={"Not specified"} />}
                   </dd>
                 </div>
 
                 <div>
-                  <dt className="text-xs font-semibold text-slate-500">
-                    Application / Technical Specifications
-                  </dt>
+                  <dt className="text-xs font-semibold text-slate-500"><AdminUiText k={"Application / Technical Specifications"} /></dt>
                   <dd className="mt-2 whitespace-pre-wrap break-words rounded-xl bg-slate-50 p-4 text-sm leading-7 text-slate-800">
                     {inquiry.application}
                   </dd>
                 </div>
 
                 <div>
-                  <dt className="text-xs font-semibold text-slate-500">
-                    Additional Comments
-                  </dt>
+                  <dt className="text-xs font-semibold text-slate-500"><AdminUiText k={"Additional Comments"} /></dt>
                   <dd className="mt-2 whitespace-pre-wrap break-words text-sm leading-7 text-slate-800">
-                    {inquiry.message || "Not provided"}
+                    {inquiry.message || <FinalUiText k={"Not provided"} />}
                   </dd>
                 </div>
               </dl>
@@ -495,27 +443,18 @@ async function InquiryDetailContent({
               className="scroll-mt-8 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7"
             >
               <div className="border-b border-slate-100 pb-5">
-                <p className="text-xs font-bold uppercase tracking-widest text-blue-600">
-                  Sales Activity
-                </p>
+                <p className="text-xs font-bold uppercase tracking-widest text-blue-600"><AdminUiText k={"Sales Activity"} /></p>
 
-                <h2 className="mt-2 text-xl font-bold text-[#102A43]">
-                  Follow-up Activity
-                </h2>
+                <h2 className="mt-2 text-xl font-bold text-[#102A43]"><AdminUiText k={"Follow-up Activity"} /></h2>
 
-                <p className="mt-3 text-sm leading-6 text-slate-500">
-                  Log communications and planned next
-                  steps for this inquiry.
-                </p>
+                <p className="mt-3 text-sm leading-6 text-slate-500"><AdminUiText k={"Log communications and planned next steps for this inquiry."} /></p>
               </div>
 
               {followup === "saved" && (
                 <div
                   role="status"
                   className="mt-6 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm font-semibold text-emerald-800"
-                >
-                  Follow-up record saved successfully.
-                </div>
+                ><AdminUiText k={"Follow-up record saved successfully."} /></div>
               )}
 
               {/* Add Activity */}
@@ -529,18 +468,14 @@ async function InquiryDetailContent({
                   value={inquiry.id}
                 />
 
-                <h3 className="text-base font-bold text-[#102A43]">
-                  Add Follow-up Record
-                </h3>
+                <h3 className="text-base font-bold text-[#102A43]"><AdminUiText k={"Add Follow-up Record"} /></h3>
 
                 <div className="grid gap-5 sm:grid-cols-2">
                   <div>
                     <label
                       htmlFor="followup-channel"
                       className="mb-2 block text-sm font-semibold text-slate-700"
-                    >
-                      Contact Method *
-                    </label>
+                    ><AdminUiText k={"Contact Method *"} /></label>
 
                     <select
                       id="followup-channel"
@@ -549,11 +484,11 @@ async function InquiryDetailContent({
                       defaultValue="EMAIL"
                       className="w-full rounded-lg border border-slate-300 bg-white px-4 py-3 text-sm text-slate-800 outline-none focus:border-blue-500"
                     >
-                      <option value="EMAIL">Email</option>
-                      <option value="PHONE">Phone</option>
+                      <FinalUiOption value="EMAIL" labelText={"Email"} />
+                      <FinalUiOption value="PHONE" labelText={"Phone"} />
                       <option value="WHATSAPP">WhatsApp</option>
-                      <option value="MEETING">Meeting</option>
-                      <option value="OTHER">Other</option>
+                      <FinalUiOption value="MEETING" labelText={"Meeting"} />
+                      <FinalUiOption value="OTHER" labelText={"Other"} />
                     </select>
                   </div>
 
@@ -561,9 +496,7 @@ async function InquiryDetailContent({
                     <label
                       htmlFor="followup-date"
                       className="mb-2 block text-sm font-semibold text-slate-700"
-                    >
-                      Next Follow-up Date
-                    </label>
+                    ><AdminUiText k={"Next Follow-up Date"} /></label>
 
                     <input
                       id="followup-date"
@@ -578,11 +511,9 @@ async function InquiryDetailContent({
                   <label
                     htmlFor="followup-note"
                     className="mb-2 block text-sm font-semibold text-slate-700"
-                  >
-                    Activity Notes *
-                  </label>
+                  ><AdminUiText k={"Activity Notes *"} /></label>
 
-                  <textarea
+                  <FinalUiElement as="textarea" i18nFields={["placeholder"]}
                     id="followup-note"
                     name="note"
                     required
@@ -593,32 +524,21 @@ async function InquiryDetailContent({
                     className="w-full resize-y rounded-lg border border-slate-300 bg-white px-4 py-3 text-sm leading-7 text-slate-800 outline-none focus:border-blue-500"
                   />
 
-                  <p className="mt-2 text-xs text-slate-500">
-                    Describe what actually happened.
-                    For development tests, use fictional
-                    activity details.
-                  </p>
+                  <p className="mt-2 text-xs text-slate-500"><AdminUiText k={"Describe what actually happened. For development tests, use fictional activity details."} /></p>
                 </div>
 
                 <button
                   type="submit"
                   className="rounded-lg bg-blue-600 px-6 py-3 text-sm font-bold text-white transition hover:bg-blue-700"
-                >
-                  Save Follow-up
-                </button>
+                ><AdminUiText k={"Save Follow-up"} /></button>
               </form>
 
               {/* Activity History */}
               <div className="mt-8">
-                <h3 className="text-base font-bold text-[#102A43]">
-                  Activity History
-                </h3>
+                <h3 className="text-base font-bold text-[#102A43]"><AdminUiText k={"Activity History"} /></h3>
 
                 {inquiry.followUps.length === 0 ? (
-                  <div className="mt-4 rounded-xl border border-dashed border-slate-300 p-6 text-sm text-slate-500">
-                    No follow-up records yet.
-                    Saved activities will appear here.
-                  </div>
+                  <div className="mt-4 rounded-xl border border-dashed border-slate-300 p-6 text-sm text-slate-500"><AdminUiText k={"No follow-up records yet. Saved activities will appear here."} /></div>
                 ) : (
                   <div className="mt-5 space-y-4">
                     {inquiry.followUps.map((activity) => (
@@ -641,16 +561,14 @@ async function InquiryDetailContent({
                         </p>
 
                         <div className="mt-5 flex flex-wrap gap-x-6 gap-y-2 border-t border-slate-100 pt-4 text-xs text-slate-500">
-                          <span>
-                            Recorded by:{" "}
+                          <span><AdminUiText k={"Recorded by:"} />{" "}
                             <strong className="text-slate-700">
                               {activity.author.name}
                             </strong>
                           </span>
 
                           {activity.nextFollowUpOn && (
-                            <span>
-                              Next follow-up:{" "}
+                            <span><AdminUiText k={"Next follow-up:"} />{" "}
                               <strong className="text-blue-700">
                                 {formatDay(
                                   activity.nextFollowUpOn
@@ -668,15 +586,9 @@ async function InquiryDetailContent({
 
             {/* Internal Record */}
             <section className="rounded-xl border border-slate-200 bg-slate-100 p-5">
-              <h3 className="text-sm font-bold text-[#102A43]">
-                Internal Record Information
-              </h3>
+              <h3 className="text-sm font-bold text-[#102A43]"><AdminUiText k={"Internal Record Information"} /></h3>
 
-              <p className="mt-3 text-xs leading-6 text-slate-600">
-                The following UUID is used for internal
-                database relationships. Customer-facing
-                communication should use the RFQ number.
-              </p>
+              <p className="mt-3 text-xs leading-6 text-slate-600"><AdminUiText k={"The following UUID is used for internal database relationships. Customer-facing communication should use the RFQ number."} /></p>
 
               <p className="mt-3 break-all font-mono text-xs text-slate-500">
                 {inquiry.id}
@@ -687,23 +599,14 @@ async function InquiryDetailContent({
           {/* Sales Workflow */}
           <aside className="min-w-0">
             <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm lg:sticky lg:top-6">
-              <p className="text-xs font-bold uppercase tracking-widest text-blue-600">
-                Sales Workflow
-              </p>
+              <p className="text-xs font-bold uppercase tracking-widest text-blue-600"><AdminUiText k={"Sales Workflow"} /></p>
 
-              <h2 className="mt-3 text-xl font-bold text-[#102A43]">
-                Manage Inquiry
-              </h2>
+              <h2 className="mt-3 text-xl font-bold text-[#102A43]"><AdminUiText k={"Manage Inquiry"} /></h2>
 
-              <p className="mt-3 text-sm leading-6 text-slate-600">
-                Update the status to reflect
-                your sales progress.
-              </p>
+              <p className="mt-3 text-sm leading-6 text-slate-600"><AdminUiText k={"Update the status to reflect your sales progress."} /></p>
 
               <div className="mt-5 rounded-lg bg-blue-50 p-4">
-                <p className="text-xs font-semibold text-blue-600">
-                  CURRENT RFQ
-                </p>
+                <p className="text-xs font-semibold text-blue-600"><AdminUiText k={"CURRENT RFQ"} /></p>
                 <p className="mt-2 break-words text-sm font-bold text-[#102A43]">
                   {referenceNumber}
                 </p>
@@ -723,9 +626,7 @@ async function InquiryDetailContent({
                   <label
                     htmlFor="inquiry-status"
                     className="mb-2 block text-sm font-semibold text-slate-700"
-                  >
-                    Sales Status
-                  </label>
+                  ><AdminUiText k={"Sales Status"} /></label>
 
                   <select
                     id="inquiry-status"
@@ -735,12 +636,10 @@ async function InquiryDetailContent({
                     className="w-full rounded-lg border border-slate-300 bg-white px-3 py-3 text-sm text-slate-900 outline-none focus:border-blue-500"
                   >
                     {statusOptions.map((option) => (
-                      <option
+                      <FinalUiOption
                         key={option.value}
                         value={option.value}
-                      >
-                        {option.label}
-                      </option>
+                       labelText={option.label} />
                     ))}
                   </select>
                 </div>
@@ -748,45 +647,28 @@ async function InquiryDetailContent({
                 <button
                   type="submit"
                   className="w-full rounded-lg bg-blue-600 px-4 py-3 text-sm font-bold text-white transition hover:bg-blue-700"
-                >
-                  Save Status
-                </button>
+                ><AdminUiText k={"Save Status"} /></button>
               </form>
 
               <div className="mt-7 border-t border-slate-200 pt-5">
-                <h3 className="text-sm font-bold text-[#102A43]">
-                  Status Guide
-                </h3>
+                <h3 className="text-sm font-bold text-[#102A43]"><AdminUiText k={"Status Guide"} /></h3>
 
                 <div className="mt-4 space-y-3 text-xs leading-6 text-slate-600">
                   <p>
-                    <strong>NEW:</strong> Inquiry received.
-                  </p>
+                    <strong><AdminUiText k={"NEW:"} /></strong>{" "}<AdminUiText k={"Inquiry received."} /></p>
                   <p>
-                    <strong>REVIEWING:</strong> Checking buyer
-                    requirements.
-                  </p>
+                    <strong><AdminUiText k={"REVIEWING:"} /></strong>{" "}<AdminUiText k={"Checking buyer requirements."} /></p>
                   <p>
-                    <strong>QUOTED:</strong> Formal quotation
-                    actually sent.
-                  </p>
+                    <strong><AdminUiText k={"QUOTED:"} /></strong>{" "}<AdminUiText k={"Formal quotation actually sent."} /></p>
                   <p>
-                    <strong>CLOSED:</strong> Inquiry closed.
-                  </p>
+                    <strong><AdminUiText k={"CLOSED:"} /></strong>{" "}<AdminUiText k={"Inquiry closed."} /></p>
                 </div>
               </div>
 
               <div className="mt-7 rounded-lg border border-amber-200 bg-amber-50 p-4">
-                <p className="text-xs font-bold text-amber-900">
-                  Development Notice
-                </p>
+                <p className="text-xs font-bold text-amber-900"><AdminUiText k={"Development Notice"} /></p>
 
-                <p className="mt-2 text-xs leading-6 text-amber-800">
-                  Inquiry statuses and follow-up notes
-                  are stored in PostgreSQL.
-                  Email sending and quotation documents
-                  are not enabled yet.
-                </p>
+                <p className="mt-2 text-xs leading-6 text-amber-800"><AdminUiText k={"Inquiry statuses and follow-up notes are stored in PostgreSQL. Email sending and quotation documents are not enabled yet."} /></p>
               </div>
             </div>
           </aside>
@@ -806,9 +688,7 @@ export default function AdminInquiryDetailPage({
         <div
           role="status"
           className="min-h-[70vh] bg-slate-50 px-6 py-20 text-center text-sm text-slate-500"
-        >
-          Verifying access and loading inquiry...
-        </div>
+        ><AdminUiText k={"Verifying access and loading inquiry..."} /></div>
       }
     >
       <InquiryDetailContent

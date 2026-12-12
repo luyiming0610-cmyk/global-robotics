@@ -1,6 +1,8 @@
 
 "use client";
 
+import { T as FinalUiText } from "@/components/i18n/LanguageProvider";
+import { T as AdminUiText } from "@/components/i18n/LanguageProvider";
 import { useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -201,12 +203,8 @@ export default function ProductMediaManager({
       <div className="mx-auto max-w-7xl px-5 py-4 sm:px-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <p className="text-xs font-bold uppercase tracking-widest text-blue-700">
-              PRODUCT CONTENT MANAGEMENT
-            </p>
-            <p className="mt-1 text-sm text-slate-600">
-              Main image, gallery photos and PDF datasheets
-            </p>
+            <p className="text-xs font-bold uppercase tracking-widest text-blue-700"><AdminUiText k={"PRODUCT CONTENT MANAGEMENT"} /></p>
+            <p className="mt-1 text-sm text-slate-600"><AdminUiText k={"Main image, gallery photos and PDF datasheets"} /></p>
           </div>
 
           <button
@@ -214,16 +212,14 @@ export default function ProductMediaManager({
             onClick={() => setOpen((v) => !v)}
             className="rounded-lg bg-blue-600 px-6 py-3 text-sm font-bold text-white"
           >
-            {open ? "Close Media Manager" : "Manage Product Media"}
+            {open ? <FinalUiText k={"Close Media Manager"} /> : <FinalUiText k={"Manage Product Media"} />}
           </button>
         </div>
 
         {open && (
           <div className="mt-5 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
             {products.length === 0 ? (
-              <p className="text-sm text-slate-600">
-                Create a draft product first.
-              </p>
+              <p className="text-sm text-slate-600"><AdminUiText k={"Create a draft product first."} /></p>
             ) : (
               <>
                 <div className="grid gap-4 md:grid-cols-2">
@@ -231,9 +227,7 @@ export default function ProductMediaManager({
                     <label
                       htmlFor="media-product"
                       className="mb-2 block text-sm font-bold text-[#102A43]"
-                    >
-                      Select Draft Product
-                    </label>
+                    ><AdminUiText k={"Select Draft Product"} /></label>
 
                     <select
                       id="media-product"
@@ -261,17 +255,13 @@ export default function ProductMediaManager({
                         product.slug
                       )}?preview=1`}
                       className="rounded-lg border border-blue-200 bg-blue-50 px-5 py-3 text-sm font-bold text-blue-700"
-                    >
-                      Preview Product →
-                    </Link>
+                    ><AdminUiText k={"Preview Product →"} /></Link>
                   </div>
                 </div>
 
                 <div className="mt-7 grid gap-6 lg:grid-cols-[1fr_300px]">
                   <div className="rounded-xl border border-slate-200 p-5">
-                    <h2 className="text-lg font-bold text-[#102A43]">
-                      Upload Media
-                    </h2>
+                    <h2 className="text-lg font-bold text-[#102A43]"><AdminUiText k={"Upload Media"} /></h2>
 
                     <div className="mt-5 flex flex-wrap gap-3">
                       <button
@@ -286,9 +276,7 @@ export default function ProductMediaManager({
                             ? "bg-[#102A43] text-white"
                             : "bg-slate-100 text-[#102A43]"
                         }`}
-                      >
-                        Gallery Image
-                      </button>
+                      ><AdminUiText k={"Gallery Image"} /></button>
 
                       <button
                         type="button"
@@ -302,9 +290,7 @@ export default function ProductMediaManager({
                             ? "bg-[#102A43] text-white"
                             : "bg-slate-100 text-[#102A43]"
                         }`}
-                      >
-                        PDF Datasheet
-                      </button>
+                      ><AdminUiText k={"PDF Datasheet"} /></button>
                     </div>
 
                     <input
@@ -326,8 +312,8 @@ export default function ProductMediaManager({
 
                     <p className="mt-3 text-xs leading-6 text-slate-500">
                       {kind === "IMAGE"
-                        ? "JPG / PNG / WebP, max 5 MB. Automatically optimized."
-                        : "PDF only, max 8 MB. Stored outside the public directory."}
+                        ? <FinalUiText k={"JPG / PNG / WebP, max 5 MB. Automatically optimized."} />
+                        : <FinalUiText k={"PDF only, max 8 MB. Stored outside the public directory."} />}
                     </p>
 
                     <button
@@ -336,14 +322,12 @@ export default function ProductMediaManager({
                       onClick={() => void upload()}
                       className="mt-5 rounded-lg bg-blue-600 px-6 py-3 text-sm font-bold text-white disabled:opacity-40"
                     >
-                      {busy ? "Processing..." : "Upload & Save →"}
+                      {busy ? <FinalUiText k={"Processing..."} /> : <FinalUiText k={"Upload & Save →"} />}
                     </button>
                   </div>
 
                   <div className="rounded-xl bg-[#102A43] p-6 text-white">
-                    <p className="text-xs font-bold uppercase tracking-widest text-blue-300">
-                      CURRENT COVER
-                    </p>
+                    <p className="text-xs font-bold uppercase tracking-widest text-blue-300"><AdminUiText k={"CURRENT COVER"} /></p>
 
                     {safeImage(product.imageUrl) ? (
                       <div className="relative mt-5 aspect-[4/3] overflow-hidden rounded-lg bg-white">
@@ -357,9 +341,7 @@ export default function ProductMediaManager({
                         />
                       </div>
                     ) : (
-                      <p className="mt-5 text-sm text-slate-300">
-                        No main image selected.
-                      </p>
+                      <p className="mt-5 text-sm text-slate-300"><AdminUiText k={"No main image selected."} /></p>
                     )}
 
                     {legacyCover && (
@@ -372,15 +354,10 @@ export default function ProductMediaManager({
                           })
                         }
                         className="mt-4 text-left text-xs font-bold text-blue-200 underline"
-                      >
-                        Add existing main image to gallery
-                      </button>
+                      ><AdminUiText k={"Add existing main image to gallery"} /></button>
                     )}
 
-                    <p className="mt-4 text-xs leading-6 text-slate-300">
-                      Main image is shown in the public catalog
-                      only after this product is published.
-                    </p>
+                    <p className="mt-4 text-xs leading-6 text-slate-300"><AdminUiText k={"Main image is shown in the public catalog only after this product is published."} /></p>
                   </div>
                 </div>
 
@@ -398,14 +375,11 @@ export default function ProductMediaManager({
                 )}
 
                 <div className="mt-10 border-t border-slate-200 pt-8">
-                  <h2 className="text-xl font-bold text-[#102A43]">
-                    Gallery Images ({images.length})
+                  <h2 className="text-xl font-bold text-[#102A43]"><AdminUiText k={"Gallery Images ("} />{images.length})
                   </h2>
 
                   {images.length === 0 ? (
-                    <p className="mt-4 text-sm text-slate-500">
-                      No gallery images yet.
-                    </p>
+                    <p className="mt-4 text-sm text-slate-500"><AdminUiText k={"No gallery images yet."} /></p>
                   ) : (
                     <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                       {images.map((media, index) => (
@@ -426,9 +400,7 @@ export default function ProductMediaManager({
 
                           <div className="mt-3 flex flex-wrap gap-2">
                             {product.imageUrl === media.path && (
-                              <span className="rounded bg-blue-100 px-2 py-1 text-xs font-bold text-blue-800">
-                                Main
-                              </span>
+                              <span className="rounded bg-blue-100 px-2 py-1 text-xs font-bold text-blue-800"><AdminUiText k={"Main"} /></span>
                             )}
 
                             <button
@@ -441,9 +413,7 @@ export default function ProductMediaManager({
                                 })
                               }
                               className="rounded border px-2 py-1 text-xs text-slate-700"
-                            >
-                              Set Main
-                            </button>
+                            ><AdminUiText k={"Set Main"} /></button>
 
                             <button
                               type="button"
@@ -493,9 +463,7 @@ export default function ProductMediaManager({
                                 }
                               }}
                               className="rounded border border-red-200 px-2 py-1 text-xs text-red-700"
-                            >
-                              Delete
-                            </button>
+                            ><AdminUiText k={"Delete"} /></button>
                           </div>
                         </div>
                       ))}
@@ -504,14 +472,11 @@ export default function ProductMediaManager({
                 </div>
 
                 <div className="mt-10 border-t border-slate-200 pt-8">
-                  <h2 className="text-xl font-bold text-[#102A43]">
-                    PDF Datasheets ({documents.length})
+                  <h2 className="text-xl font-bold text-[#102A43]"><AdminUiText k={"PDF Datasheets ("} />{documents.length})
                   </h2>
 
                   {documents.length === 0 ? (
-                    <p className="mt-4 text-sm text-slate-500">
-                      No technical PDF files uploaded.
-                    </p>
+                    <p className="mt-4 text-sm text-slate-500"><AdminUiText k={"No technical PDF files uploaded."} /></p>
                   ) : (
                     <div className="mt-5 space-y-3">
                       {documents.map((media, index) => (
@@ -522,7 +487,7 @@ export default function ProductMediaManager({
                           <div>
                             <p className="text-sm font-bold text-[#102A43]">
                               {media.originalName ??
-                                `Datasheet ${index + 1}`}
+                                <><FinalUiText k={"Datasheet "} />{String(index + 1)}</>}
                             </p>
 
                             <Link
@@ -530,9 +495,7 @@ export default function ProductMediaManager({
                                 product.slug
                               )}/datasheets/${media.id}?preview=1`}
                               className="mt-2 inline-block text-xs font-bold text-blue-700 underline"
-                            >
-                              Download PDF
-                            </Link>
+                            ><AdminUiText k={"Download PDF"} /></Link>
                           </div>
 
                           <div className="flex gap-2">
@@ -584,9 +547,7 @@ export default function ProductMediaManager({
                                 }
                               }}
                               className="rounded border border-red-200 px-3 py-2 text-xs text-red-700"
-                            >
-                              Delete
-                            </button>
+                            ><AdminUiText k={"Delete"} /></button>
                           </div>
                         </div>
                       ))}

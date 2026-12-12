@@ -1,4 +1,6 @@
 
+import { LocalizedElement as FinalUiElement, LocalizedOption as FinalUiOption } from "@/components/i18n/LanguageProvider";
+import { T as AdminUiText } from "@/components/i18n/LanguageProvider";
 import Link from "next/link";
 
 import { prisma } from "@/lib/prisma";
@@ -243,26 +245,17 @@ export default async function RecentCustomerInquiries({
       <div className="border-b border-slate-100 p-6 sm:p-8">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <p className="text-xs font-bold uppercase tracking-widest text-blue-600">
-              CUSTOMER MANAGEMENT
-            </p>
+            <p className="text-xs font-bold uppercase tracking-widest text-blue-600"><AdminUiText k={"CUSTOMER MANAGEMENT"} /></p>
 
-            <h2 className="mt-3 text-2xl font-bold text-[#102A43]">
-              Customer Inquiries
-            </h2>
+            <h2 className="mt-3 text-2xl font-bold text-[#102A43]"><AdminUiText k={"Customer Inquiries"} /></h2>
 
-            <p className="mt-2 text-sm text-slate-500">
-              Search and manage customer RFQ records
-              across your database.
-            </p>
+            <p className="mt-2 text-sm text-slate-500"><AdminUiText k={"Search and manage customer RFQ records across your database."} /></p>
           </div>
 
           <Link
             href="/admin/inquiries"
             className="text-sm font-bold text-blue-700 hover:text-blue-900"
-          >
-            Inquiry Management →
-          </Link>
+          ><AdminUiText k={"Inquiry Management →"} /></Link>
         </div>
 
         <form
@@ -280,11 +273,9 @@ export default async function RecentCustomerInquiries({
             <label
               htmlFor="inquiry-search"
               className="mb-2 block text-xs font-bold text-slate-600"
-            >
-              SEARCH CUSTOMER / RFQ
-            </label>
+            ><AdminUiText k={"SEARCH CUSTOMER / RFQ"} /></label>
 
-            <input
+            <FinalUiElement as="input" i18nFields={["placeholder"]}
               id="inquiry-search"
               name="q"
               type="search"
@@ -299,9 +290,7 @@ export default async function RecentCustomerInquiries({
             <label
               htmlFor="inquiry-country"
               className="mb-2 block text-xs font-bold text-slate-600"
-            >
-              COUNTRY / REGION
-            </label>
+            ><AdminUiText k={"COUNTRY / REGION"} /></label>
 
             <select
               id="inquiry-country"
@@ -309,9 +298,7 @@ export default async function RecentCustomerInquiries({
               defaultValue={selectedCountry}
               className={fieldClass}
             >
-              <option value="">
-                All Countries
-              </option>
+              <FinalUiOption value="" labelText={"All Countries"} />
 
               {countryRecords.map((item) => (
                 <option
@@ -328,9 +315,7 @@ export default async function RecentCustomerInquiries({
             <label
               htmlFor="inquiry-status"
               className="mb-2 block text-xs font-bold text-slate-600"
-            >
-              RFQ STATUS
-            </label>
+            ><AdminUiText k={"RFQ STATUS"} /></label>
 
             <select
               id="inquiry-status"
@@ -338,14 +323,10 @@ export default async function RecentCustomerInquiries({
               defaultValue={selectedStatus ?? ""}
               className={fieldClass}
             >
-              <option value="">
-                All Statuses
-              </option>
+              <FinalUiOption value="" labelText={"All Statuses"} />
 
               {statuses.map((item) => (
-                <option key={item} value={item}>
-                  {item}
-                </option>
+                <FinalUiOption key={item} value={item} labelText={item} />
               ))}
             </select>
           </div>
@@ -354,65 +335,41 @@ export default async function RecentCustomerInquiries({
             <button
               type="submit"
               className="rounded-lg bg-blue-600 px-5 py-3 text-sm font-bold text-white hover:bg-blue-700"
-            >
-              Search
-            </button>
+            ><AdminUiText k={"Search"} /></button>
 
             <Link
               href={`/admin/analytics?days=${days}#recent-inquiries`}
               className="rounded-lg border border-slate-200 px-4 py-3 text-sm font-semibold text-slate-600 hover:bg-slate-50"
-            >
-              Reset
-            </Link>
+            ><AdminUiText k={"Reset"} /></Link>
           </div>
         </form>
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-4 bg-slate-50 px-6 py-4 text-sm text-slate-600 sm:px-8">
         <span>
-          {total.toLocaleString("en-US")} matching
-          inquiries
-        </span>
+          {total.toLocaleString("en-US")}{" "}<AdminUiText k={"matching inquiries"} /></span>
 
-        <span>
-          Showing {start}–{end} of {total}
+        <span><AdminUiText k={"Showing"} />{" "}{start}–{end}{" "}<AdminUiText k={"of"} />{" "}{total}
         </span>
       </div>
 
       {inquiries.length === 0 ? (
         <div className="p-10 text-center">
-          <p className="text-lg font-bold text-[#102A43]">
-            No Matching Inquiries
-          </p>
+          <p className="text-lg font-bold text-[#102A43]"><AdminUiText k={"No Matching Inquiries"} /></p>
 
-          <p className="mt-3 text-sm text-slate-500">
-            Try another company name, country,
-            email or status.
-          </p>
+          <p className="mt-3 text-sm text-slate-500"><AdminUiText k={"Try another company name, country, email or status."} /></p>
         </div>
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full min-w-[900px] text-left text-sm">
             <thead className="bg-white text-xs uppercase tracking-wider text-slate-500">
               <tr>
-                <th className="px-6 py-4 font-semibold">
-                  RFQ Reference
-                </th>
-                <th className="px-6 py-4 font-semibold">
-                  Customer
-                </th>
-                <th className="px-6 py-4 font-semibold">
-                  Country
-                </th>
-                <th className="px-6 py-4 font-semibold">
-                  Status
-                </th>
-                <th className="px-6 py-4 font-semibold">
-                  Submitted
-                </th>
-                <th className="px-6 py-4 text-right font-semibold">
-                  Action
-                </th>
+                <th className="px-6 py-4 font-semibold"><AdminUiText k={"RFQ Reference"} /></th>
+                <th className="px-6 py-4 font-semibold"><AdminUiText k={"Customer"} /></th>
+                <th className="px-6 py-4 font-semibold"><AdminUiText k={"Country"} /></th>
+                <th className="px-6 py-4 font-semibold"><AdminUiText k={"Status"} /></th>
+                <th className="px-6 py-4 font-semibold"><AdminUiText k={"Submitted"} /></th>
+                <th className="px-6 py-4 text-right font-semibold"><AdminUiText k={"Action"} /></th>
               </tr>
             </thead>
 
@@ -468,9 +425,7 @@ export default async function RecentCustomerInquiries({
                     <Link
                       href={`/admin/inquiries/${inquiry.id}`}
                       className="inline-flex whitespace-nowrap rounded-lg border border-blue-200 bg-blue-50 px-4 py-2 text-xs font-bold text-blue-700 hover:bg-blue-100"
-                    >
-                      Open Inquiry →
-                    </Link>
+                    ><AdminUiText k={"Open Inquiry →"} /></Link>
                   </td>
                 </tr>
               ))}
@@ -480,8 +435,7 @@ export default async function RecentCustomerInquiries({
       )}
 
       <div className="flex flex-wrap items-center justify-between gap-4 border-t border-slate-100 px-6 py-5 sm:px-8">
-        <p className="text-xs text-slate-500">
-          Page {currentPage} of {totalPages}
+        <p className="text-xs text-slate-500"><AdminUiText k={"Page"} />{" "}{currentPage}{" "}<AdminUiText k={"of"} />{" "}{totalPages}
         </p>
 
         <div className="flex gap-2">
@@ -489,26 +443,18 @@ export default async function RecentCustomerInquiries({
             <Link
               href={buildPageUrl(currentPage - 1)}
               className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-semibold text-blue-700"
-            >
-              ← Previous
-            </Link>
+            ><AdminUiText k={"← Previous"} /></Link>
           ) : (
-            <span className="rounded-lg border border-slate-100 px-4 py-2 text-sm text-slate-300">
-              ← Previous
-            </span>
+            <span className="rounded-lg border border-slate-100 px-4 py-2 text-sm text-slate-300"><AdminUiText k={"← Previous"} /></span>
           )}
 
           {currentPage < totalPages ? (
             <Link
               href={buildPageUrl(currentPage + 1)}
               className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-bold text-white"
-            >
-              Next →
-            </Link>
+            ><AdminUiText k={"Next →"} /></Link>
           ) : (
-            <span className="rounded-lg border border-slate-100 px-4 py-2 text-sm text-slate-300">
-              Next →
-            </span>
+            <span className="rounded-lg border border-slate-100 px-4 py-2 text-sm text-slate-300"><AdminUiText k={"Next →"} /></span>
           )}
         </div>
       </div>

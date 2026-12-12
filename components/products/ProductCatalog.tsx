@@ -1,5 +1,6 @@
 "use client";
 
+import { LocalizedElement as FinalUiElement, LocalizedOption as FinalUiOption, T as FinalUiText } from "@/components/i18n/LanguageProvider";
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { products } from "@/data/products";
@@ -230,7 +231,7 @@ export default function ProductCatalog() {
               />
             </svg>
 
-            <input
+            <FinalUiElement as="input" i18nFields={["placeholder"]}
               id="product-search"
               type="search"
               value={search}
@@ -242,14 +243,14 @@ export default function ProductCatalog() {
 
             {/* Clear Search Button */}
             {search.length > 0 && (
-              <button
+              <FinalUiElement as="button" i18nFields={["aria-label"]}
                 type="button"
                 onClick={() => setSearch("")}
                 aria-label="Clear search"
                 className="absolute right-3 top-1/2 flex size-8 -translate-y-1/2 items-center justify-center rounded-full text-xl text-slate-400 transition hover:bg-slate-100 hover:text-slate-800"
               >
                 ×
-              </button>
+              </FinalUiElement>
             )}
           </div>
 
@@ -270,9 +271,9 @@ export default function ProductCatalog() {
               }
               className="w-full min-w-0 rounded-lg border border-slate-200 bg-white px-4 py-4 text-sm text-slate-700 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
             >
-              <option value="featured">Featured First</option>
-              <option value="name-asc">Name: A to Z</option>
-              <option value="name-desc">Name: Z to A</option>
+              <FinalUiOption value="featured" labelText={"Featured First"} />
+              <FinalUiOption value="name-asc" labelText={"Name: A to Z"} />
+              <FinalUiOption value="name-desc" labelText={"Name: Z to A"} />
             </select>
           </div>
         </div>
@@ -281,7 +282,7 @@ export default function ProductCatalog() {
             CATEGORY FILTERS
         ===================================== */}
         <div className="relative mb-10 min-w-0">
-          <div
+          <FinalUiElement as="div" i18nFields={["aria-label"]}
             aria-label="Product categories"
             className="flex max-w-full gap-2 overflow-x-auto overscroll-x-contain pb-3 touch-pan-x"
           >
@@ -315,7 +316,7 @@ export default function ProductCatalog() {
                 {item.label}
               </button>
             ))}
-          </div>
+          </FinalUiElement>
         </div>
 
         {/* =====================================
@@ -361,7 +362,7 @@ export default function ProductCatalog() {
                     {/* Featured Badge */}
                     {product.featured && (
                       <span className="absolute right-4 top-5 rounded bg-blue-500 px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-white sm:right-5">
-                        Featured
+                        <FinalUiText k={"Featured"} />
                       </span>
                     )}
                   </div>

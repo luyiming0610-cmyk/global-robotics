@@ -41,6 +41,7 @@ export type InquiryItemMinAggregateOutputType = {
   modelSnapshot: string | null
   productNameSnapshot: string | null
   quantity: number | null
+  requirements: string | null
 }
 
 export type InquiryItemMaxAggregateOutputType = {
@@ -50,6 +51,7 @@ export type InquiryItemMaxAggregateOutputType = {
   modelSnapshot: string | null
   productNameSnapshot: string | null
   quantity: number | null
+  requirements: string | null
 }
 
 export type InquiryItemCountAggregateOutputType = {
@@ -59,6 +61,7 @@ export type InquiryItemCountAggregateOutputType = {
   modelSnapshot: number
   productNameSnapshot: number
   quantity: number
+  requirements: number
   _all: number
 }
 
@@ -78,6 +81,7 @@ export type InquiryItemMinAggregateInputType = {
   modelSnapshot?: true
   productNameSnapshot?: true
   quantity?: true
+  requirements?: true
 }
 
 export type InquiryItemMaxAggregateInputType = {
@@ -87,6 +91,7 @@ export type InquiryItemMaxAggregateInputType = {
   modelSnapshot?: true
   productNameSnapshot?: true
   quantity?: true
+  requirements?: true
 }
 
 export type InquiryItemCountAggregateInputType = {
@@ -96,6 +101,7 @@ export type InquiryItemCountAggregateInputType = {
   modelSnapshot?: true
   productNameSnapshot?: true
   quantity?: true
+  requirements?: true
   _all?: true
 }
 
@@ -192,6 +198,7 @@ export type InquiryItemGroupByOutputType = {
   modelSnapshot: string | null
   productNameSnapshot: string | null
   quantity: number
+  requirements: string | null
   _count: InquiryItemCountAggregateOutputType | null
   _avg: InquiryItemAvgAggregateOutputType | null
   _sum: InquiryItemSumAggregateOutputType | null
@@ -224,8 +231,10 @@ export type InquiryItemWhereInput = {
   modelSnapshot?: Prisma.StringNullableFilter<"InquiryItem"> | string | null
   productNameSnapshot?: Prisma.StringNullableFilter<"InquiryItem"> | string | null
   quantity?: Prisma.IntFilter<"InquiryItem"> | number
+  requirements?: Prisma.StringNullableFilter<"InquiryItem"> | string | null
   inquiry?: Prisma.XOR<Prisma.InquiryScalarRelationFilter, Prisma.InquiryWhereInput>
   product?: Prisma.XOR<Prisma.ProductNullableScalarRelationFilter, Prisma.ProductWhereInput> | null
+  quotationLines?: Prisma.QuotationLineListRelationFilter
 }
 
 export type InquiryItemOrderByWithRelationInput = {
@@ -235,8 +244,10 @@ export type InquiryItemOrderByWithRelationInput = {
   modelSnapshot?: Prisma.SortOrderInput | Prisma.SortOrder
   productNameSnapshot?: Prisma.SortOrderInput | Prisma.SortOrder
   quantity?: Prisma.SortOrder
+  requirements?: Prisma.SortOrderInput | Prisma.SortOrder
   inquiry?: Prisma.InquiryOrderByWithRelationInput
   product?: Prisma.ProductOrderByWithRelationInput
+  quotationLines?: Prisma.QuotationLineOrderByRelationAggregateInput
 }
 
 export type InquiryItemWhereUniqueInput = Prisma.AtLeast<{
@@ -249,8 +260,10 @@ export type InquiryItemWhereUniqueInput = Prisma.AtLeast<{
   modelSnapshot?: Prisma.StringNullableFilter<"InquiryItem"> | string | null
   productNameSnapshot?: Prisma.StringNullableFilter<"InquiryItem"> | string | null
   quantity?: Prisma.IntFilter<"InquiryItem"> | number
+  requirements?: Prisma.StringNullableFilter<"InquiryItem"> | string | null
   inquiry?: Prisma.XOR<Prisma.InquiryScalarRelationFilter, Prisma.InquiryWhereInput>
   product?: Prisma.XOR<Prisma.ProductNullableScalarRelationFilter, Prisma.ProductWhereInput> | null
+  quotationLines?: Prisma.QuotationLineListRelationFilter
 }, "id">
 
 export type InquiryItemOrderByWithAggregationInput = {
@@ -260,6 +273,7 @@ export type InquiryItemOrderByWithAggregationInput = {
   modelSnapshot?: Prisma.SortOrderInput | Prisma.SortOrder
   productNameSnapshot?: Prisma.SortOrderInput | Prisma.SortOrder
   quantity?: Prisma.SortOrder
+  requirements?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.InquiryItemCountOrderByAggregateInput
   _avg?: Prisma.InquiryItemAvgOrderByAggregateInput
   _max?: Prisma.InquiryItemMaxOrderByAggregateInput
@@ -277,6 +291,7 @@ export type InquiryItemScalarWhereWithAggregatesInput = {
   modelSnapshot?: Prisma.StringNullableWithAggregatesFilter<"InquiryItem"> | string | null
   productNameSnapshot?: Prisma.StringNullableWithAggregatesFilter<"InquiryItem"> | string | null
   quantity?: Prisma.IntWithAggregatesFilter<"InquiryItem"> | number
+  requirements?: Prisma.StringNullableWithAggregatesFilter<"InquiryItem"> | string | null
 }
 
 export type InquiryItemCreateInput = {
@@ -284,8 +299,10 @@ export type InquiryItemCreateInput = {
   modelSnapshot?: string | null
   productNameSnapshot?: string | null
   quantity?: number
+  requirements?: string | null
   inquiry: Prisma.InquiryCreateNestedOneWithoutItemsInput
   product?: Prisma.ProductCreateNestedOneWithoutInquiryItemsInput
+  quotationLines?: Prisma.QuotationLineCreateNestedManyWithoutInquiryItemInput
 }
 
 export type InquiryItemUncheckedCreateInput = {
@@ -295,6 +312,8 @@ export type InquiryItemUncheckedCreateInput = {
   modelSnapshot?: string | null
   productNameSnapshot?: string | null
   quantity?: number
+  requirements?: string | null
+  quotationLines?: Prisma.QuotationLineUncheckedCreateNestedManyWithoutInquiryItemInput
 }
 
 export type InquiryItemUpdateInput = {
@@ -302,8 +321,10 @@ export type InquiryItemUpdateInput = {
   modelSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   productNameSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
+  requirements?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   inquiry?: Prisma.InquiryUpdateOneRequiredWithoutItemsNestedInput
   product?: Prisma.ProductUpdateOneWithoutInquiryItemsNestedInput
+  quotationLines?: Prisma.QuotationLineUpdateManyWithoutInquiryItemNestedInput
 }
 
 export type InquiryItemUncheckedUpdateInput = {
@@ -313,6 +334,8 @@ export type InquiryItemUncheckedUpdateInput = {
   modelSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   productNameSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
+  requirements?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quotationLines?: Prisma.QuotationLineUncheckedUpdateManyWithoutInquiryItemNestedInput
 }
 
 export type InquiryItemCreateManyInput = {
@@ -322,6 +345,7 @@ export type InquiryItemCreateManyInput = {
   modelSnapshot?: string | null
   productNameSnapshot?: string | null
   quantity?: number
+  requirements?: string | null
 }
 
 export type InquiryItemUpdateManyMutationInput = {
@@ -329,6 +353,7 @@ export type InquiryItemUpdateManyMutationInput = {
   modelSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   productNameSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
+  requirements?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type InquiryItemUncheckedUpdateManyInput = {
@@ -338,6 +363,7 @@ export type InquiryItemUncheckedUpdateManyInput = {
   modelSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   productNameSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
+  requirements?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type InquiryItemListRelationFilter = {
@@ -357,6 +383,7 @@ export type InquiryItemCountOrderByAggregateInput = {
   modelSnapshot?: Prisma.SortOrder
   productNameSnapshot?: Prisma.SortOrder
   quantity?: Prisma.SortOrder
+  requirements?: Prisma.SortOrder
 }
 
 export type InquiryItemAvgOrderByAggregateInput = {
@@ -370,6 +397,7 @@ export type InquiryItemMaxOrderByAggregateInput = {
   modelSnapshot?: Prisma.SortOrder
   productNameSnapshot?: Prisma.SortOrder
   quantity?: Prisma.SortOrder
+  requirements?: Prisma.SortOrder
 }
 
 export type InquiryItemMinOrderByAggregateInput = {
@@ -379,10 +407,16 @@ export type InquiryItemMinOrderByAggregateInput = {
   modelSnapshot?: Prisma.SortOrder
   productNameSnapshot?: Prisma.SortOrder
   quantity?: Prisma.SortOrder
+  requirements?: Prisma.SortOrder
 }
 
 export type InquiryItemSumOrderByAggregateInput = {
   quantity?: Prisma.SortOrder
+}
+
+export type InquiryItemNullableScalarRelationFilter = {
+  is?: Prisma.InquiryItemWhereInput | null
+  isNot?: Prisma.InquiryItemWhereInput | null
 }
 
 export type InquiryItemCreateNestedManyWithoutProductInput = {
@@ -469,12 +503,30 @@ export type InquiryItemUncheckedUpdateManyWithoutInquiryNestedInput = {
   deleteMany?: Prisma.InquiryItemScalarWhereInput | Prisma.InquiryItemScalarWhereInput[]
 }
 
+export type InquiryItemCreateNestedOneWithoutQuotationLinesInput = {
+  create?: Prisma.XOR<Prisma.InquiryItemCreateWithoutQuotationLinesInput, Prisma.InquiryItemUncheckedCreateWithoutQuotationLinesInput>
+  connectOrCreate?: Prisma.InquiryItemCreateOrConnectWithoutQuotationLinesInput
+  connect?: Prisma.InquiryItemWhereUniqueInput
+}
+
+export type InquiryItemUpdateOneWithoutQuotationLinesNestedInput = {
+  create?: Prisma.XOR<Prisma.InquiryItemCreateWithoutQuotationLinesInput, Prisma.InquiryItemUncheckedCreateWithoutQuotationLinesInput>
+  connectOrCreate?: Prisma.InquiryItemCreateOrConnectWithoutQuotationLinesInput
+  upsert?: Prisma.InquiryItemUpsertWithoutQuotationLinesInput
+  disconnect?: Prisma.InquiryItemWhereInput | boolean
+  delete?: Prisma.InquiryItemWhereInput | boolean
+  connect?: Prisma.InquiryItemWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.InquiryItemUpdateToOneWithWhereWithoutQuotationLinesInput, Prisma.InquiryItemUpdateWithoutQuotationLinesInput>, Prisma.InquiryItemUncheckedUpdateWithoutQuotationLinesInput>
+}
+
 export type InquiryItemCreateWithoutProductInput = {
   id?: string
   modelSnapshot?: string | null
   productNameSnapshot?: string | null
   quantity?: number
+  requirements?: string | null
   inquiry: Prisma.InquiryCreateNestedOneWithoutItemsInput
+  quotationLines?: Prisma.QuotationLineCreateNestedManyWithoutInquiryItemInput
 }
 
 export type InquiryItemUncheckedCreateWithoutProductInput = {
@@ -483,6 +535,8 @@ export type InquiryItemUncheckedCreateWithoutProductInput = {
   modelSnapshot?: string | null
   productNameSnapshot?: string | null
   quantity?: number
+  requirements?: string | null
+  quotationLines?: Prisma.QuotationLineUncheckedCreateNestedManyWithoutInquiryItemInput
 }
 
 export type InquiryItemCreateOrConnectWithoutProductInput = {
@@ -521,6 +575,7 @@ export type InquiryItemScalarWhereInput = {
   modelSnapshot?: Prisma.StringNullableFilter<"InquiryItem"> | string | null
   productNameSnapshot?: Prisma.StringNullableFilter<"InquiryItem"> | string | null
   quantity?: Prisma.IntFilter<"InquiryItem"> | number
+  requirements?: Prisma.StringNullableFilter<"InquiryItem"> | string | null
 }
 
 export type InquiryItemCreateWithoutInquiryInput = {
@@ -528,7 +583,9 @@ export type InquiryItemCreateWithoutInquiryInput = {
   modelSnapshot?: string | null
   productNameSnapshot?: string | null
   quantity?: number
+  requirements?: string | null
   product?: Prisma.ProductCreateNestedOneWithoutInquiryItemsInput
+  quotationLines?: Prisma.QuotationLineCreateNestedManyWithoutInquiryItemInput
 }
 
 export type InquiryItemUncheckedCreateWithoutInquiryInput = {
@@ -537,6 +594,8 @@ export type InquiryItemUncheckedCreateWithoutInquiryInput = {
   modelSnapshot?: string | null
   productNameSnapshot?: string | null
   quantity?: number
+  requirements?: string | null
+  quotationLines?: Prisma.QuotationLineUncheckedCreateNestedManyWithoutInquiryItemInput
 }
 
 export type InquiryItemCreateOrConnectWithoutInquiryInput = {
@@ -565,12 +624,69 @@ export type InquiryItemUpdateManyWithWhereWithoutInquiryInput = {
   data: Prisma.XOR<Prisma.InquiryItemUpdateManyMutationInput, Prisma.InquiryItemUncheckedUpdateManyWithoutInquiryInput>
 }
 
+export type InquiryItemCreateWithoutQuotationLinesInput = {
+  id?: string
+  modelSnapshot?: string | null
+  productNameSnapshot?: string | null
+  quantity?: number
+  requirements?: string | null
+  inquiry: Prisma.InquiryCreateNestedOneWithoutItemsInput
+  product?: Prisma.ProductCreateNestedOneWithoutInquiryItemsInput
+}
+
+export type InquiryItemUncheckedCreateWithoutQuotationLinesInput = {
+  id?: string
+  inquiryId: string
+  productId?: string | null
+  modelSnapshot?: string | null
+  productNameSnapshot?: string | null
+  quantity?: number
+  requirements?: string | null
+}
+
+export type InquiryItemCreateOrConnectWithoutQuotationLinesInput = {
+  where: Prisma.InquiryItemWhereUniqueInput
+  create: Prisma.XOR<Prisma.InquiryItemCreateWithoutQuotationLinesInput, Prisma.InquiryItemUncheckedCreateWithoutQuotationLinesInput>
+}
+
+export type InquiryItemUpsertWithoutQuotationLinesInput = {
+  update: Prisma.XOR<Prisma.InquiryItemUpdateWithoutQuotationLinesInput, Prisma.InquiryItemUncheckedUpdateWithoutQuotationLinesInput>
+  create: Prisma.XOR<Prisma.InquiryItemCreateWithoutQuotationLinesInput, Prisma.InquiryItemUncheckedCreateWithoutQuotationLinesInput>
+  where?: Prisma.InquiryItemWhereInput
+}
+
+export type InquiryItemUpdateToOneWithWhereWithoutQuotationLinesInput = {
+  where?: Prisma.InquiryItemWhereInput
+  data: Prisma.XOR<Prisma.InquiryItemUpdateWithoutQuotationLinesInput, Prisma.InquiryItemUncheckedUpdateWithoutQuotationLinesInput>
+}
+
+export type InquiryItemUpdateWithoutQuotationLinesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  modelSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  productNameSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quantity?: Prisma.IntFieldUpdateOperationsInput | number
+  requirements?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  inquiry?: Prisma.InquiryUpdateOneRequiredWithoutItemsNestedInput
+  product?: Prisma.ProductUpdateOneWithoutInquiryItemsNestedInput
+}
+
+export type InquiryItemUncheckedUpdateWithoutQuotationLinesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  inquiryId?: Prisma.StringFieldUpdateOperationsInput | string
+  productId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  modelSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  productNameSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quantity?: Prisma.IntFieldUpdateOperationsInput | number
+  requirements?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+}
+
 export type InquiryItemCreateManyProductInput = {
   id?: string
   inquiryId: string
   modelSnapshot?: string | null
   productNameSnapshot?: string | null
   quantity?: number
+  requirements?: string | null
 }
 
 export type InquiryItemUpdateWithoutProductInput = {
@@ -578,7 +694,9 @@ export type InquiryItemUpdateWithoutProductInput = {
   modelSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   productNameSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
+  requirements?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   inquiry?: Prisma.InquiryUpdateOneRequiredWithoutItemsNestedInput
+  quotationLines?: Prisma.QuotationLineUpdateManyWithoutInquiryItemNestedInput
 }
 
 export type InquiryItemUncheckedUpdateWithoutProductInput = {
@@ -587,6 +705,8 @@ export type InquiryItemUncheckedUpdateWithoutProductInput = {
   modelSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   productNameSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
+  requirements?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quotationLines?: Prisma.QuotationLineUncheckedUpdateManyWithoutInquiryItemNestedInput
 }
 
 export type InquiryItemUncheckedUpdateManyWithoutProductInput = {
@@ -595,6 +715,7 @@ export type InquiryItemUncheckedUpdateManyWithoutProductInput = {
   modelSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   productNameSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
+  requirements?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type InquiryItemCreateManyInquiryInput = {
@@ -603,6 +724,7 @@ export type InquiryItemCreateManyInquiryInput = {
   modelSnapshot?: string | null
   productNameSnapshot?: string | null
   quantity?: number
+  requirements?: string | null
 }
 
 export type InquiryItemUpdateWithoutInquiryInput = {
@@ -610,7 +732,9 @@ export type InquiryItemUpdateWithoutInquiryInput = {
   modelSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   productNameSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
+  requirements?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   product?: Prisma.ProductUpdateOneWithoutInquiryItemsNestedInput
+  quotationLines?: Prisma.QuotationLineUpdateManyWithoutInquiryItemNestedInput
 }
 
 export type InquiryItemUncheckedUpdateWithoutInquiryInput = {
@@ -619,6 +743,8 @@ export type InquiryItemUncheckedUpdateWithoutInquiryInput = {
   modelSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   productNameSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
+  requirements?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quotationLines?: Prisma.QuotationLineUncheckedUpdateManyWithoutInquiryItemNestedInput
 }
 
 export type InquiryItemUncheckedUpdateManyWithoutInquiryInput = {
@@ -627,8 +753,38 @@ export type InquiryItemUncheckedUpdateManyWithoutInquiryInput = {
   modelSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   productNameSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
+  requirements?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
+
+/**
+ * Count Type InquiryItemCountOutputType
+ */
+
+export type InquiryItemCountOutputType = {
+  quotationLines: number
+}
+
+export type InquiryItemCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  quotationLines?: boolean | InquiryItemCountOutputTypeCountQuotationLinesArgs
+}
+
+/**
+ * InquiryItemCountOutputType without action
+ */
+export type InquiryItemCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the InquiryItemCountOutputType
+   */
+  select?: Prisma.InquiryItemCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * InquiryItemCountOutputType without action
+ */
+export type InquiryItemCountOutputTypeCountQuotationLinesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.QuotationLineWhereInput
+}
 
 
 export type InquiryItemSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -638,8 +794,11 @@ export type InquiryItemSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   modelSnapshot?: boolean
   productNameSnapshot?: boolean
   quantity?: boolean
+  requirements?: boolean
   inquiry?: boolean | Prisma.InquiryDefaultArgs<ExtArgs>
   product?: boolean | Prisma.InquiryItem$productArgs<ExtArgs>
+  quotationLines?: boolean | Prisma.InquiryItem$quotationLinesArgs<ExtArgs>
+  _count?: boolean | Prisma.InquiryItemCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["inquiryItem"]>
 
 export type InquiryItemSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -649,6 +808,7 @@ export type InquiryItemSelectCreateManyAndReturn<ExtArgs extends runtime.Types.E
   modelSnapshot?: boolean
   productNameSnapshot?: boolean
   quantity?: boolean
+  requirements?: boolean
   inquiry?: boolean | Prisma.InquiryDefaultArgs<ExtArgs>
   product?: boolean | Prisma.InquiryItem$productArgs<ExtArgs>
 }, ExtArgs["result"]["inquiryItem"]>
@@ -660,6 +820,7 @@ export type InquiryItemSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.E
   modelSnapshot?: boolean
   productNameSnapshot?: boolean
   quantity?: boolean
+  requirements?: boolean
   inquiry?: boolean | Prisma.InquiryDefaultArgs<ExtArgs>
   product?: boolean | Prisma.InquiryItem$productArgs<ExtArgs>
 }, ExtArgs["result"]["inquiryItem"]>
@@ -671,12 +832,15 @@ export type InquiryItemSelectScalar = {
   modelSnapshot?: boolean
   productNameSnapshot?: boolean
   quantity?: boolean
+  requirements?: boolean
 }
 
-export type InquiryItemOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "inquiryId" | "productId" | "modelSnapshot" | "productNameSnapshot" | "quantity", ExtArgs["result"]["inquiryItem"]>
+export type InquiryItemOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "inquiryId" | "productId" | "modelSnapshot" | "productNameSnapshot" | "quantity" | "requirements", ExtArgs["result"]["inquiryItem"]>
 export type InquiryItemInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   inquiry?: boolean | Prisma.InquiryDefaultArgs<ExtArgs>
   product?: boolean | Prisma.InquiryItem$productArgs<ExtArgs>
+  quotationLines?: boolean | Prisma.InquiryItem$quotationLinesArgs<ExtArgs>
+  _count?: boolean | Prisma.InquiryItemCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type InquiryItemIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   inquiry?: boolean | Prisma.InquiryDefaultArgs<ExtArgs>
@@ -692,6 +856,7 @@ export type $InquiryItemPayload<ExtArgs extends runtime.Types.Extensions.Interna
   objects: {
     inquiry: Prisma.$InquiryPayload<ExtArgs>
     product: Prisma.$ProductPayload<ExtArgs> | null
+    quotationLines: Prisma.$QuotationLinePayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -700,6 +865,7 @@ export type $InquiryItemPayload<ExtArgs extends runtime.Types.Extensions.Interna
     modelSnapshot: string | null
     productNameSnapshot: string | null
     quantity: number
+    requirements: string | null
   }, ExtArgs["result"]["inquiryItem"]>
   composites: {}
 }
@@ -1096,6 +1262,7 @@ export interface Prisma__InquiryItemClient<T, Null = never, ExtArgs extends runt
   readonly [Symbol.toStringTag]: "PrismaPromise"
   inquiry<T extends Prisma.InquiryDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.InquiryDefaultArgs<ExtArgs>>): Prisma.Prisma__InquiryClient<runtime.Types.Result.GetResult<Prisma.$InquiryPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   product<T extends Prisma.InquiryItem$productArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.InquiryItem$productArgs<ExtArgs>>): Prisma.Prisma__ProductClient<runtime.Types.Result.GetResult<Prisma.$ProductPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  quotationLines<T extends Prisma.InquiryItem$quotationLinesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.InquiryItem$quotationLinesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$QuotationLinePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1131,6 +1298,7 @@ export interface InquiryItemFieldRefs {
   readonly modelSnapshot: Prisma.FieldRef<"InquiryItem", 'String'>
   readonly productNameSnapshot: Prisma.FieldRef<"InquiryItem", 'String'>
   readonly quantity: Prisma.FieldRef<"InquiryItem", 'Int'>
+  readonly requirements: Prisma.FieldRef<"InquiryItem", 'String'>
 }
     
 
@@ -1548,6 +1716,30 @@ export type InquiryItem$productArgs<ExtArgs extends runtime.Types.Extensions.Int
    */
   include?: Prisma.ProductInclude<ExtArgs> | null
   where?: Prisma.ProductWhereInput
+}
+
+/**
+ * InquiryItem.quotationLines
+ */
+export type InquiryItem$quotationLinesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the QuotationLine
+   */
+  select?: Prisma.QuotationLineSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the QuotationLine
+   */
+  omit?: Prisma.QuotationLineOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.QuotationLineInclude<ExtArgs> | null
+  where?: Prisma.QuotationLineWhereInput
+  orderBy?: Prisma.QuotationLineOrderByWithRelationInput | Prisma.QuotationLineOrderByWithRelationInput[]
+  cursor?: Prisma.QuotationLineWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.QuotationLineScalarFieldEnum | Prisma.QuotationLineScalarFieldEnum[]
 }
 
 /**

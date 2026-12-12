@@ -1,3 +1,4 @@
+import { companyScope } from "@/lib/company-scope";
 
 import type { Metadata } from "next";
 import { Suspense } from "react";
@@ -100,7 +101,7 @@ async function ReviewContent({
   params,
   searchParams,
 }: Props) {
-  await requirePermission("sales.manage");
+  const session = await requirePermission("sales.manage");
 
   const [
     { id },
@@ -115,9 +116,9 @@ async function ReviewContent({
   }
 
   const inquiry =
-    await prisma.inquiry.findUnique({
+    await prisma.inquiry.findFirst({
       where: {
-        id,
+        id, company:{is:companyScope(session.user)},
       },
 
       include: {

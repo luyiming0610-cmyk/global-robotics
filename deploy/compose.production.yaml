@@ -1,0 +1,91 @@
+x-app: &app
+  image: ${RELEASE_IMAGE:?Set RELEASE_IMAGE}
+  init: true
+  restart: unless-stopped
+  networks: [private]
+  security_opt: [no-new-privileges:true]
+x-db-env: &db-env
+  DATABASE_URL: postgresql://robotics_app:${APP_PASSWORD:?Use a hex password}@db:5432/robotics
+services:
+  db:
+    image: postgres:17-bookworm
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: robotics
+      POSTGRES_PASSWORD: ${DB_OWNER_PASSWORD:?Use a hex password}
+    networks: [private]
+    volumes: [database:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres", "-d", "robotics"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  web:
+    <<: *app
+    build:
+      context: ..
+      args:
+        PUBLIC_SITE_ORIGIN: ${PUBLIC_SITE_ORIGIN:-}
+    environment:
+      <<: *db-env
+      PUBLIC_SITE_ORIGIN: ${PUBLIC_SITE_ORIGIN:-}
+      BETTER_AUTH_URL: https://${SITE_DOMAIN:?Set SITE_DOMAIN}
+      BETTER_AUTH_SECRET: ${AUTH_SECRET:?Use a random secret}
+      # Only Caddy exposes the web service; it overwrites X-Real-IP from the socket peer.
+      TRUST_PROXY_REAL_IP: "true"
+      PRIVACY_OPERATOR: ${PRIVACY_OPERATOR:-}
+      PRIVACY_CONTACT_EMAIL: ${PRIVACY_CONTACT_EMAIL:-}
+      PRODUCTION_RFQ_ENABLED: ${PRODUCTION_RFQ_ENABLED:-false}
+      MAIL_NOTIFICATIONS_ENABLED: ${MAIL_NOTIFICATIONS_ENABLED:-false}
+    networks: [private, frontend]
+    volumes: [media:/srv/media:ro]
+    security_opt: [no-new-privileges:true, seccomp=./chromium-seccomp.json]
+    shm_size: 256mb
+  attribution-worker:
+    <<: *app
+    command: ["node","scripts/attribution-worker.mjs","--loop"]
+    environment: *db-env
+    healthcheck: {disable: true}
+  mail-worker:
+    <<: *app
+    profiles: [mail]
+    command: ["node","scripts/mail-loop.mjs"]
+    networks: [private, frontend]
+    environment:
+      <<: *db-env
+      MAIL_NOTIFICATIONS_ENABLED: ${MAIL_NOTIFICATIONS_ENABLED:-false}
+      MAIL_ADMIN: ${MAIL_ADMIN:-}
+      MAIL_FROM: ${MAIL_FROM:-}
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+    healthcheck: {disable: true}
+  scheduler:
+    <<: *app
+    image: ${RELEASE_IMAGE:?Set RELEASE_IMAGE}-scheduler
+    build:
+      context: .
+      dockerfile: Dockerfile.scheduler
+      args:
+        RELEASE_IMAGE: ${RELEASE_IMAGE}
+    environment:
+      <<: *db-env
+      MAIL_NOTIFICATIONS_ENABLED: ${MAIL_NOTIFICATIONS_ENABLED:-false}
+      PGSERVICE: robotics
+      PGSERVICEFILE: /run/config/pg_service.conf
+      PGPASSWORD: ${BACKUP_PASSWORD:?Use a hex password}
+      BACKUP_DIRECTORY: /backup
+      BACKUP_ENCRYPTION_KEY_FILE: /run/config/backup.key
+      OPS_ALERT_WEBHOOK_URL: ${OPS_ALERT_WEBHOOK_URL:-}
+      OFFSITE_BACKUP_DIR: ${OFFSITE_BACKUP_DIR:-}
+    volumes:
+      - ${CONFIG_DIR:?Set CONFIG_DIR}/pg_service.conf:/run/config/pg_service.conf:ro
+      - ${CONFIG_DIR}/backup.key:/run/config/backup.key:ro
+      - ${BACKUP_DIR:?Set BACKUP_DIR}:/backup
+      - ${OFFSITE_MOUNT:?Set OFFSITE_MOUNT}:/offsite
+    networks: [private, frontend]
+    healthcheck: {disable: true}
+networks:
+  private: {internal: true}
+  frontend: {}
+volumes:
+  database:
+  media:

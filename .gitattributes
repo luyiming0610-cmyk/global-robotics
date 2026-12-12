@@ -1,1 +1,1 @@
-generated/prisma/**/*.ts text eol=lf
+generated/prisma/**/*.ts text eol=lf -whitespace

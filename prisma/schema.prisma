@@ -84,8 +84,63 @@ model Product {
 
   inquiryItems InquiryItem[]
   media        ProductMedia[]
+  resources    ResourceArticle[]
+  metrics      ProductMetricValue[]
+  markets      ProductMarket[]
+  attributes   ProductAttributeValue[]
 
   @@map("products")
+}
+
+model ProductAttributeDefinition {
+  id           String @id @default(uuid()) @db.Uuid
+  category     String @db.VarChar(80)
+  key          String @db.VarChar(40)
+  label        String @db.VarChar(100)
+  kind         String @db.VarChar(8)
+  standardUnit String @default("") @db.VarChar(12)
+  allowedUnits Json
+  options      Json
+  required     Boolean @default(false)
+  filterable   Boolean @default(false)
+  values       ProductAttributeValue[]
+  @@unique([category, key])
+  @@index([category, filterable])
+  @@map("product_attribute_definitions")
+}
+
+model ProductAttributeValue {
+  productId   String @db.Uuid
+  attributeId String @db.Uuid
+  numberValue Decimal? @db.Decimal(20, 6)
+  textValue   String? @db.VarChar(200)
+  boolValue   Boolean?
+  product     Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  attribute   ProductAttributeDefinition @relation(fields: [attributeId], references: [id], onDelete: Restrict)
+  @@id([productId, attributeId])
+  @@index([attributeId, numberValue])
+  @@index([attributeId, textValue])
+  @@index([attributeId, boolValue])
+  @@map("product_attribute_values")
+}
+
+model ProductMetricValue {
+  productId String  @db.Uuid
+  key       String  @db.VarChar(24)
+  value     Decimal @db.Decimal(18, 6)
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  @@id([productId, key])
+  @@index([key, value])
+  @@map("product_metric_values")
+}
+
+model ProductMarket {
+  productId String @db.Uuid
+  country   String @db.Char(2)
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  @@id([productId, country])
+  @@index([country, productId])
+  @@map("product_markets")
 }
 
 model ProductMedia {
@@ -107,14 +162,143 @@ model ProductMedia {
   @@map("product_media")
 }
 
+model MarketingCampaign {
+  id          String   @id @default(uuid()) @db.Uuid
+  name        String   @db.VarChar(120)
+  targetPath  String   @db.VarChar(500)
+  source      String   @db.VarChar(100)
+  medium      String   @db.VarChar(100)
+  content     String   @default("") @db.VarChar(100)
+  term        String   @default("") @db.VarChar(100)
+  status      String   @default("DRAFT") @db.VarChar(16)
+  createdById String
+  createdBy   User     @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  createdAt   DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime @updatedAt @db.Timestamptz(3)
+
+  @@index([status, createdAt])
+  @@map("marketing_campaigns")
+}
+
+// Anonymous, consented traffic only. No form values or IP addresses are stored.
+model TrafficVisitor {
+  visitorHash String    @id @db.Char(64)
+  revoked     Boolean   @default(false)
+  revokedAt   DateTime? @db.Timestamptz(3)
+  updatedAt   DateTime  @updatedAt @db.Timestamptz(3)
+
+  @@index([updatedAt])
+  @@index([revoked, updatedAt])
+  @@map("traffic_visitors")
+}
+
+model MarketingKeyword {
+  id        String   @id @default(uuid()) @db.Uuid
+  keyword   String   @db.VarChar(160)
+  category  String   @db.VarChar(80)
+  market    String   @db.VarChar(80)
+  intent    String   @db.VarChar(24)
+  target    String   @db.VarChar(300)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+  resources ResourceArticle[]
+  @@index([keyword])
+  @@map("marketing_keywords")
+}
+
+model ResourceArticle {
+  id          String   @id @default(uuid()) @db.Uuid
+  slug        String   @unique @db.VarChar(120)
+  title       String   @db.VarChar(160)
+  kind        String   @db.VarChar(32)
+  summary     String   @db.VarChar(300)
+  body        String   @db.Text
+  author      String   @db.VarChar(120)
+  source      String   @db.VarChar(300)
+  seoTitle    String   @db.VarChar(160)
+  seoDescription String @db.VarChar(300)
+  status      String   @default("DRAFT") @db.VarChar(16)
+  productId   String?  @db.Uuid
+  keywordId   String?  @db.Uuid
+  product     Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+  keyword     MarketingKeyword? @relation(fields: [keywordId], references: [id], onDelete: SetNull)
+  publishedAt DateTime? @db.Timestamptz(3)
+  createdAt   DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime @updatedAt @db.Timestamptz(3)
+  @@index([status, publishedAt])
+  @@map("resource_articles")
+}
+
+model TrafficEvent {
+  id          String   @id @db.Uuid
+  visitorHash String   @db.Char(64)
+  sessionId   String   @db.Uuid
+  kind        String   @db.VarChar(32)
+  path        String   @db.VarChar(300)
+  source      String   @db.VarChar(80)
+  medium      String   @db.VarChar(80)
+  campaign    String   @db.VarChar(80)
+  device      String   @db.VarChar(16)
+  createdAt   DateTime @default(now()) @db.Timestamptz(3)
+
+  @@index([createdAt, kind])
+  @@index([visitorHash, createdAt])
+  @@index([sessionId, createdAt])
+  @@map("traffic_events")
+}
+
+model TrafficConversion {
+  inquiryId   String   @id @db.Uuid
+  visitorHash String   @db.Char(64)
+  sessionId   String   @db.Uuid
+  createdAt   DateTime @default(now()) @db.Timestamptz(3)
+  inquiry     Inquiry  @relation(fields: [inquiryId], references: [id], onDelete: Cascade)
+
+  @@index([visitorHash, createdAt])
+  @@index([sessionId])
+  @@map("traffic_conversions")
+}
+
+model TrafficAttributionJob {
+  inquiryId   String   @id @db.Uuid
+  visitorHash String?  @db.Char(64)
+  sessionId   String?  @db.Uuid
+  status      String   @default("PENDING") @db.VarChar(16)
+  attempts    Int      @default(0)
+  dueAt       DateTime @default(now()) @db.Timestamptz(3)
+  leaseUntil  DateTime? @db.Timestamptz(3)
+  leaseToken  String?  @db.Uuid
+  lastError   String?  @db.VarChar(40)
+  createdAt   DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime @updatedAt @db.Timestamptz(3)
+  inquiry     Inquiry  @relation(fields: [inquiryId], references: [id], onDelete: Cascade)
+  @@index([status, dueAt])
+  @@index([visitorHash])
+  @@map("traffic_attribution_jobs")
+}
+
 // =====================================
 // COMPANY AND CONTACT
 // =====================================
+
+enum CompanyStatus {
+  PROSPECT
+  ACTIVE
+  INACTIVE
+}
 
 model Company {
   id      String @id @default(uuid()) @db.Uuid
   name    String
   country String
+  status  CompanyStatus @default(ACTIVE)
+  ownerId String?
+  owner User? @relation("CompanyOwner", fields: [ownerId], references: [id], onDelete: Restrict)
+  ownershipHistory CompanyOwnershipAudit[]
+  accessGrants CompanyAccessGrant[]
+
+  @@index([ownerId])
+  @@index([status])
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -129,6 +313,7 @@ model Contact {
   id        String  @id @default(uuid()) @db.Uuid
   companyId String  @db.Uuid
   fullName  String
+  position  String? @db.VarChar(120)
   email     String
   phone     String?
 
@@ -151,6 +336,7 @@ model Inquiry {
   id           String        @id @default(uuid()) @db.Uuid
   submissionKey  String? @unique @db.Uuid
   submissionHash String? @db.Char(64)
+  attributionStatus String @default("UNATTRIBUTED") @db.VarChar(20)
   referenceSeq Int           @unique @default(autoincrement())
   companyId    String        @db.Uuid
   contactId    String        @db.Uuid
@@ -171,6 +357,8 @@ model Inquiry {
   items     InquiryItem[]
   followUps InquiryFollowUp[]
   quotation Quotation?
+  trafficConversion TrafficConversion?
+  trafficAttributionJob TrafficAttributionJob?
 
   @@index([companyId])
   @@index([contactId])
@@ -186,9 +374,11 @@ model InquiryItem {
   modelSnapshot       String?
   productNameSnapshot String?
   quantity            Int @default(1)
+  requirements        String? @db.Text
 
   inquiry Inquiry @relation(fields: [inquiryId], references: [id], onDelete: Cascade)
   product Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+  quotationLines QuotationLine[]
 
   @@index([inquiryId])
   @@index([productId])
@@ -203,6 +393,7 @@ model InquiryFollowUp {
   channel        FollowUpChannel @default(OTHER)
   note           String          @db.Text
   nextFollowUpOn DateTime?       @db.Date
+  completedAt DateTime? @db.Timestamptz(3)
 
   createdAt DateTime @default(now())
 
@@ -212,6 +403,7 @@ model InquiryFollowUp {
   @@index([inquiryId, createdAt])
   @@index([authorId])
   @@index([nextFollowUpOn])
+  @@index([completedAt, nextFollowUpOn])
   @@map("inquiry_follow_ups")
 }
 
@@ -251,6 +443,7 @@ model Quotation {
 model QuotationLine {
   id          String @id @default(uuid()) @db.Uuid
   quotationId String @db.Uuid
+  inquiryItemId String? @db.Uuid
 
   position    Int @default(0)
   modelCode   String?
@@ -259,8 +452,10 @@ model QuotationLine {
   unitPrice   Decimal? @db.Decimal(14, 2)
 
   quotation Quotation @relation(fields: [quotationId], references: [id], onDelete: Cascade)
+  inquiryItem InquiryItem? @relation(fields: [inquiryItemId], references: [id], onDelete: SetNull)
 
   @@index([quotationId, position])
+  @@index([inquiryItemId])
   @@map("quotation_lines")
 }
 
@@ -421,6 +616,12 @@ model User {
   sessions  Session[]
   accounts  Account[]
   followUps InquiryFollowUp[]
+  ownedCompanies Company[] @relation("CompanyOwner")
+  companyGrants CompanyAccessGrant[]
+  managedMembers SalesTeamMember[] @relation("TeamManager")
+  managedTeam SalesTeam? @relation("NamedTeamManager")
+  teamMemberships SalesTeamMember[] @relation("TeamMember")
+  marketingCampaigns MarketingCampaign[]
 
   reviewedQuotationRevisions QuotationRevision[] @relation("QuotationRevisionReviewer")
   quotationActivities       QuotationActivity[] @relation("QuotationActivityActor")
@@ -522,4 +723,109 @@ model AdminRoleAudit {
 
   @@index([targetId, createdAt])
   @@map("admin_role_audits")
+}
+
+// Explicit sales reporting relationships; absence does not grant access.
+model SalesTeamMember {
+  managerId String
+  memberId String
+  manager User @relation("TeamManager", fields: [managerId], references: [id], onDelete: Restrict)
+  member User @relation("TeamMember", fields: [memberId], references: [id], onDelete: Restrict)
+  @@id([managerId, memberId])
+  @@index([memberId])
+  @@map("sales_team_members")
+}
+
+model CompanyOwnershipAudit {
+  id String @id @default(uuid()) @db.Uuid
+  companyId String @db.Uuid
+  actorId String
+  previousOwnerId String?
+  newOwnerId String?
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  company Company @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  @@index([companyId, createdAt])
+  @@map("company_ownership_audits")
+}
+
+model SalesTeam {
+  id String @id @default(uuid()) @db.Uuid
+  name String @db.VarChar(120)
+  managerId String @unique
+  manager User @relation("NamedTeamManager", fields: [managerId], references: [id], onDelete: Restrict)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  @@map("sales_teams")
+}
+
+enum StaffGrantPurpose {
+  OPERATIONS
+  FINANCE
+  ANALYST
+  PRODUCT_DEMAND
+}
+
+model CompanyAccessGrant {
+  userId String
+  companyId String @db.Uuid
+  purpose StaffGrantPurpose
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict)
+  company Company @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  @@id([userId, companyId, purpose])
+  @@index([companyId])
+  @@map("company_access_grants")
+}
+
+// =====================================
+// P15 OPERATIONS & MONITORING
+// =====================================
+
+model WorkerHeartbeat {
+  workerId   String   @id @db.VarChar(120)
+  kind       String   @db.VarChar(32)
+  instance   String   @db.VarChar(120)
+  pid        Int
+  status     String   @db.VarChar(16)
+  startedAt  DateTime @db.Timestamptz(3)
+  lastBeatAt DateTime @db.Timestamptz(3)
+  meta       Json?
+
+  @@index([kind, lastBeatAt])
+  @@map("worker_heartbeats")
+}
+
+model OperationalAlert {
+  key                String    @id @db.VarChar(120)
+  kind               String    @db.VarChar(32)
+  severity           String    @db.VarChar(16)
+  status             String    @db.VarChar(16)
+  summary            String    @db.VarChar(300)
+  occurrences        Int       @default(1)
+  firstSeenAt        DateTime  @db.Timestamptz(3)
+  lastSeenAt         DateTime  @db.Timestamptz(3)
+  lastNotifiedAt     DateTime? @db.Timestamptz(3)
+  resolvedAt         DateTime? @db.Timestamptz(3)
+  recoveryNotifiedAt DateTime? @db.Timestamptz(3)
+
+  @@index([status, lastSeenAt])
+  @@map("operational_alerts")
+}
+
+model BackupRecord {
+  id                String    @id @default(uuid()) @db.Uuid
+  kind              String    @db.VarChar(24)
+  filename          String    @db.VarChar(255)
+  sha256            String    @db.Char(64)
+  sizeBytes         BigInt
+  status            String    @db.VarChar(24)
+  encrypted         Boolean   @default(false)
+  offsiteStatus     String    @default("NOT_CONFIGURED") @db.VarChar(24)
+  offsiteTarget     String?   @db.VarChar(200)
+  verifiedAt        DateTime? @db.Timestamptz(3)
+  restoreVerifiedAt DateTime? @db.Timestamptz(3)
+  prunedAt          DateTime? @db.Timestamptz(3)
+  createdAt         DateTime  @default(now()) @db.Timestamptz(3)
+
+  @@index([status, createdAt])
+  @@map("backup_records")
 }

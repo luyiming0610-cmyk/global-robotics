@@ -50,3 +50,6 @@ next-env.d.ts
 /playwright-report/
 /test-results/
 /AGENTS.md
+
+# Local test and visual acceptance artifacts
+/artifacts/

@@ -41,6 +41,7 @@ export type QuotationLineSumAggregateOutputType = {
 export type QuotationLineMinAggregateOutputType = {
   id: string | null
   quotationId: string | null
+  inquiryItemId: string | null
   position: number | null
   modelCode: string | null
   description: string | null
@@ -51,6 +52,7 @@ export type QuotationLineMinAggregateOutputType = {
 export type QuotationLineMaxAggregateOutputType = {
   id: string | null
   quotationId: string | null
+  inquiryItemId: string | null
   position: number | null
   modelCode: string | null
   description: string | null
@@ -61,6 +63,7 @@ export type QuotationLineMaxAggregateOutputType = {
 export type QuotationLineCountAggregateOutputType = {
   id: number
   quotationId: number
+  inquiryItemId: number
   position: number
   modelCode: number
   description: number
@@ -85,6 +88,7 @@ export type QuotationLineSumAggregateInputType = {
 export type QuotationLineMinAggregateInputType = {
   id?: true
   quotationId?: true
+  inquiryItemId?: true
   position?: true
   modelCode?: true
   description?: true
@@ -95,6 +99,7 @@ export type QuotationLineMinAggregateInputType = {
 export type QuotationLineMaxAggregateInputType = {
   id?: true
   quotationId?: true
+  inquiryItemId?: true
   position?: true
   modelCode?: true
   description?: true
@@ -105,6 +110,7 @@ export type QuotationLineMaxAggregateInputType = {
 export type QuotationLineCountAggregateInputType = {
   id?: true
   quotationId?: true
+  inquiryItemId?: true
   position?: true
   modelCode?: true
   description?: true
@@ -202,6 +208,7 @@ export type QuotationLineGroupByArgs<ExtArgs extends runtime.Types.Extensions.In
 export type QuotationLineGroupByOutputType = {
   id: string
   quotationId: string
+  inquiryItemId: string | null
   position: number
   modelCode: string | null
   description: string
@@ -235,23 +242,27 @@ export type QuotationLineWhereInput = {
   NOT?: Prisma.QuotationLineWhereInput | Prisma.QuotationLineWhereInput[]
   id?: Prisma.UuidFilter<"QuotationLine"> | string
   quotationId?: Prisma.UuidFilter<"QuotationLine"> | string
+  inquiryItemId?: Prisma.UuidNullableFilter<"QuotationLine"> | string | null
   position?: Prisma.IntFilter<"QuotationLine"> | number
   modelCode?: Prisma.StringNullableFilter<"QuotationLine"> | string | null
   description?: Prisma.StringFilter<"QuotationLine"> | string
   quantity?: Prisma.IntFilter<"QuotationLine"> | number
   unitPrice?: Prisma.DecimalNullableFilter<"QuotationLine"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   quotation?: Prisma.XOR<Prisma.QuotationScalarRelationFilter, Prisma.QuotationWhereInput>
+  inquiryItem?: Prisma.XOR<Prisma.InquiryItemNullableScalarRelationFilter, Prisma.InquiryItemWhereInput> | null
 }
 
 export type QuotationLineOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   quotationId?: Prisma.SortOrder
+  inquiryItemId?: Prisma.SortOrderInput | Prisma.SortOrder
   position?: Prisma.SortOrder
   modelCode?: Prisma.SortOrderInput | Prisma.SortOrder
   description?: Prisma.SortOrder
   quantity?: Prisma.SortOrder
   unitPrice?: Prisma.SortOrderInput | Prisma.SortOrder
   quotation?: Prisma.QuotationOrderByWithRelationInput
+  inquiryItem?: Prisma.InquiryItemOrderByWithRelationInput
 }
 
 export type QuotationLineWhereUniqueInput = Prisma.AtLeast<{
@@ -260,17 +271,20 @@ export type QuotationLineWhereUniqueInput = Prisma.AtLeast<{
   OR?: Prisma.QuotationLineWhereInput[]
   NOT?: Prisma.QuotationLineWhereInput | Prisma.QuotationLineWhereInput[]
   quotationId?: Prisma.UuidFilter<"QuotationLine"> | string
+  inquiryItemId?: Prisma.UuidNullableFilter<"QuotationLine"> | string | null
   position?: Prisma.IntFilter<"QuotationLine"> | number
   modelCode?: Prisma.StringNullableFilter<"QuotationLine"> | string | null
   description?: Prisma.StringFilter<"QuotationLine"> | string
   quantity?: Prisma.IntFilter<"QuotationLine"> | number
   unitPrice?: Prisma.DecimalNullableFilter<"QuotationLine"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   quotation?: Prisma.XOR<Prisma.QuotationScalarRelationFilter, Prisma.QuotationWhereInput>
+  inquiryItem?: Prisma.XOR<Prisma.InquiryItemNullableScalarRelationFilter, Prisma.InquiryItemWhereInput> | null
 }, "id">
 
 export type QuotationLineOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   quotationId?: Prisma.SortOrder
+  inquiryItemId?: Prisma.SortOrderInput | Prisma.SortOrder
   position?: Prisma.SortOrder
   modelCode?: Prisma.SortOrderInput | Prisma.SortOrder
   description?: Prisma.SortOrder
@@ -289,6 +303,7 @@ export type QuotationLineScalarWhereWithAggregatesInput = {
   NOT?: Prisma.QuotationLineScalarWhereWithAggregatesInput | Prisma.QuotationLineScalarWhereWithAggregatesInput[]
   id?: Prisma.UuidWithAggregatesFilter<"QuotationLine"> | string
   quotationId?: Prisma.UuidWithAggregatesFilter<"QuotationLine"> | string
+  inquiryItemId?: Prisma.UuidNullableWithAggregatesFilter<"QuotationLine"> | string | null
   position?: Prisma.IntWithAggregatesFilter<"QuotationLine"> | number
   modelCode?: Prisma.StringNullableWithAggregatesFilter<"QuotationLine"> | string | null
   description?: Prisma.StringWithAggregatesFilter<"QuotationLine"> | string
@@ -304,11 +319,13 @@ export type QuotationLineCreateInput = {
   quantity?: number
   unitPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   quotation: Prisma.QuotationCreateNestedOneWithoutLinesInput
+  inquiryItem?: Prisma.InquiryItemCreateNestedOneWithoutQuotationLinesInput
 }
 
 export type QuotationLineUncheckedCreateInput = {
   id?: string
   quotationId: string
+  inquiryItemId?: string | null
   position?: number
   modelCode?: string | null
   description: string
@@ -324,11 +341,13 @@ export type QuotationLineUpdateInput = {
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
   unitPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   quotation?: Prisma.QuotationUpdateOneRequiredWithoutLinesNestedInput
+  inquiryItem?: Prisma.InquiryItemUpdateOneWithoutQuotationLinesNestedInput
 }
 
 export type QuotationLineUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   quotationId?: Prisma.StringFieldUpdateOperationsInput | string
+  inquiryItemId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   position?: Prisma.IntFieldUpdateOperationsInput | number
   modelCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.StringFieldUpdateOperationsInput | string
@@ -339,6 +358,7 @@ export type QuotationLineUncheckedUpdateInput = {
 export type QuotationLineCreateManyInput = {
   id?: string
   quotationId: string
+  inquiryItemId?: string | null
   position?: number
   modelCode?: string | null
   description: string
@@ -358,6 +378,7 @@ export type QuotationLineUpdateManyMutationInput = {
 export type QuotationLineUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   quotationId?: Prisma.StringFieldUpdateOperationsInput | string
+  inquiryItemId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   position?: Prisma.IntFieldUpdateOperationsInput | number
   modelCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.StringFieldUpdateOperationsInput | string
@@ -378,6 +399,7 @@ export type QuotationLineOrderByRelationAggregateInput = {
 export type QuotationLineCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   quotationId?: Prisma.SortOrder
+  inquiryItemId?: Prisma.SortOrder
   position?: Prisma.SortOrder
   modelCode?: Prisma.SortOrder
   description?: Prisma.SortOrder
@@ -394,6 +416,7 @@ export type QuotationLineAvgOrderByAggregateInput = {
 export type QuotationLineMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   quotationId?: Prisma.SortOrder
+  inquiryItemId?: Prisma.SortOrder
   position?: Prisma.SortOrder
   modelCode?: Prisma.SortOrder
   description?: Prisma.SortOrder
@@ -404,6 +427,7 @@ export type QuotationLineMaxOrderByAggregateInput = {
 export type QuotationLineMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   quotationId?: Prisma.SortOrder
+  inquiryItemId?: Prisma.SortOrder
   position?: Prisma.SortOrder
   modelCode?: Prisma.SortOrder
   description?: Prisma.SortOrder
@@ -415,6 +439,48 @@ export type QuotationLineSumOrderByAggregateInput = {
   position?: Prisma.SortOrder
   quantity?: Prisma.SortOrder
   unitPrice?: Prisma.SortOrder
+}
+
+export type QuotationLineCreateNestedManyWithoutInquiryItemInput = {
+  create?: Prisma.XOR<Prisma.QuotationLineCreateWithoutInquiryItemInput, Prisma.QuotationLineUncheckedCreateWithoutInquiryItemInput> | Prisma.QuotationLineCreateWithoutInquiryItemInput[] | Prisma.QuotationLineUncheckedCreateWithoutInquiryItemInput[]
+  connectOrCreate?: Prisma.QuotationLineCreateOrConnectWithoutInquiryItemInput | Prisma.QuotationLineCreateOrConnectWithoutInquiryItemInput[]
+  createMany?: Prisma.QuotationLineCreateManyInquiryItemInputEnvelope
+  connect?: Prisma.QuotationLineWhereUniqueInput | Prisma.QuotationLineWhereUniqueInput[]
+}
+
+export type QuotationLineUncheckedCreateNestedManyWithoutInquiryItemInput = {
+  create?: Prisma.XOR<Prisma.QuotationLineCreateWithoutInquiryItemInput, Prisma.QuotationLineUncheckedCreateWithoutInquiryItemInput> | Prisma.QuotationLineCreateWithoutInquiryItemInput[] | Prisma.QuotationLineUncheckedCreateWithoutInquiryItemInput[]
+  connectOrCreate?: Prisma.QuotationLineCreateOrConnectWithoutInquiryItemInput | Prisma.QuotationLineCreateOrConnectWithoutInquiryItemInput[]
+  createMany?: Prisma.QuotationLineCreateManyInquiryItemInputEnvelope
+  connect?: Prisma.QuotationLineWhereUniqueInput | Prisma.QuotationLineWhereUniqueInput[]
+}
+
+export type QuotationLineUpdateManyWithoutInquiryItemNestedInput = {
+  create?: Prisma.XOR<Prisma.QuotationLineCreateWithoutInquiryItemInput, Prisma.QuotationLineUncheckedCreateWithoutInquiryItemInput> | Prisma.QuotationLineCreateWithoutInquiryItemInput[] | Prisma.QuotationLineUncheckedCreateWithoutInquiryItemInput[]
+  connectOrCreate?: Prisma.QuotationLineCreateOrConnectWithoutInquiryItemInput | Prisma.QuotationLineCreateOrConnectWithoutInquiryItemInput[]
+  upsert?: Prisma.QuotationLineUpsertWithWhereUniqueWithoutInquiryItemInput | Prisma.QuotationLineUpsertWithWhereUniqueWithoutInquiryItemInput[]
+  createMany?: Prisma.QuotationLineCreateManyInquiryItemInputEnvelope
+  set?: Prisma.QuotationLineWhereUniqueInput | Prisma.QuotationLineWhereUniqueInput[]
+  disconnect?: Prisma.QuotationLineWhereUniqueInput | Prisma.QuotationLineWhereUniqueInput[]
+  delete?: Prisma.QuotationLineWhereUniqueInput | Prisma.QuotationLineWhereUniqueInput[]
+  connect?: Prisma.QuotationLineWhereUniqueInput | Prisma.QuotationLineWhereUniqueInput[]
+  update?: Prisma.QuotationLineUpdateWithWhereUniqueWithoutInquiryItemInput | Prisma.QuotationLineUpdateWithWhereUniqueWithoutInquiryItemInput[]
+  updateMany?: Prisma.QuotationLineUpdateManyWithWhereWithoutInquiryItemInput | Prisma.QuotationLineUpdateManyWithWhereWithoutInquiryItemInput[]
+  deleteMany?: Prisma.QuotationLineScalarWhereInput | Prisma.QuotationLineScalarWhereInput[]
+}
+
+export type QuotationLineUncheckedUpdateManyWithoutInquiryItemNestedInput = {
+  create?: Prisma.XOR<Prisma.QuotationLineCreateWithoutInquiryItemInput, Prisma.QuotationLineUncheckedCreateWithoutInquiryItemInput> | Prisma.QuotationLineCreateWithoutInquiryItemInput[] | Prisma.QuotationLineUncheckedCreateWithoutInquiryItemInput[]
+  connectOrCreate?: Prisma.QuotationLineCreateOrConnectWithoutInquiryItemInput | Prisma.QuotationLineCreateOrConnectWithoutInquiryItemInput[]
+  upsert?: Prisma.QuotationLineUpsertWithWhereUniqueWithoutInquiryItemInput | Prisma.QuotationLineUpsertWithWhereUniqueWithoutInquiryItemInput[]
+  createMany?: Prisma.QuotationLineCreateManyInquiryItemInputEnvelope
+  set?: Prisma.QuotationLineWhereUniqueInput | Prisma.QuotationLineWhereUniqueInput[]
+  disconnect?: Prisma.QuotationLineWhereUniqueInput | Prisma.QuotationLineWhereUniqueInput[]
+  delete?: Prisma.QuotationLineWhereUniqueInput | Prisma.QuotationLineWhereUniqueInput[]
+  connect?: Prisma.QuotationLineWhereUniqueInput | Prisma.QuotationLineWhereUniqueInput[]
+  update?: Prisma.QuotationLineUpdateWithWhereUniqueWithoutInquiryItemInput | Prisma.QuotationLineUpdateWithWhereUniqueWithoutInquiryItemInput[]
+  updateMany?: Prisma.QuotationLineUpdateManyWithWhereWithoutInquiryItemInput | Prisma.QuotationLineUpdateManyWithWhereWithoutInquiryItemInput[]
+  deleteMany?: Prisma.QuotationLineScalarWhereInput | Prisma.QuotationLineScalarWhereInput[]
 }
 
 export type QuotationLineCreateNestedManyWithoutQuotationInput = {
@@ -459,12 +525,64 @@ export type QuotationLineUncheckedUpdateManyWithoutQuotationNestedInput = {
   deleteMany?: Prisma.QuotationLineScalarWhereInput | Prisma.QuotationLineScalarWhereInput[]
 }
 
-export type NullableDecimalFieldUpdateOperationsInput = {
-  set?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
-  increment?: runtime.Decimal | runtime.DecimalJsLike | number | string
-  decrement?: runtime.Decimal | runtime.DecimalJsLike | number | string
-  multiply?: runtime.Decimal | runtime.DecimalJsLike | number | string
-  divide?: runtime.Decimal | runtime.DecimalJsLike | number | string
+export type QuotationLineCreateWithoutInquiryItemInput = {
+  id?: string
+  position?: number
+  modelCode?: string | null
+  description: string
+  quantity?: number
+  unitPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  quotation: Prisma.QuotationCreateNestedOneWithoutLinesInput
+}
+
+export type QuotationLineUncheckedCreateWithoutInquiryItemInput = {
+  id?: string
+  quotationId: string
+  position?: number
+  modelCode?: string | null
+  description: string
+  quantity?: number
+  unitPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+}
+
+export type QuotationLineCreateOrConnectWithoutInquiryItemInput = {
+  where: Prisma.QuotationLineWhereUniqueInput
+  create: Prisma.XOR<Prisma.QuotationLineCreateWithoutInquiryItemInput, Prisma.QuotationLineUncheckedCreateWithoutInquiryItemInput>
+}
+
+export type QuotationLineCreateManyInquiryItemInputEnvelope = {
+  data: Prisma.QuotationLineCreateManyInquiryItemInput | Prisma.QuotationLineCreateManyInquiryItemInput[]
+  skipDuplicates?: boolean
+}
+
+export type QuotationLineUpsertWithWhereUniqueWithoutInquiryItemInput = {
+  where: Prisma.QuotationLineWhereUniqueInput
+  update: Prisma.XOR<Prisma.QuotationLineUpdateWithoutInquiryItemInput, Prisma.QuotationLineUncheckedUpdateWithoutInquiryItemInput>
+  create: Prisma.XOR<Prisma.QuotationLineCreateWithoutInquiryItemInput, Prisma.QuotationLineUncheckedCreateWithoutInquiryItemInput>
+}
+
+export type QuotationLineUpdateWithWhereUniqueWithoutInquiryItemInput = {
+  where: Prisma.QuotationLineWhereUniqueInput
+  data: Prisma.XOR<Prisma.QuotationLineUpdateWithoutInquiryItemInput, Prisma.QuotationLineUncheckedUpdateWithoutInquiryItemInput>
+}
+
+export type QuotationLineUpdateManyWithWhereWithoutInquiryItemInput = {
+  where: Prisma.QuotationLineScalarWhereInput
+  data: Prisma.XOR<Prisma.QuotationLineUpdateManyMutationInput, Prisma.QuotationLineUncheckedUpdateManyWithoutInquiryItemInput>
+}
+
+export type QuotationLineScalarWhereInput = {
+  AND?: Prisma.QuotationLineScalarWhereInput | Prisma.QuotationLineScalarWhereInput[]
+  OR?: Prisma.QuotationLineScalarWhereInput[]
+  NOT?: Prisma.QuotationLineScalarWhereInput | Prisma.QuotationLineScalarWhereInput[]
+  id?: Prisma.UuidFilter<"QuotationLine"> | string
+  quotationId?: Prisma.UuidFilter<"QuotationLine"> | string
+  inquiryItemId?: Prisma.UuidNullableFilter<"QuotationLine"> | string | null
+  position?: Prisma.IntFilter<"QuotationLine"> | number
+  modelCode?: Prisma.StringNullableFilter<"QuotationLine"> | string | null
+  description?: Prisma.StringFilter<"QuotationLine"> | string
+  quantity?: Prisma.IntFilter<"QuotationLine"> | number
+  unitPrice?: Prisma.DecimalNullableFilter<"QuotationLine"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
 }
 
 export type QuotationLineCreateWithoutQuotationInput = {
@@ -474,10 +592,12 @@ export type QuotationLineCreateWithoutQuotationInput = {
   description: string
   quantity?: number
   unitPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  inquiryItem?: Prisma.InquiryItemCreateNestedOneWithoutQuotationLinesInput
 }
 
 export type QuotationLineUncheckedCreateWithoutQuotationInput = {
   id?: string
+  inquiryItemId?: string | null
   position?: number
   modelCode?: string | null
   description: string
@@ -511,21 +631,49 @@ export type QuotationLineUpdateManyWithWhereWithoutQuotationInput = {
   data: Prisma.XOR<Prisma.QuotationLineUpdateManyMutationInput, Prisma.QuotationLineUncheckedUpdateManyWithoutQuotationInput>
 }
 
-export type QuotationLineScalarWhereInput = {
-  AND?: Prisma.QuotationLineScalarWhereInput | Prisma.QuotationLineScalarWhereInput[]
-  OR?: Prisma.QuotationLineScalarWhereInput[]
-  NOT?: Prisma.QuotationLineScalarWhereInput | Prisma.QuotationLineScalarWhereInput[]
-  id?: Prisma.UuidFilter<"QuotationLine"> | string
-  quotationId?: Prisma.UuidFilter<"QuotationLine"> | string
-  position?: Prisma.IntFilter<"QuotationLine"> | number
-  modelCode?: Prisma.StringNullableFilter<"QuotationLine"> | string | null
-  description?: Prisma.StringFilter<"QuotationLine"> | string
-  quantity?: Prisma.IntFilter<"QuotationLine"> | number
-  unitPrice?: Prisma.DecimalNullableFilter<"QuotationLine"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+export type QuotationLineCreateManyInquiryItemInput = {
+  id?: string
+  quotationId: string
+  position?: number
+  modelCode?: string | null
+  description: string
+  quantity?: number
+  unitPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+}
+
+export type QuotationLineUpdateWithoutInquiryItemInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  position?: Prisma.IntFieldUpdateOperationsInput | number
+  modelCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  quantity?: Prisma.IntFieldUpdateOperationsInput | number
+  unitPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  quotation?: Prisma.QuotationUpdateOneRequiredWithoutLinesNestedInput
+}
+
+export type QuotationLineUncheckedUpdateWithoutInquiryItemInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  quotationId?: Prisma.StringFieldUpdateOperationsInput | string
+  position?: Prisma.IntFieldUpdateOperationsInput | number
+  modelCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  quantity?: Prisma.IntFieldUpdateOperationsInput | number
+  unitPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+}
+
+export type QuotationLineUncheckedUpdateManyWithoutInquiryItemInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  quotationId?: Prisma.StringFieldUpdateOperationsInput | string
+  position?: Prisma.IntFieldUpdateOperationsInput | number
+  modelCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  quantity?: Prisma.IntFieldUpdateOperationsInput | number
+  unitPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
 }
 
 export type QuotationLineCreateManyQuotationInput = {
   id?: string
+  inquiryItemId?: string | null
   position?: number
   modelCode?: string | null
   description: string
@@ -540,10 +688,12 @@ export type QuotationLineUpdateWithoutQuotationInput = {
   description?: Prisma.StringFieldUpdateOperationsInput | string
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
   unitPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  inquiryItem?: Prisma.InquiryItemUpdateOneWithoutQuotationLinesNestedInput
 }
 
 export type QuotationLineUncheckedUpdateWithoutQuotationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  inquiryItemId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   position?: Prisma.IntFieldUpdateOperationsInput | number
   modelCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.StringFieldUpdateOperationsInput | string
@@ -553,6 +703,7 @@ export type QuotationLineUncheckedUpdateWithoutQuotationInput = {
 
 export type QuotationLineUncheckedUpdateManyWithoutQuotationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  inquiryItemId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   position?: Prisma.IntFieldUpdateOperationsInput | number
   modelCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.StringFieldUpdateOperationsInput | string
@@ -565,39 +716,46 @@ export type QuotationLineUncheckedUpdateManyWithoutQuotationInput = {
 export type QuotationLineSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   quotationId?: boolean
+  inquiryItemId?: boolean
   position?: boolean
   modelCode?: boolean
   description?: boolean
   quantity?: boolean
   unitPrice?: boolean
   quotation?: boolean | Prisma.QuotationDefaultArgs<ExtArgs>
+  inquiryItem?: boolean | Prisma.QuotationLine$inquiryItemArgs<ExtArgs>
 }, ExtArgs["result"]["quotationLine"]>
 
 export type QuotationLineSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   quotationId?: boolean
+  inquiryItemId?: boolean
   position?: boolean
   modelCode?: boolean
   description?: boolean
   quantity?: boolean
   unitPrice?: boolean
   quotation?: boolean | Prisma.QuotationDefaultArgs<ExtArgs>
+  inquiryItem?: boolean | Prisma.QuotationLine$inquiryItemArgs<ExtArgs>
 }, ExtArgs["result"]["quotationLine"]>
 
 export type QuotationLineSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   quotationId?: boolean
+  inquiryItemId?: boolean
   position?: boolean
   modelCode?: boolean
   description?: boolean
   quantity?: boolean
   unitPrice?: boolean
   quotation?: boolean | Prisma.QuotationDefaultArgs<ExtArgs>
+  inquiryItem?: boolean | Prisma.QuotationLine$inquiryItemArgs<ExtArgs>
 }, ExtArgs["result"]["quotationLine"]>
 
 export type QuotationLineSelectScalar = {
   id?: boolean
   quotationId?: boolean
+  inquiryItemId?: boolean
   position?: boolean
   modelCode?: boolean
   description?: boolean
@@ -605,25 +763,30 @@ export type QuotationLineSelectScalar = {
   unitPrice?: boolean
 }
 
-export type QuotationLineOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "quotationId" | "position" | "modelCode" | "description" | "quantity" | "unitPrice", ExtArgs["result"]["quotationLine"]>
+export type QuotationLineOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "quotationId" | "inquiryItemId" | "position" | "modelCode" | "description" | "quantity" | "unitPrice", ExtArgs["result"]["quotationLine"]>
 export type QuotationLineInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   quotation?: boolean | Prisma.QuotationDefaultArgs<ExtArgs>
+  inquiryItem?: boolean | Prisma.QuotationLine$inquiryItemArgs<ExtArgs>
 }
 export type QuotationLineIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   quotation?: boolean | Prisma.QuotationDefaultArgs<ExtArgs>
+  inquiryItem?: boolean | Prisma.QuotationLine$inquiryItemArgs<ExtArgs>
 }
 export type QuotationLineIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   quotation?: boolean | Prisma.QuotationDefaultArgs<ExtArgs>
+  inquiryItem?: boolean | Prisma.QuotationLine$inquiryItemArgs<ExtArgs>
 }
 
 export type $QuotationLinePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "QuotationLine"
   objects: {
     quotation: Prisma.$QuotationPayload<ExtArgs>
+    inquiryItem: Prisma.$InquiryItemPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     quotationId: string
+    inquiryItemId: string | null
     position: number
     modelCode: string | null
     description: string
@@ -1024,6 +1187,7 @@ readonly fields: QuotationLineFieldRefs;
 export interface Prisma__QuotationLineClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   quotation<T extends Prisma.QuotationDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.QuotationDefaultArgs<ExtArgs>>): Prisma.Prisma__QuotationClient<runtime.Types.Result.GetResult<Prisma.$QuotationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  inquiryItem<T extends Prisma.QuotationLine$inquiryItemArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.QuotationLine$inquiryItemArgs<ExtArgs>>): Prisma.Prisma__InquiryItemClient<runtime.Types.Result.GetResult<Prisma.$InquiryItemPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1055,6 +1219,7 @@ export interface Prisma__QuotationLineClient<T, Null = never, ExtArgs extends ru
 export interface QuotationLineFieldRefs {
   readonly id: Prisma.FieldRef<"QuotationLine", 'String'>
   readonly quotationId: Prisma.FieldRef<"QuotationLine", 'String'>
+  readonly inquiryItemId: Prisma.FieldRef<"QuotationLine", 'String'>
   readonly position: Prisma.FieldRef<"QuotationLine", 'Int'>
   readonly modelCode: Prisma.FieldRef<"QuotationLine", 'String'>
   readonly description: Prisma.FieldRef<"QuotationLine", 'String'>
@@ -1458,6 +1623,25 @@ export type QuotationLineDeleteManyArgs<ExtArgs extends runtime.Types.Extensions
    * Limit how many QuotationLines to delete.
    */
   limit?: number
+}
+
+/**
+ * QuotationLine.inquiryItem
+ */
+export type QuotationLine$inquiryItemArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the InquiryItem
+   */
+  select?: Prisma.InquiryItemSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the InquiryItem
+   */
+  omit?: Prisma.InquiryItemOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.InquiryItemInclude<ExtArgs> | null
+  where?: Prisma.InquiryItemWhereInput
 }
 
 /**

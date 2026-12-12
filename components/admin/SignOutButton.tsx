@@ -1,6 +1,7 @@
 
 "use client";
 
+import { T as FinalUiText } from "@/components/i18n/LanguageProvider";
 import { useState } from "react";
 import { authClient } from "@/lib/auth-client";
 
@@ -38,7 +39,7 @@ export default function SignOutButton() {
         disabled={isSigningOut}
         className="rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-[#102A43] transition hover:bg-slate-50 disabled:opacity-60"
       >
-        {isSigningOut ? "Signing Out..." : "Sign Out"}
+        {isSigningOut ? <FinalUiText k={"Signing Out..."} /> : <FinalUiText k={"Sign Out"} />}
       </button>
 
       {error && (

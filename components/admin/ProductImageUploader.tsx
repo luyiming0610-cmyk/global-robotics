@@ -1,6 +1,8 @@
 
 "use client";
 
+import { T as FinalUiText } from "@/components/i18n/LanguageProvider";
+import { T as AdminUiText } from "@/components/i18n/LanguageProvider";
 import {
   useEffect,
   useRef,
@@ -331,14 +333,9 @@ export default function ProductImageUploader({
         {/* Upload toolbar */}
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <p className="text-xs font-bold uppercase tracking-widest text-blue-700">
-              PRODUCT MEDIA MANAGEMENT
-            </p>
+            <p className="text-xs font-bold uppercase tracking-widest text-blue-700"><AdminUiText k={"PRODUCT MEDIA MANAGEMENT"} /></p>
 
-            <p className="mt-1 text-sm text-slate-600">
-              Upload a photo and link it
-              directly to a draft product.
-            </p>
+            <p className="mt-1 text-sm text-slate-600"><AdminUiText k={"Upload a photo and link it directly to a draft product."} /></p>
           </div>
 
           <button
@@ -355,8 +352,8 @@ export default function ProductImageUploader({
             }}
           >
             {expanded
-              ? "Close Image Uploader"
-              : "Upload Product Image"}
+              ? <FinalUiText k={"Close Image Uploader"} />
+              : <FinalUiText k={"Upload Product Image"} />}
 
             <span aria-hidden="true">
               {expanded ? "−" : "+"}
@@ -369,28 +366,16 @@ export default function ProductImageUploader({
           <div className="mt-5 rounded-2xl border border-blue-200 bg-white p-5 shadow-sm sm:p-8">
 
             <div className="mb-7">
-              <h2 className="text-2xl font-bold text-[#102A43]">
-                Upload a Product Photo
-              </h2>
+              <h2 className="text-2xl font-bold text-[#102A43]"><AdminUiText k={"Upload a Product Photo"} /></h2>
 
-              <p className="mt-3 text-sm leading-7 text-slate-600">
-                Select an existing draft product,
-                choose an image from your computer
-                and upload. The image path will
-                be saved automatically.
-              </p>
+              <p className="mt-3 text-sm leading-7 text-slate-600"><AdminUiText k={"Select an existing draft product, choose an image from your computer and upload. The image path will be saved automatically."} /></p>
             </div>
 
             {products.length === 0 ? (
               <div className="rounded-xl border border-slate-200 bg-slate-50 p-6">
-                <p className="text-sm font-bold text-[#102A43]">
-                  No Draft Products Available
-                </p>
+                <p className="text-sm font-bold text-[#102A43]"><AdminUiText k={"No Draft Products Available"} /></p>
 
-                <p className="mt-2 text-sm text-slate-600">
-                  Create a draft product below
-                  before uploading a photo.
-                </p>
+                <p className="mt-2 text-sm text-slate-600"><AdminUiText k={"Create a draft product below before uploading a photo."} /></p>
               </div>
             ) : (
               <form
@@ -404,9 +389,7 @@ export default function ProductImageUploader({
                     <label
                       htmlFor="upload-product"
                       className="mb-2 block text-sm font-bold text-[#102A43]"
-                    >
-                      01. Select a Draft Product
-                    </label>
+                    ><AdminUiText k={"01. Select a Draft Product"} /></label>
 
                     <select
                       id="upload-product"
@@ -440,12 +423,7 @@ export default function ProductImageUploader({
                     </select>
 
                     {selectedProduct?.isDemo && (
-                      <p className="mt-3 text-xs leading-6 text-amber-700">
-                        This is a Demo product.
-                        Photos can be tested,
-                        but the product must
-                        remain unpublished.
-                      </p>
+                      <p className="mt-3 text-xs leading-6 text-amber-700"><AdminUiText k={"This is a Demo product. Photos can be tested, but the product must remain unpublished."} /></p>
                     )}
                   </div>
 
@@ -453,9 +431,7 @@ export default function ProductImageUploader({
                     <label
                       htmlFor="upload-image"
                       className="mb-2 block text-sm font-bold text-[#102A43]"
-                    >
-                      02. Choose an Image
-                    </label>
+                    ><AdminUiText k={"02. Choose an Image"} /></label>
 
                     <input
                       ref={inputRef}
@@ -474,17 +450,10 @@ export default function ProductImageUploader({
                       className="block w-full cursor-pointer rounded-lg border border-slate-300 bg-slate-50 px-4 py-3 text-sm text-slate-700 file:mr-4 file:rounded-md file:border-0 file:bg-blue-100 file:px-4 file:py-2 file:font-semibold file:text-blue-700"
                     />
 
-                    <p className="mt-3 text-xs leading-6 text-slate-500">
-                      JPG, PNG or WebP,
-                      maximum 5 MB.
-                      The server will resize
-                      and convert the image
-                      to WebP.
-                    </p>
+                    <p className="mt-3 text-xs leading-6 text-slate-500"><AdminUiText k={"JPG, PNG or WebP, maximum 5 MB. The server will resize and convert the image to WebP."} /></p>
 
                     {file && (
-                      <p className="mt-3 break-words text-xs font-semibold text-blue-700">
-                        Selected: {file.name}
+                      <p className="mt-3 break-words text-xs font-semibold text-blue-700"><AdminUiText k={"Selected:"} />{" "}{file.name}
                         {" · "}
                         {formatSize(file.size)}
                       </p>
@@ -492,17 +461,9 @@ export default function ProductImageUploader({
                   </div>
 
                   <div className="rounded-xl border border-blue-100 bg-blue-50 p-4">
-                    <p className="text-sm font-bold text-[#102A43]">
-                      03. Save to Product
-                    </p>
+                    <p className="text-sm font-bold text-[#102A43]"><AdminUiText k={"03. Save to Product"} /></p>
 
-                    <p className="mt-2 text-xs leading-6 text-slate-600">
-                      The uploaded image becomes
-                      this product&apos;s primary
-                      image. Existing saved
-                      images are not deleted
-                      automatically.
-                    </p>
+                    <p className="mt-2 text-xs leading-6 text-slate-600"><AdminUiText k={"The uploaded image becomes this product's primary image. Existing saved images are not deleted automatically."} /></p>
                   </div>
 
                   {feedback && (
@@ -535,24 +496,16 @@ export default function ProductImageUploader({
                     }}
                   >
                     {busy
-                      ? "Uploading Image..."
-                      : "Upload & Save Image →"}
+                      ? <FinalUiText k={"Uploading Image..."} />
+                      : <FinalUiText k={"Upload & Save Image →"} />}
                   </button>
 
-                  <p className="text-xs leading-6 text-slate-500">
-                    Save any other unsaved
-                    product edits before
-                    uploading an image.
-                    This operation refreshes
-                    the product list.
-                  </p>
+                  <p className="text-xs leading-6 text-slate-500"><AdminUiText k={"Save any other unsaved product edits before uploading an image. This operation refreshes the product list."} /></p>
                 </div>
 
                 {/* Preview panel */}
                 <aside className="min-w-0 rounded-2xl border border-slate-200 bg-slate-50 p-5">
-                  <p className="text-xs font-bold uppercase tracking-widest text-blue-600">
-                    IMAGE PREVIEW
-                  </p>
+                  <p className="text-xs font-bold uppercase tracking-widest text-blue-600"><AdminUiText k={"IMAGE PREVIEW"} /></p>
 
                   <div className="relative mt-4 flex aspect-[4/3] items-center justify-center overflow-hidden rounded-xl border border-slate-200 bg-white">
                     {imageToDisplay ? (
@@ -573,17 +526,13 @@ export default function ProductImageUploader({
                           ◇
                         </p>
 
-                        <p className="mt-3 text-xs">
-                          No image selected
-                        </p>
+                        <p className="mt-3 text-xs"><AdminUiText k={"No image selected"} /></p>
                       </div>
                     )}
                   </div>
 
                   {currentImage && (
-                    <p className="mt-4 break-all text-xs leading-6 text-slate-600">
-                      Current saved image:
-                      {" "}
+                    <p className="mt-4 break-all text-xs leading-6 text-slate-600"><AdminUiText k={"Current saved image:"} />{" "}
                       {currentImage}
                     </p>
                   )}
@@ -591,22 +540,13 @@ export default function ProductImageUploader({
                   <Link
                     href="/products?preview=1"
                     className="mt-5 inline-flex text-sm font-bold text-blue-700 hover:text-blue-900"
-                  >
-                    Open Catalog Preview →
-                  </Link>
+                  ><AdminUiText k={"Open Catalog Preview →"} /></Link>
                 </aside>
               </form>
             )}
 
             <div className="mt-7 border-t border-slate-200 pt-5">
-              <p className="text-xs leading-6 text-slate-500">
-                Use only images you own
-                or have permission to display.
-                Uploaded files are stored
-                in the public website directory.
-                Do not upload confidential
-                supplier materials.
-              </p>
+              <p className="text-xs leading-6 text-slate-500"><AdminUiText k={"Use only images you own or have permission to display. Uploaded files are stored in the public website directory. Do not upload confidential supplier materials."} /></p>
             </div>
           </div>
         )}

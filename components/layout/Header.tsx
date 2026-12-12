@@ -1,14 +1,19 @@
 
+import { LocalizedElement as FinalUiElement } from "@/components/i18n/LanguageProvider";
 import Link from "next/link";
+import { Suspense } from "react";
 
 import { siteConfig } from "@/config/site";
 import MobileNavigation from "./MobileNavigation";
 import GlobalSearch from "@/components/layout/GlobalSearch";
+import DesktopNavigation from "@/components/layout/DesktopNavigation";
+import InquiryListLink from "@/components/layout/InquiryListLink";
+import { LanguageSwitch, T } from "@/components/i18n/LanguageProvider";
 
 export default function Header() {
   return (
     <header className="sticky top-0 z-50 w-full border-b border-slate-200/80 bg-white/95 backdrop-blur-md">
-      <div className="mx-auto flex min-h-20 w-full max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
+      <div className="mx-auto flex min-h-20 w-full max-w-7xl flex-wrap items-center justify-between gap-x-3 gap-y-2 px-4 py-3 sm:flex-nowrap sm:px-6 lg:px-8">
 
         {/* Brand */}
         <Link
@@ -45,31 +50,22 @@ export default function Header() {
         </Link>
 
         {/* Desktop Navigation */}
-        <nav
-          aria-label="Main navigation"
-          className="hidden items-center gap-6 xl:flex"
-        >
-          {siteConfig.navigation.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className="whitespace-nowrap text-sm font-medium text-[#102A43] transition-colors hover:text-blue-600"
-            >
-              {item.label}
-            </Link>
-          ))}
-        </nav>
+        <Suspense fallback={<FinalUiElement as="nav" i18nFields={["aria-label"]} aria-label="Main navigation" className="hidden items-center gap-6 xl:flex">{siteConfig.navigation.map(item => <Link key={item.href} href={item.href} className="whitespace-nowrap text-sm font-medium text-[#102A43]">{item.label}</Link>)}</FinalUiElement>}><DesktopNavigation /></Suspense>
 
         {/* Search / CTA / Mobile Menu */}
-        <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+        <div className="flex w-full min-w-0 flex-wrap items-center justify-between gap-2 sm:w-auto sm:shrink-0 sm:flex-nowrap sm:justify-end sm:gap-3">
+          <LanguageSwitch />
           <GlobalSearch />
+          <InquiryListLink />
+
+          <Link href={siteConfig.primaryCta.href} className="hidden rounded-lg bg-blue-600 px-3 py-2 text-sm font-semibold text-white transition hover:bg-blue-700 active:scale-95 sm:block xl:hidden">Quote</Link>
 
           <Link
             href={siteConfig.primaryCta.href}
             className="hidden items-center gap-2 whitespace-nowrap rounded-lg bg-blue-600 px-5 py-3 text-sm font-semibold transition hover:bg-blue-700 xl:inline-flex"
             style={{ color: "#ffffff" }}
           >
-            {siteConfig.primaryCta.label}
+            <T k="Request a Quote" />
 
             <svg
               viewBox="0 0 24 24"
@@ -88,7 +84,9 @@ export default function Header() {
           </Link>
 
           {/* Mobile / Tablet Navigation */}
-          <MobileNavigation />
+          <Suspense fallback={<div aria-hidden="true" className="size-11 shrink-0 xl:hidden" />}>
+            <MobileNavigation />
+          </Suspense>
         </div>
       </div>
     </header>

@@ -1,0 +1,7 @@
+ALTER TABLE "companies" ADD COLUMN "ownerId" TEXT;
+CREATE INDEX "companies_ownerId_idx" ON "companies"("ownerId");
+ALTER TABLE "companies" ADD CONSTRAINT "companies_ownerId_fkey" FOREIGN KEY ("ownerId") REFERENCES "user"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+CREATE TABLE "sales_team_members" ("managerId" TEXT NOT NULL, "memberId" TEXT NOT NULL, CONSTRAINT "sales_team_members_pkey" PRIMARY KEY ("managerId", "memberId"), CONSTRAINT "sales_team_members_managerId_fkey" FOREIGN KEY ("managerId") REFERENCES "user"("id") ON DELETE RESTRICT ON UPDATE CASCADE, CONSTRAINT "sales_team_members_memberId_fkey" FOREIGN KEY ("memberId") REFERENCES "user"("id") ON DELETE RESTRICT ON UPDATE CASCADE, CONSTRAINT "sales_team_members_not_self" CHECK ("managerId" <> "memberId"));
+CREATE INDEX "sales_team_members_memberId_idx" ON "sales_team_members"("memberId");
+CREATE TABLE "company_ownership_audits" ("id" UUID NOT NULL, "companyId" UUID NOT NULL, "actorId" TEXT NOT NULL, "previousOwnerId" TEXT, "newOwnerId" TEXT, "createdAt" TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP, CONSTRAINT "company_ownership_audits_pkey" PRIMARY KEY ("id"), CONSTRAINT "company_ownership_audits_companyId_fkey" FOREIGN KEY ("companyId") REFERENCES "companies"("id") ON DELETE RESTRICT ON UPDATE CASCADE);
+CREATE INDEX "company_ownership_audits_companyId_createdAt_idx" ON "company_ownership_audits"("companyId", "createdAt");

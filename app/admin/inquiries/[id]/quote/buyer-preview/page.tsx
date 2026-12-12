@@ -1,3 +1,4 @@
+import { companyScope } from "@/lib/company-scope";
 
 import type { Metadata } from "next";
 import { Suspense } from "react";
@@ -149,7 +150,7 @@ async function BuyerPreviewContent({
   params,
   searchParams,
 }: Props) {
-  await requirePermission("sales.manage");
+  const session = await requirePermission("sales.manage");
 
   const [{ id }, query] = await Promise.all([
     params,
@@ -161,8 +162,8 @@ async function BuyerPreviewContent({
   }
 
   const inquiry =
-    await prisma.inquiry.findUnique({
-      where: { id },
+    await prisma.inquiry.findFirst({
+      where: { id, company:{is:companyScope(session.user)} },
       select: {
         source: true,
         quotation: {
@@ -711,6 +712,7 @@ async function BuyerPreviewContent({
                           <p className="font-semibold">
                             {line.description}
                           </p>
+                          {line.requirements && <p className="mt-1 whitespace-pre-wrap">{line.requirements}</p>}
 
                           {line.modelCode && (
                             <p className="mt-1 font-mono text-xs text-slate-500">

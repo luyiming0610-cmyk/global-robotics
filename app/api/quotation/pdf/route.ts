@@ -29,7 +29,7 @@ export async function POST(request: Request) {
     deadline = setTimeout(() => { void browser?.close().catch(() => {}); }, 20000);
     const page = await browser.newPage({ javaScriptEnabled: false });
     await page.route("**/*", route => route.abort());
-    const rows = quote.lines.map(line => `<tr><td>${escape(line.modelCode)}<br>${escape(line.description)}</td><td>${line.quantity}</td><td>${escape(quote.currency)} ${escape(line.unitPrice ?? "—")}</td><td>${escape(line.amount)}</td></tr>`).join("");
+    const rows = quote.lines.map(line => `<tr><td>${escape(line.modelCode)}<br>${escape(line.description)}${line.requirements ? `<div style="white-space:pre-wrap">${escape(line.requirements)}</div>` : ""}</td><td>${line.quantity}</td><td>${escape(quote.currency)} ${escape(line.unitPrice ?? "—")}</td><td>${escape(line.amount)}</td></tr>`).join("");
     const terms = [["Incoterm", quote.incoterm], ["Delivery place", quote.deliveryPlace], ["Lead time", quote.leadTime], ["Payment terms", quote.paymentTerms]]
       .filter(([,v]) => v !== "Not specified").map(([k,v]) => `<p><b>${k}</b> · ${escape(v)}</p>`).join("");
     await page.setContent(`<!doctype html><meta charset="utf-8"><title>Quotation</title><style>

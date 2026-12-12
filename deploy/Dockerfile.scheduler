@@ -1,0 +1,9 @@
+ARG RELEASE_IMAGE
+FROM ${RELEASE_IMAGE} AS release
+FROM postgres:17-bookworm
+COPY --from=release /usr/local/bin/node /usr/local/bin/node
+COPY --from=release /app /app
+WORKDIR /app
+USER 1000:1000
+ENTRYPOINT ["node"]
+CMD ["scripts/scheduler.mjs"]

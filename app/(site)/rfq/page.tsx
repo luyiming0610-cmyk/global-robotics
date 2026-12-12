@@ -1,5 +1,8 @@
+﻿"use client";
 
-"use client";
+import { LocalizedOption as FinalUiOption, LocalizedElement as FinalUiElement } from "@/components/i18n/LanguageProvider";
+import { T as UiText } from "@/components/i18n/LanguageProvider";
+import { T, Label, t, useLanguage } from "@/components/i18n/LanguageProvider";
 
 import {
   Suspense,
@@ -10,6 +13,10 @@ import {
 } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+import { readInquiryList, useInquiryList, writeInquiryList } from "@/lib/inquiry-list";
+import { MAX_LINE_QUANTITY } from "@/lib/business-limits";
+import { queueAttribution } from "@/lib/traffic-pending";
+import { trackConsentedEvent } from "@/lib/traffic-client";
 
 type CatalogProduct = {
   id: string;
@@ -78,7 +85,11 @@ const timelines = [
 ];
 
 function RFQFormContent() {
+  const { locale } = useLanguage();
   const searchParams = useSearchParams();
+  const isListMode = searchParams.get("list") === "1";
+  const inquiryItems = useInquiryList();
+  const [listError, setListError] = useState("");
 
   const requestedProduct =
     searchParams.get("product")?.trim() ?? "";
@@ -226,6 +237,7 @@ function RFQFormContent() {
       phone: read("phone"),
       country: read("country"),
       message: read("message"),
+      ...(isListMode ? { items: inquiryItems.map(item => ({ productId: item.productId, product: item.product, quantity: item.quantity, requirements: item.requirements })) } : {}),
     };
 
     inFlight.current = true;
@@ -246,6 +258,13 @@ function RFQFormContent() {
         pending.current = { fingerprint, key };
         sessionStorage.setItem(storageKey, fingerprint + "/" + key);
       }
+      let trafficVisitor: string | null = null, trafficSession: string | null = null;
+      try {
+        trafficVisitor = localStorage.getItem("gr-traffic-consent") === "yes" ? localStorage.getItem("gr-traffic-visitor") : null;
+        trafficSession = trafficVisitor ? sessionStorage.getItem("gr-traffic-session") : null;
+      } catch { /* Optional analytics must not block inquiry submission. */ }
+      if (trafficVisitor && trafficSession) queueAttribution(pending.current.key, trafficSession, trafficVisitor);
+      trackConsentedEvent("rfq_submit", "/rfq");
       const response = await fetch(
         "/api/inquiries",
         {
@@ -253,6 +272,7 @@ function RFQFormContent() {
           headers: {
             "Idempotency-Key": pending.current.key,
             "Content-Type": "application/json",
+            ...(trafficVisitor && trafficSession ? { "X-Traffic-Visitor": trafficVisitor, "X-Traffic-Session": trafficSession } : {}),
           },
           body,
         }
@@ -276,8 +296,12 @@ function RFQFormContent() {
         );
       }
 
+      if (trafficVisitor && trafficSession) queueAttribution(pending.current.key, trafficSession, trafficVisitor);
+      trackConsentedEvent("rfq_submit", "/rfq");
+
       sessionStorage.removeItem(storageKey);
       pending.current = null;
+      if (isListMode && JSON.stringify(readInquiryList()) === JSON.stringify(inquiryItems)) writeInquiryList([]);
       setSubmitStatus({
         type: "success",
         referenceNumber:
@@ -305,10 +329,10 @@ function RFQFormContent() {
   return (
     <main className="min-w-0 bg-slate-50">
       {/* Hero */}
-      <section className="bg-[#102A43] text-white">
+      <section className="border-b border-slate-200 bg-[#EFF6FF] text-[#24364B]">
         <div className="mx-auto max-w-4xl px-5 py-9 sm:px-6">
 
-          <h1 className="max-w-3xl text-4xl font-bold leading-tight sm:text-5xl md:text-6xl">Request a Quote</h1>
+          <h1 className="max-w-3xl text-4xl font-bold leading-tight sm:text-5xl md:text-6xl"><T k="Request a Quote" /></h1>
 
         </div>
       </section>
@@ -316,25 +340,13 @@ function RFQFormContent() {
       {/* Main layout */}
       <section className="mx-auto grid max-w-4xl min-w-0 px-5 py-8 sm:px-6">
         <div className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8 lg:p-10">
-          <div className="mb-9">
-
-            <h2 className="mt-3 text-2xl font-bold text-[#102A43] md:text-3xl">
-              Tell Us About Your Project
-            </h2>
-
-            <p className="mt-3 text-sm leading-7 text-slate-600">
-              Choose a published product or describe
-              a custom automation project.
-            </p>
-          </div>
-
           {/* Catalog state */}
           {catalogStatus === "loading" && (
             <div
               role="status"
               className="mb-8 rounded-xl border border-blue-200 bg-blue-50 p-5 text-sm text-blue-900"
             >
-              Loading products…
+              <UiText k={"Loading products…"} />
             </div>
           )}
 
@@ -343,14 +355,10 @@ function RFQFormContent() {
               role="alert"
               className="mb-8 rounded-xl border border-red-200 bg-red-50 p-5"
             >
-              <h3 className="text-sm font-bold text-red-900">
-                Product Catalog Unavailable
-              </h3>
+              <h3 className="text-sm font-bold text-red-900"><T k="Product Catalog Unavailable" /></h3>
 
               <p className="mt-2 text-sm leading-6 text-red-800">
-                Product options could not be
-                retrieved. Custom project inquiries
-                remain available.
+                <UiText k={"Product options could not be retrieved. Custom project inquiries remain available."} />
               </p>
             </div>
           )}
@@ -358,16 +366,7 @@ function RFQFormContent() {
           {catalogStatus === "ready" &&
             catalogProducts.length === 0 && (
               <div className="mb-8 rounded-xl border border-blue-200 bg-blue-50 p-5">
-                <h3 className="text-sm font-bold text-[#102A43]">
-                  Custom Projects Welcome
-                </h3>
-
-                <p className="mt-2 text-sm leading-6 text-slate-700">
-                  No products have been published
-                  yet. You can still submit your
-                  technical requirements without
-                  selecting a specific model.
-                </p>
+                <p className="text-sm leading-6 text-slate-700"><UiText k={"No published products are currently available. Custom project inquiries remain available."} /></p>
               </div>
             )}
 
@@ -383,9 +382,7 @@ function RFQFormContent() {
           {/* Product preselection */}
           {selectedProduct && (
             <div className="mb-8 rounded-xl border border-blue-200 bg-blue-50 p-5">
-              <p className="text-xs font-bold uppercase tracking-wider text-blue-600">
-                SELECTED PRODUCT
-              </p>
+              <p className="text-xs font-bold uppercase tracking-wider text-blue-600"><T k="SELECTED PRODUCT" /></p>
 
               <h3 className="mt-2 text-lg font-bold text-[#102A43]">
                 {selectedProduct.modelCode}
@@ -399,7 +396,7 @@ function RFQFormContent() {
                 )}`}
                 className="mt-4 inline-flex text-sm font-bold text-blue-700 hover:text-blue-900"
               >
-                View Product Details →
+                <UiText k={"View Product Details →"} />
               </Link>
             </div>
           )}
@@ -411,14 +408,10 @@ function RFQFormContent() {
               aria-live="polite"
               className="mb-8 rounded-xl border border-emerald-200 bg-emerald-50 p-6"
             >
-              <h3 className="text-lg font-bold text-emerald-900">
-                Inquiry received
-              </h3>
+              <h3 className="text-lg font-bold text-emerald-900"><T k="Inquiry received" /></h3>
 
               <div className="mt-5 rounded-xl border border-emerald-200 bg-white p-5">
-                <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                  YOUR INQUIRY NUMBER
-                </p>
+                <p className="text-xs font-bold uppercase tracking-wider text-slate-500"><T k="YOUR INQUIRY NUMBER" /></p>
 
                 <p className="mt-3 break-words text-xl font-bold text-[#102A43] sm:text-2xl">
                   {submitStatus.referenceNumber}
@@ -434,16 +427,12 @@ function RFQFormContent() {
                       .catch(() => undefined);
                   }}
                   className="mt-4 rounded-lg border border-blue-200 px-4 py-2 text-sm font-semibold text-blue-700 hover:bg-blue-50"
-                >
-                  Copy Inquiry Number
-                </button>
+                ><T k="Copy Inquiry Number" /></button>
                 <button
                   type="button"
                   onClick={() => setSubmitStatus(null)}
                   className="ml-3 mt-4 rounded-lg border border-blue-200 px-4 py-2 text-sm font-semibold text-blue-700 hover:bg-blue-50"
-                >
-                  Start another inquiry
-                </button>
+                ><T k="Start another inquiry" /></button>
               </div>
 
             </div>
@@ -455,22 +444,19 @@ function RFQFormContent() {
               role="alert"
               className="mb-8 rounded-xl border border-red-200 bg-red-50 p-5"
             >
-              <h3 className="font-bold text-red-900">
-                Inquiry Could Not Be Saved
-              </h3>
+              <h3 className="font-bold text-red-900"><T k="Inquiry Could Not Be Saved" /></h3>
 
               <p className="mt-2 text-sm leading-6 text-red-800">
                 {submitStatus.message}
               </p>
 
               <p className="mt-3 text-xs text-red-700">
-                Your form data is still available.
-                Please review the information
-                before trying again.
+                <UiText k={"Your form data is still available. Please review the information before trying again."} />
               </p>
             </div>
           )}
 
+          {isSubmitting && <p role="status" aria-live="polite" className="mb-4 text-sm font-semibold text-blue-800"><UiText k={"Sending inquiry…"} /></p>}
           {/* RFQ form */}
           <form
             onSubmit={handleSubmit}
@@ -480,18 +466,15 @@ function RFQFormContent() {
             <input name="website" type="text" hidden tabIndex={-1} autoComplete="off" />
             {/* Project information */}
             <fieldset>
-              <legend className="w-full border-b border-slate-200 pb-4 text-lg font-bold text-[#102A43]">
-                01. Project Information
-              </legend>
+              <legend className="w-full border-b border-slate-200 pb-4 text-lg font-bold text-[#102A43]"><T k="Project Information" /></legend>
 
+              {isListMode && <div className="mt-6 space-y-4"><h2 className="font-semibold text-[#102A43]"><T k="Inquiry list" /></h2>{inquiryItems.length === 0 && <p className="text-sm text-slate-600"><T k="Your inquiry list is empty." /><Link className="text-blue-700" href="/products"><UiText k={"Browse products →"} /></Link></p>}{inquiryItems.map(item => <div key={item.productId} className="grid gap-3 border-b border-slate-200 pb-4"><div className="flex flex-wrap justify-between gap-3"><strong>{item.name} · {item.product}</strong><button type="button" className="text-sm font-semibold text-blue-700" onClick={() => { if (!writeInquiryList(inquiryItems.filter(row => row.productId !== item.productId))) setListError("Unable to save the inquiry list."); }}><T k="Remove" /></button></div><label className="text-sm"><T k="Quantity" /><input aria-label={`Quantity for ${item.name}`} type="number" min="1" max={MAX_LINE_QUANTITY} step="1" value={item.quantity} onChange={event => { const quantity = Number(event.target.value); if (!writeInquiryList(inquiryItems.map(row => row.productId === item.productId ? { ...row, quantity } : row))) setListError("Enter a whole quantity between 1 and 1000000."); else setListError(""); }} className={inputClass} /></label><label className="text-sm"><T k="Product requirements" /><textarea aria-label={`Requirements for ${item.name}`} maxLength={1000} value={item.requirements} onChange={event => { if (!writeInquiryList(inquiryItems.map(row => row.productId === item.productId ? { ...row, requirements: event.target.value } : row))) setListError("Unable to save the inquiry list."); else setListError(""); }} className={inputClass} /></label>{catalogStatus === "ready" && !catalogProducts.some(product => product.id === item.productId && product.modelCode === item.product) && <p role="alert" className="text-sm text-red-700"><T k="This product is no longer available. Remove it before submitting." /></p>}</div>)}{listError && <p role="alert" className="text-sm text-red-700"><Label value={listError} /></p>}</div>}
               <div className="mt-6 grid gap-6 sm:grid-cols-2">
-                <div className="min-w-0">
+                {!isListMode && <div className="min-w-0">
                   <label
                     htmlFor="product"
                     className={labelClass}
-                  >
-                    Product of Interest *
-                  </label>
+                  ><T k="Product of Interest *" /></label>
 
                   <select
                     id="product"
@@ -507,10 +490,8 @@ function RFQFormContent() {
                     }}
                     className={inputClass}
                   >
-                    <option value="" disabled>Select a product</option>
-                    <option value={CUSTOM_PRODUCT}>
-                      Custom Project / Not Sure Yet
-                    </option>
+                    <FinalUiOption value="" disabled labelText={"Select a product"} />
+                    <FinalUiOption value={CUSTOM_PRODUCT} labelText={"Custom Project / Not Sure Yet"} />
 
                     {catalogProducts.map(
                       (product) => (
@@ -526,36 +507,32 @@ function RFQFormContent() {
                     )}
                   </select>
 
-                </div>
+                </div>}
 
-                <div className="min-w-0">
+                {!isListMode && <div className="min-w-0">
                   <label
                     htmlFor="quantity"
                     className={labelClass}
-                  >
-                    Estimated Quantity *
-                  </label>
+                  ><T k="Estimated Quantity *" /></label>
 
                   <input
                     id="quantity"
                     name="quantity"
                     type="number"
                     min="1"
-                    max="1000000"
+                    max={MAX_LINE_QUANTITY}
                     step="1"
                     required
                     defaultValue={1}
                     className={inputClass}
                   />
-                </div>
+                </div>}
 
                 <div className="min-w-0">
                   <label
                     htmlFor="industry"
                     className={labelClass}
-                  >
-                    Industry
-                  </label>
+                  ><T k="Industry" /></label>
 
                   <select
                     id="industry"
@@ -563,17 +540,13 @@ function RFQFormContent() {
                     defaultValue=""
                     className={inputClass}
                   >
-                    <option value="">
-                      Select industry
-                    </option>
+                    <FinalUiOption value="" labelText={"Select industry"} />
 
                     {industries.map((industry) => (
-                      <option
+                      <FinalUiOption
                         key={industry}
                         value={industry}
-                      >
-                        {industry}
-                      </option>
+                       labelText={industry} />
                     ))}
                   </select>
                 </div>
@@ -582,9 +555,7 @@ function RFQFormContent() {
                   <label
                     htmlFor="timeline"
                     className={labelClass}
-                  >
-                    Expected Purchase Timeline
-                  </label>
+                  ><T k="Expected Purchase Timeline" /></label>
 
                   <select
                     id="timeline"
@@ -592,17 +563,13 @@ function RFQFormContent() {
                     defaultValue=""
                     className={inputClass}
                   >
-                    <option value="">
-                      Select timeline
-                    </option>
+                    <FinalUiOption value="" labelText={"Select timeline"} />
 
                     {timelines.map((timeline) => (
-                      <option
+                      <FinalUiOption
                         key={timeline}
                         value={timeline}
-                      >
-                        {timeline}
-                      </option>
+                       labelText={timeline} />
                     ))}
                   </select>
                 </div>
@@ -613,11 +580,10 @@ function RFQFormContent() {
                   htmlFor="application"
                   className={labelClass}
                 >
-                  Application and Technical
-                  Requirements *
+                  <UiText k={"Application and Technical Requirements *"} />
                 </label>
 
-                <textarea
+                <FinalUiElement as="textarea" i18nFields={["placeholder"]}
                   id="application"
                   name="application"
                   required
@@ -629,27 +595,21 @@ function RFQFormContent() {
                 />
 
                 <p className="mt-2 text-xs text-slate-500">
-                  Minimum 10 characters.
-                  Detailed requirements help
-                  prepare a suitable quotation.
+                  <UiText k={"Minimum 10 characters. Detailed requirements help prepare a suitable quotation."} />
                 </p>
               </div>
             </fieldset>
 
             {/* Buyer information */}
             <fieldset>
-              <legend className="w-full border-b border-slate-200 pb-4 text-lg font-bold text-[#102A43]">
-                02. Contact Information
-              </legend>
+              <legend className="w-full border-b border-slate-200 pb-4 text-lg font-bold text-[#102A43]"><T k="Contact Information" /></legend>
 
               <div className="mt-6 grid gap-6 sm:grid-cols-2">
                 <div>
                   <label
                     htmlFor="company"
                     className={labelClass}
-                  >
-                    Company Name *
-                  </label>
+                  ><T k="Company Name *" /></label>
 
                   <input
                     id="company"
@@ -665,9 +625,7 @@ function RFQFormContent() {
                   <label
                     htmlFor="contact"
                     className={labelClass}
-                  >
-                    Contact Person *
-                  </label>
+                  ><T k="Contact Person *" /></label>
 
                   <input
                     id="contact"
@@ -683,9 +641,7 @@ function RFQFormContent() {
                   <label
                     htmlFor="email"
                     className={labelClass}
-                  >
-                    Business Email *
-                  </label>
+                  ><T k="Business Email *" /></label>
 
                   <input
                     id="email"
@@ -703,11 +659,9 @@ function RFQFormContent() {
                   <label
                     htmlFor="phone"
                     className={labelClass}
-                  >
-                    Phone / WhatsApp
-                  </label>
+                  ><T k="Phone / WhatsApp" /></label>
 
-                  <input
+                  <FinalUiElement as="input" i18nFields={["placeholder"]}
                     id="phone"
                     name="phone"
                     type="tel"
@@ -722,11 +676,9 @@ function RFQFormContent() {
                   <label
                     htmlFor="country"
                     className={labelClass}
-                  >
-                    Country / Region *
-                  </label>
+                  ><T k="Country / Region *" /></label>
 
-                  <input
+                  <FinalUiElement as="input" i18nFields={["placeholder"]}
                     id="country"
                     name="country"
                     required
@@ -741,19 +693,15 @@ function RFQFormContent() {
 
             {/* Extra details */}
             <fieldset>
-              <legend className="w-full border-b border-slate-200 pb-4 text-lg font-bold text-[#102A43]">
-                03. Additional Information
-              </legend>
+              <legend className="w-full border-b border-slate-200 pb-4 text-lg font-bold text-[#102A43]"><T k="Additional Information" /></legend>
 
               <div className="mt-6">
                 <label
                   htmlFor="message"
                   className={labelClass}
-                >
-                  Additional Comments
-                </label>
+                ><T k="Additional Comments" /></label>
 
-                <textarea
+                <FinalUiElement as="textarea" i18nFields={["placeholder"]}
                   id="message"
                   name="message"
                   rows={4}
@@ -764,22 +712,22 @@ function RFQFormContent() {
               </div>
             </fieldset>
 
-            <p className="text-sm text-slate-600">We use your contact and project details to respond to this enquiry. <Link className="underline" href="/privacy">Privacy notice</Link></p>
+            <p className="text-sm text-slate-600"><UiText k={"We use your contact and project details to respond to this enquiry."} /> <Link className="underline" href="/privacy"><UiText k={"Privacy notice"} /></Link></p>
             <div className="border-t border-slate-200 pt-8">
               <button
                 type="submit"
                 disabled={
                   !accepting ||
-                  catalogStatus === "loading" || !selection || isSubmitting ||
+                  catalogStatus === "loading" || (isListMode ? !inquiryItems.length || catalogStatus !== "ready" || inquiryItems.some(item => !catalogProducts.some(product => product.id === item.productId && product.modelCode === item.product)) : !selection) || isSubmitting ||
                   submitStatus?.type === "success"
                 }
                 className="inline-flex w-full items-center justify-center rounded-xl bg-blue-600 px-8 py-4 text-sm font-bold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
               >
-                {!accepting ? "Online inquiries unavailable" : isSubmitting
-                  ? "Submitting…"
+                {!accepting ? t("Online inquiries unavailable", locale) : isSubmitting
+                  ? t("Submitting…", locale)
                   : submitStatus?.type === "success"
-                    ? "Inquiry Saved"
-                    : "Submit Inquiry →"}
+                    ? t("Inquiry Saved", locale)
+                    : `${t("Submit Inquiry", locale)} →`}
               </button>
 
             </div>
@@ -790,17 +738,14 @@ function RFQFormContent() {
     </main>
   );
 }
-
 export default function RFQPage() {
   return (
     <Suspense
       fallback={
         <div
           role="status"
-          className="min-h-96 bg-slate-50 px-6 py-20 text-center text-slate-600"
-        >
-          Loading inquiry form...
-        </div>
+          className="min-h-[200vh] bg-slate-50 px-6 py-20 text-center text-slate-600"
+        ><T k="Loading inquiry form..." /></div>
       }
     >
       <RFQFormContent />

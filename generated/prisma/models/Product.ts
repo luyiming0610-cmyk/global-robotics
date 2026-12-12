@@ -272,6 +272,10 @@ export type ProductWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"Product"> | Date | string
   inquiryItems?: Prisma.InquiryItemListRelationFilter
   media?: Prisma.ProductMediaListRelationFilter
+  resources?: Prisma.ResourceArticleListRelationFilter
+  metrics?: Prisma.ProductMetricValueListRelationFilter
+  markets?: Prisma.ProductMarketListRelationFilter
+  attributes?: Prisma.ProductAttributeValueListRelationFilter
 }
 
 export type ProductOrderByWithRelationInput = {
@@ -295,6 +299,10 @@ export type ProductOrderByWithRelationInput = {
   updatedAt?: Prisma.SortOrder
   inquiryItems?: Prisma.InquiryItemOrderByRelationAggregateInput
   media?: Prisma.ProductMediaOrderByRelationAggregateInput
+  resources?: Prisma.ResourceArticleOrderByRelationAggregateInput
+  metrics?: Prisma.ProductMetricValueOrderByRelationAggregateInput
+  markets?: Prisma.ProductMarketOrderByRelationAggregateInput
+  attributes?: Prisma.ProductAttributeValueOrderByRelationAggregateInput
 }
 
 export type ProductWhereUniqueInput = Prisma.AtLeast<{
@@ -321,6 +329,10 @@ export type ProductWhereUniqueInput = Prisma.AtLeast<{
   updatedAt?: Prisma.DateTimeFilter<"Product"> | Date | string
   inquiryItems?: Prisma.InquiryItemListRelationFilter
   media?: Prisma.ProductMediaListRelationFilter
+  resources?: Prisma.ResourceArticleListRelationFilter
+  metrics?: Prisma.ProductMetricValueListRelationFilter
+  markets?: Prisma.ProductMarketListRelationFilter
+  attributes?: Prisma.ProductAttributeValueListRelationFilter
 }, "id" | "slug" | "modelCode">
 
 export type ProductOrderByWithAggregationInput = {
@@ -392,6 +404,10 @@ export type ProductCreateInput = {
   updatedAt?: Date | string
   inquiryItems?: Prisma.InquiryItemCreateNestedManyWithoutProductInput
   media?: Prisma.ProductMediaCreateNestedManyWithoutProductInput
+  resources?: Prisma.ResourceArticleCreateNestedManyWithoutProductInput
+  metrics?: Prisma.ProductMetricValueCreateNestedManyWithoutProductInput
+  markets?: Prisma.ProductMarketCreateNestedManyWithoutProductInput
+  attributes?: Prisma.ProductAttributeValueCreateNestedManyWithoutProductInput
 }
 
 export type ProductUncheckedCreateInput = {
@@ -415,6 +431,10 @@ export type ProductUncheckedCreateInput = {
   updatedAt?: Date | string
   inquiryItems?: Prisma.InquiryItemUncheckedCreateNestedManyWithoutProductInput
   media?: Prisma.ProductMediaUncheckedCreateNestedManyWithoutProductInput
+  resources?: Prisma.ResourceArticleUncheckedCreateNestedManyWithoutProductInput
+  metrics?: Prisma.ProductMetricValueUncheckedCreateNestedManyWithoutProductInput
+  markets?: Prisma.ProductMarketUncheckedCreateNestedManyWithoutProductInput
+  attributes?: Prisma.ProductAttributeValueUncheckedCreateNestedManyWithoutProductInput
 }
 
 export type ProductUpdateInput = {
@@ -438,6 +458,10 @@ export type ProductUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   inquiryItems?: Prisma.InquiryItemUpdateManyWithoutProductNestedInput
   media?: Prisma.ProductMediaUpdateManyWithoutProductNestedInput
+  resources?: Prisma.ResourceArticleUpdateManyWithoutProductNestedInput
+  metrics?: Prisma.ProductMetricValueUpdateManyWithoutProductNestedInput
+  markets?: Prisma.ProductMarketUpdateManyWithoutProductNestedInput
+  attributes?: Prisma.ProductAttributeValueUpdateManyWithoutProductNestedInput
 }
 
 export type ProductUncheckedUpdateInput = {
@@ -461,6 +485,10 @@ export type ProductUncheckedUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   inquiryItems?: Prisma.InquiryItemUncheckedUpdateManyWithoutProductNestedInput
   media?: Prisma.ProductMediaUncheckedUpdateManyWithoutProductNestedInput
+  resources?: Prisma.ResourceArticleUncheckedUpdateManyWithoutProductNestedInput
+  metrics?: Prisma.ProductMetricValueUncheckedUpdateManyWithoutProductNestedInput
+  markets?: Prisma.ProductMarketUncheckedUpdateManyWithoutProductNestedInput
+  attributes?: Prisma.ProductAttributeValueUncheckedUpdateManyWithoutProductNestedInput
 }
 
 export type ProductCreateManyInput = {
@@ -607,6 +635,48 @@ export type DateTimeFieldUpdateOperationsInput = {
   set?: Date | string
 }
 
+export type ProductCreateNestedOneWithoutAttributesInput = {
+  create?: Prisma.XOR<Prisma.ProductCreateWithoutAttributesInput, Prisma.ProductUncheckedCreateWithoutAttributesInput>
+  connectOrCreate?: Prisma.ProductCreateOrConnectWithoutAttributesInput
+  connect?: Prisma.ProductWhereUniqueInput
+}
+
+export type ProductUpdateOneRequiredWithoutAttributesNestedInput = {
+  create?: Prisma.XOR<Prisma.ProductCreateWithoutAttributesInput, Prisma.ProductUncheckedCreateWithoutAttributesInput>
+  connectOrCreate?: Prisma.ProductCreateOrConnectWithoutAttributesInput
+  upsert?: Prisma.ProductUpsertWithoutAttributesInput
+  connect?: Prisma.ProductWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ProductUpdateToOneWithWhereWithoutAttributesInput, Prisma.ProductUpdateWithoutAttributesInput>, Prisma.ProductUncheckedUpdateWithoutAttributesInput>
+}
+
+export type ProductCreateNestedOneWithoutMetricsInput = {
+  create?: Prisma.XOR<Prisma.ProductCreateWithoutMetricsInput, Prisma.ProductUncheckedCreateWithoutMetricsInput>
+  connectOrCreate?: Prisma.ProductCreateOrConnectWithoutMetricsInput
+  connect?: Prisma.ProductWhereUniqueInput
+}
+
+export type ProductUpdateOneRequiredWithoutMetricsNestedInput = {
+  create?: Prisma.XOR<Prisma.ProductCreateWithoutMetricsInput, Prisma.ProductUncheckedCreateWithoutMetricsInput>
+  connectOrCreate?: Prisma.ProductCreateOrConnectWithoutMetricsInput
+  upsert?: Prisma.ProductUpsertWithoutMetricsInput
+  connect?: Prisma.ProductWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ProductUpdateToOneWithWhereWithoutMetricsInput, Prisma.ProductUpdateWithoutMetricsInput>, Prisma.ProductUncheckedUpdateWithoutMetricsInput>
+}
+
+export type ProductCreateNestedOneWithoutMarketsInput = {
+  create?: Prisma.XOR<Prisma.ProductCreateWithoutMarketsInput, Prisma.ProductUncheckedCreateWithoutMarketsInput>
+  connectOrCreate?: Prisma.ProductCreateOrConnectWithoutMarketsInput
+  connect?: Prisma.ProductWhereUniqueInput
+}
+
+export type ProductUpdateOneRequiredWithoutMarketsNestedInput = {
+  create?: Prisma.XOR<Prisma.ProductCreateWithoutMarketsInput, Prisma.ProductUncheckedCreateWithoutMarketsInput>
+  connectOrCreate?: Prisma.ProductCreateOrConnectWithoutMarketsInput
+  upsert?: Prisma.ProductUpsertWithoutMarketsInput
+  connect?: Prisma.ProductWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ProductUpdateToOneWithWhereWithoutMarketsInput, Prisma.ProductUpdateWithoutMarketsInput>, Prisma.ProductUncheckedUpdateWithoutMarketsInput>
+}
+
 export type ProductCreateNestedOneWithoutMediaInput = {
   create?: Prisma.XOR<Prisma.ProductCreateWithoutMediaInput, Prisma.ProductUncheckedCreateWithoutMediaInput>
   connectOrCreate?: Prisma.ProductCreateOrConnectWithoutMediaInput
@@ -619,6 +689,22 @@ export type ProductUpdateOneRequiredWithoutMediaNestedInput = {
   upsert?: Prisma.ProductUpsertWithoutMediaInput
   connect?: Prisma.ProductWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.ProductUpdateToOneWithWhereWithoutMediaInput, Prisma.ProductUpdateWithoutMediaInput>, Prisma.ProductUncheckedUpdateWithoutMediaInput>
+}
+
+export type ProductCreateNestedOneWithoutResourcesInput = {
+  create?: Prisma.XOR<Prisma.ProductCreateWithoutResourcesInput, Prisma.ProductUncheckedCreateWithoutResourcesInput>
+  connectOrCreate?: Prisma.ProductCreateOrConnectWithoutResourcesInput
+  connect?: Prisma.ProductWhereUniqueInput
+}
+
+export type ProductUpdateOneWithoutResourcesNestedInput = {
+  create?: Prisma.XOR<Prisma.ProductCreateWithoutResourcesInput, Prisma.ProductUncheckedCreateWithoutResourcesInput>
+  connectOrCreate?: Prisma.ProductCreateOrConnectWithoutResourcesInput
+  upsert?: Prisma.ProductUpsertWithoutResourcesInput
+  disconnect?: Prisma.ProductWhereInput | boolean
+  delete?: Prisma.ProductWhereInput | boolean
+  connect?: Prisma.ProductWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ProductUpdateToOneWithWhereWithoutResourcesInput, Prisma.ProductUpdateWithoutResourcesInput>, Prisma.ProductUncheckedUpdateWithoutResourcesInput>
 }
 
 export type ProductCreateNestedOneWithoutInquiryItemsInput = {
@@ -635,6 +721,366 @@ export type ProductUpdateOneWithoutInquiryItemsNestedInput = {
   delete?: Prisma.ProductWhereInput | boolean
   connect?: Prisma.ProductWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.ProductUpdateToOneWithWhereWithoutInquiryItemsInput, Prisma.ProductUpdateWithoutInquiryItemsInput>, Prisma.ProductUncheckedUpdateWithoutInquiryItemsInput>
+}
+
+export type ProductCreateWithoutAttributesInput = {
+  id?: string
+  slug: string
+  modelCode: string
+  name: string
+  category: string
+  shortDescription?: string | null
+  description?: string | null
+  applications?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  highlights?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  specifications?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  technicalAttributes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  visual?: string | null
+  imageUrl?: string | null
+  featured?: boolean
+  isDemo?: boolean
+  isPublished?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  inquiryItems?: Prisma.InquiryItemCreateNestedManyWithoutProductInput
+  media?: Prisma.ProductMediaCreateNestedManyWithoutProductInput
+  resources?: Prisma.ResourceArticleCreateNestedManyWithoutProductInput
+  metrics?: Prisma.ProductMetricValueCreateNestedManyWithoutProductInput
+  markets?: Prisma.ProductMarketCreateNestedManyWithoutProductInput
+}
+
+export type ProductUncheckedCreateWithoutAttributesInput = {
+  id?: string
+  slug: string
+  modelCode: string
+  name: string
+  category: string
+  shortDescription?: string | null
+  description?: string | null
+  applications?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  highlights?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  specifications?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  technicalAttributes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  visual?: string | null
+  imageUrl?: string | null
+  featured?: boolean
+  isDemo?: boolean
+  isPublished?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  inquiryItems?: Prisma.InquiryItemUncheckedCreateNestedManyWithoutProductInput
+  media?: Prisma.ProductMediaUncheckedCreateNestedManyWithoutProductInput
+  resources?: Prisma.ResourceArticleUncheckedCreateNestedManyWithoutProductInput
+  metrics?: Prisma.ProductMetricValueUncheckedCreateNestedManyWithoutProductInput
+  markets?: Prisma.ProductMarketUncheckedCreateNestedManyWithoutProductInput
+}
+
+export type ProductCreateOrConnectWithoutAttributesInput = {
+  where: Prisma.ProductWhereUniqueInput
+  create: Prisma.XOR<Prisma.ProductCreateWithoutAttributesInput, Prisma.ProductUncheckedCreateWithoutAttributesInput>
+}
+
+export type ProductUpsertWithoutAttributesInput = {
+  update: Prisma.XOR<Prisma.ProductUpdateWithoutAttributesInput, Prisma.ProductUncheckedUpdateWithoutAttributesInput>
+  create: Prisma.XOR<Prisma.ProductCreateWithoutAttributesInput, Prisma.ProductUncheckedCreateWithoutAttributesInput>
+  where?: Prisma.ProductWhereInput
+}
+
+export type ProductUpdateToOneWithWhereWithoutAttributesInput = {
+  where?: Prisma.ProductWhereInput
+  data: Prisma.XOR<Prisma.ProductUpdateWithoutAttributesInput, Prisma.ProductUncheckedUpdateWithoutAttributesInput>
+}
+
+export type ProductUpdateWithoutAttributesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  modelCode?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  category?: Prisma.StringFieldUpdateOperationsInput | string
+  shortDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  applications?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  highlights?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  specifications?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  technicalAttributes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  visual?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  featured?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isDemo?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isPublished?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  inquiryItems?: Prisma.InquiryItemUpdateManyWithoutProductNestedInput
+  media?: Prisma.ProductMediaUpdateManyWithoutProductNestedInput
+  resources?: Prisma.ResourceArticleUpdateManyWithoutProductNestedInput
+  metrics?: Prisma.ProductMetricValueUpdateManyWithoutProductNestedInput
+  markets?: Prisma.ProductMarketUpdateManyWithoutProductNestedInput
+}
+
+export type ProductUncheckedUpdateWithoutAttributesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  modelCode?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  category?: Prisma.StringFieldUpdateOperationsInput | string
+  shortDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  applications?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  highlights?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  specifications?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  technicalAttributes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  visual?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  featured?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isDemo?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isPublished?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  inquiryItems?: Prisma.InquiryItemUncheckedUpdateManyWithoutProductNestedInput
+  media?: Prisma.ProductMediaUncheckedUpdateManyWithoutProductNestedInput
+  resources?: Prisma.ResourceArticleUncheckedUpdateManyWithoutProductNestedInput
+  metrics?: Prisma.ProductMetricValueUncheckedUpdateManyWithoutProductNestedInput
+  markets?: Prisma.ProductMarketUncheckedUpdateManyWithoutProductNestedInput
+}
+
+export type ProductCreateWithoutMetricsInput = {
+  id?: string
+  slug: string
+  modelCode: string
+  name: string
+  category: string
+  shortDescription?: string | null
+  description?: string | null
+  applications?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  highlights?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  specifications?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  technicalAttributes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  visual?: string | null
+  imageUrl?: string | null
+  featured?: boolean
+  isDemo?: boolean
+  isPublished?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  inquiryItems?: Prisma.InquiryItemCreateNestedManyWithoutProductInput
+  media?: Prisma.ProductMediaCreateNestedManyWithoutProductInput
+  resources?: Prisma.ResourceArticleCreateNestedManyWithoutProductInput
+  markets?: Prisma.ProductMarketCreateNestedManyWithoutProductInput
+  attributes?: Prisma.ProductAttributeValueCreateNestedManyWithoutProductInput
+}
+
+export type ProductUncheckedCreateWithoutMetricsInput = {
+  id?: string
+  slug: string
+  modelCode: string
+  name: string
+  category: string
+  shortDescription?: string | null
+  description?: string | null
+  applications?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  highlights?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  specifications?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  technicalAttributes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  visual?: string | null
+  imageUrl?: string | null
+  featured?: boolean
+  isDemo?: boolean
+  isPublished?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  inquiryItems?: Prisma.InquiryItemUncheckedCreateNestedManyWithoutProductInput
+  media?: Prisma.ProductMediaUncheckedCreateNestedManyWithoutProductInput
+  resources?: Prisma.ResourceArticleUncheckedCreateNestedManyWithoutProductInput
+  markets?: Prisma.ProductMarketUncheckedCreateNestedManyWithoutProductInput
+  attributes?: Prisma.ProductAttributeValueUncheckedCreateNestedManyWithoutProductInput
+}
+
+export type ProductCreateOrConnectWithoutMetricsInput = {
+  where: Prisma.ProductWhereUniqueInput
+  create: Prisma.XOR<Prisma.ProductCreateWithoutMetricsInput, Prisma.ProductUncheckedCreateWithoutMetricsInput>
+}
+
+export type ProductUpsertWithoutMetricsInput = {
+  update: Prisma.XOR<Prisma.ProductUpdateWithoutMetricsInput, Prisma.ProductUncheckedUpdateWithoutMetricsInput>
+  create: Prisma.XOR<Prisma.ProductCreateWithoutMetricsInput, Prisma.ProductUncheckedCreateWithoutMetricsInput>
+  where?: Prisma.ProductWhereInput
+}
+
+export type ProductUpdateToOneWithWhereWithoutMetricsInput = {
+  where?: Prisma.ProductWhereInput
+  data: Prisma.XOR<Prisma.ProductUpdateWithoutMetricsInput, Prisma.ProductUncheckedUpdateWithoutMetricsInput>
+}
+
+export type ProductUpdateWithoutMetricsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  modelCode?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  category?: Prisma.StringFieldUpdateOperationsInput | string
+  shortDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  applications?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  highlights?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  specifications?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  technicalAttributes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  visual?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  featured?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isDemo?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isPublished?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  inquiryItems?: Prisma.InquiryItemUpdateManyWithoutProductNestedInput
+  media?: Prisma.ProductMediaUpdateManyWithoutProductNestedInput
+  resources?: Prisma.ResourceArticleUpdateManyWithoutProductNestedInput
+  markets?: Prisma.ProductMarketUpdateManyWithoutProductNestedInput
+  attributes?: Prisma.ProductAttributeValueUpdateManyWithoutProductNestedInput
+}
+
+export type ProductUncheckedUpdateWithoutMetricsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  modelCode?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  category?: Prisma.StringFieldUpdateOperationsInput | string
+  shortDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  applications?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  highlights?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  specifications?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  technicalAttributes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  visual?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  featured?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isDemo?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isPublished?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  inquiryItems?: Prisma.InquiryItemUncheckedUpdateManyWithoutProductNestedInput
+  media?: Prisma.ProductMediaUncheckedUpdateManyWithoutProductNestedInput
+  resources?: Prisma.ResourceArticleUncheckedUpdateManyWithoutProductNestedInput
+  markets?: Prisma.ProductMarketUncheckedUpdateManyWithoutProductNestedInput
+  attributes?: Prisma.ProductAttributeValueUncheckedUpdateManyWithoutProductNestedInput
+}
+
+export type ProductCreateWithoutMarketsInput = {
+  id?: string
+  slug: string
+  modelCode: string
+  name: string
+  category: string
+  shortDescription?: string | null
+  description?: string | null
+  applications?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  highlights?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  specifications?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  technicalAttributes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  visual?: string | null
+  imageUrl?: string | null
+  featured?: boolean
+  isDemo?: boolean
+  isPublished?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  inquiryItems?: Prisma.InquiryItemCreateNestedManyWithoutProductInput
+  media?: Prisma.ProductMediaCreateNestedManyWithoutProductInput
+  resources?: Prisma.ResourceArticleCreateNestedManyWithoutProductInput
+  metrics?: Prisma.ProductMetricValueCreateNestedManyWithoutProductInput
+  attributes?: Prisma.ProductAttributeValueCreateNestedManyWithoutProductInput
+}
+
+export type ProductUncheckedCreateWithoutMarketsInput = {
+  id?: string
+  slug: string
+  modelCode: string
+  name: string
+  category: string
+  shortDescription?: string | null
+  description?: string | null
+  applications?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  highlights?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  specifications?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  technicalAttributes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  visual?: string | null
+  imageUrl?: string | null
+  featured?: boolean
+  isDemo?: boolean
+  isPublished?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  inquiryItems?: Prisma.InquiryItemUncheckedCreateNestedManyWithoutProductInput
+  media?: Prisma.ProductMediaUncheckedCreateNestedManyWithoutProductInput
+  resources?: Prisma.ResourceArticleUncheckedCreateNestedManyWithoutProductInput
+  metrics?: Prisma.ProductMetricValueUncheckedCreateNestedManyWithoutProductInput
+  attributes?: Prisma.ProductAttributeValueUncheckedCreateNestedManyWithoutProductInput
+}
+
+export type ProductCreateOrConnectWithoutMarketsInput = {
+  where: Prisma.ProductWhereUniqueInput
+  create: Prisma.XOR<Prisma.ProductCreateWithoutMarketsInput, Prisma.ProductUncheckedCreateWithoutMarketsInput>
+}
+
+export type ProductUpsertWithoutMarketsInput = {
+  update: Prisma.XOR<Prisma.ProductUpdateWithoutMarketsInput, Prisma.ProductUncheckedUpdateWithoutMarketsInput>
+  create: Prisma.XOR<Prisma.ProductCreateWithoutMarketsInput, Prisma.ProductUncheckedCreateWithoutMarketsInput>
+  where?: Prisma.ProductWhereInput
+}
+
+export type ProductUpdateToOneWithWhereWithoutMarketsInput = {
+  where?: Prisma.ProductWhereInput
+  data: Prisma.XOR<Prisma.ProductUpdateWithoutMarketsInput, Prisma.ProductUncheckedUpdateWithoutMarketsInput>
+}
+
+export type ProductUpdateWithoutMarketsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  modelCode?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  category?: Prisma.StringFieldUpdateOperationsInput | string
+  shortDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  applications?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  highlights?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  specifications?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  technicalAttributes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  visual?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  featured?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isDemo?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isPublished?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  inquiryItems?: Prisma.InquiryItemUpdateManyWithoutProductNestedInput
+  media?: Prisma.ProductMediaUpdateManyWithoutProductNestedInput
+  resources?: Prisma.ResourceArticleUpdateManyWithoutProductNestedInput
+  metrics?: Prisma.ProductMetricValueUpdateManyWithoutProductNestedInput
+  attributes?: Prisma.ProductAttributeValueUpdateManyWithoutProductNestedInput
+}
+
+export type ProductUncheckedUpdateWithoutMarketsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  modelCode?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  category?: Prisma.StringFieldUpdateOperationsInput | string
+  shortDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  applications?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  highlights?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  specifications?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  technicalAttributes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  visual?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  featured?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isDemo?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isPublished?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  inquiryItems?: Prisma.InquiryItemUncheckedUpdateManyWithoutProductNestedInput
+  media?: Prisma.ProductMediaUncheckedUpdateManyWithoutProductNestedInput
+  resources?: Prisma.ResourceArticleUncheckedUpdateManyWithoutProductNestedInput
+  metrics?: Prisma.ProductMetricValueUncheckedUpdateManyWithoutProductNestedInput
+  attributes?: Prisma.ProductAttributeValueUncheckedUpdateManyWithoutProductNestedInput
 }
 
 export type ProductCreateWithoutMediaInput = {
@@ -657,6 +1103,10 @@ export type ProductCreateWithoutMediaInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   inquiryItems?: Prisma.InquiryItemCreateNestedManyWithoutProductInput
+  resources?: Prisma.ResourceArticleCreateNestedManyWithoutProductInput
+  metrics?: Prisma.ProductMetricValueCreateNestedManyWithoutProductInput
+  markets?: Prisma.ProductMarketCreateNestedManyWithoutProductInput
+  attributes?: Prisma.ProductAttributeValueCreateNestedManyWithoutProductInput
 }
 
 export type ProductUncheckedCreateWithoutMediaInput = {
@@ -679,6 +1129,10 @@ export type ProductUncheckedCreateWithoutMediaInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   inquiryItems?: Prisma.InquiryItemUncheckedCreateNestedManyWithoutProductInput
+  resources?: Prisma.ResourceArticleUncheckedCreateNestedManyWithoutProductInput
+  metrics?: Prisma.ProductMetricValueUncheckedCreateNestedManyWithoutProductInput
+  markets?: Prisma.ProductMarketUncheckedCreateNestedManyWithoutProductInput
+  attributes?: Prisma.ProductAttributeValueUncheckedCreateNestedManyWithoutProductInput
 }
 
 export type ProductCreateOrConnectWithoutMediaInput = {
@@ -717,6 +1171,10 @@ export type ProductUpdateWithoutMediaInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   inquiryItems?: Prisma.InquiryItemUpdateManyWithoutProductNestedInput
+  resources?: Prisma.ResourceArticleUpdateManyWithoutProductNestedInput
+  metrics?: Prisma.ProductMetricValueUpdateManyWithoutProductNestedInput
+  markets?: Prisma.ProductMarketUpdateManyWithoutProductNestedInput
+  attributes?: Prisma.ProductAttributeValueUpdateManyWithoutProductNestedInput
 }
 
 export type ProductUncheckedUpdateWithoutMediaInput = {
@@ -739,6 +1197,130 @@ export type ProductUncheckedUpdateWithoutMediaInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   inquiryItems?: Prisma.InquiryItemUncheckedUpdateManyWithoutProductNestedInput
+  resources?: Prisma.ResourceArticleUncheckedUpdateManyWithoutProductNestedInput
+  metrics?: Prisma.ProductMetricValueUncheckedUpdateManyWithoutProductNestedInput
+  markets?: Prisma.ProductMarketUncheckedUpdateManyWithoutProductNestedInput
+  attributes?: Prisma.ProductAttributeValueUncheckedUpdateManyWithoutProductNestedInput
+}
+
+export type ProductCreateWithoutResourcesInput = {
+  id?: string
+  slug: string
+  modelCode: string
+  name: string
+  category: string
+  shortDescription?: string | null
+  description?: string | null
+  applications?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  highlights?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  specifications?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  technicalAttributes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  visual?: string | null
+  imageUrl?: string | null
+  featured?: boolean
+  isDemo?: boolean
+  isPublished?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  inquiryItems?: Prisma.InquiryItemCreateNestedManyWithoutProductInput
+  media?: Prisma.ProductMediaCreateNestedManyWithoutProductInput
+  metrics?: Prisma.ProductMetricValueCreateNestedManyWithoutProductInput
+  markets?: Prisma.ProductMarketCreateNestedManyWithoutProductInput
+  attributes?: Prisma.ProductAttributeValueCreateNestedManyWithoutProductInput
+}
+
+export type ProductUncheckedCreateWithoutResourcesInput = {
+  id?: string
+  slug: string
+  modelCode: string
+  name: string
+  category: string
+  shortDescription?: string | null
+  description?: string | null
+  applications?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  highlights?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  specifications?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  technicalAttributes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  visual?: string | null
+  imageUrl?: string | null
+  featured?: boolean
+  isDemo?: boolean
+  isPublished?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  inquiryItems?: Prisma.InquiryItemUncheckedCreateNestedManyWithoutProductInput
+  media?: Prisma.ProductMediaUncheckedCreateNestedManyWithoutProductInput
+  metrics?: Prisma.ProductMetricValueUncheckedCreateNestedManyWithoutProductInput
+  markets?: Prisma.ProductMarketUncheckedCreateNestedManyWithoutProductInput
+  attributes?: Prisma.ProductAttributeValueUncheckedCreateNestedManyWithoutProductInput
+}
+
+export type ProductCreateOrConnectWithoutResourcesInput = {
+  where: Prisma.ProductWhereUniqueInput
+  create: Prisma.XOR<Prisma.ProductCreateWithoutResourcesInput, Prisma.ProductUncheckedCreateWithoutResourcesInput>
+}
+
+export type ProductUpsertWithoutResourcesInput = {
+  update: Prisma.XOR<Prisma.ProductUpdateWithoutResourcesInput, Prisma.ProductUncheckedUpdateWithoutResourcesInput>
+  create: Prisma.XOR<Prisma.ProductCreateWithoutResourcesInput, Prisma.ProductUncheckedCreateWithoutResourcesInput>
+  where?: Prisma.ProductWhereInput
+}
+
+export type ProductUpdateToOneWithWhereWithoutResourcesInput = {
+  where?: Prisma.ProductWhereInput
+  data: Prisma.XOR<Prisma.ProductUpdateWithoutResourcesInput, Prisma.ProductUncheckedUpdateWithoutResourcesInput>
+}
+
+export type ProductUpdateWithoutResourcesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  modelCode?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  category?: Prisma.StringFieldUpdateOperationsInput | string
+  shortDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  applications?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  highlights?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  specifications?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  technicalAttributes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  visual?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  featured?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isDemo?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isPublished?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  inquiryItems?: Prisma.InquiryItemUpdateManyWithoutProductNestedInput
+  media?: Prisma.ProductMediaUpdateManyWithoutProductNestedInput
+  metrics?: Prisma.ProductMetricValueUpdateManyWithoutProductNestedInput
+  markets?: Prisma.ProductMarketUpdateManyWithoutProductNestedInput
+  attributes?: Prisma.ProductAttributeValueUpdateManyWithoutProductNestedInput
+}
+
+export type ProductUncheckedUpdateWithoutResourcesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  modelCode?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  category?: Prisma.StringFieldUpdateOperationsInput | string
+  shortDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  applications?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  highlights?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  specifications?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  technicalAttributes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  visual?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  featured?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isDemo?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isPublished?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  inquiryItems?: Prisma.InquiryItemUncheckedUpdateManyWithoutProductNestedInput
+  media?: Prisma.ProductMediaUncheckedUpdateManyWithoutProductNestedInput
+  metrics?: Prisma.ProductMetricValueUncheckedUpdateManyWithoutProductNestedInput
+  markets?: Prisma.ProductMarketUncheckedUpdateManyWithoutProductNestedInput
+  attributes?: Prisma.ProductAttributeValueUncheckedUpdateManyWithoutProductNestedInput
 }
 
 export type ProductCreateWithoutInquiryItemsInput = {
@@ -761,6 +1343,10 @@ export type ProductCreateWithoutInquiryItemsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   media?: Prisma.ProductMediaCreateNestedManyWithoutProductInput
+  resources?: Prisma.ResourceArticleCreateNestedManyWithoutProductInput
+  metrics?: Prisma.ProductMetricValueCreateNestedManyWithoutProductInput
+  markets?: Prisma.ProductMarketCreateNestedManyWithoutProductInput
+  attributes?: Prisma.ProductAttributeValueCreateNestedManyWithoutProductInput
 }
 
 export type ProductUncheckedCreateWithoutInquiryItemsInput = {
@@ -783,6 +1369,10 @@ export type ProductUncheckedCreateWithoutInquiryItemsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   media?: Prisma.ProductMediaUncheckedCreateNestedManyWithoutProductInput
+  resources?: Prisma.ResourceArticleUncheckedCreateNestedManyWithoutProductInput
+  metrics?: Prisma.ProductMetricValueUncheckedCreateNestedManyWithoutProductInput
+  markets?: Prisma.ProductMarketUncheckedCreateNestedManyWithoutProductInput
+  attributes?: Prisma.ProductAttributeValueUncheckedCreateNestedManyWithoutProductInput
 }
 
 export type ProductCreateOrConnectWithoutInquiryItemsInput = {
@@ -821,6 +1411,10 @@ export type ProductUpdateWithoutInquiryItemsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   media?: Prisma.ProductMediaUpdateManyWithoutProductNestedInput
+  resources?: Prisma.ResourceArticleUpdateManyWithoutProductNestedInput
+  metrics?: Prisma.ProductMetricValueUpdateManyWithoutProductNestedInput
+  markets?: Prisma.ProductMarketUpdateManyWithoutProductNestedInput
+  attributes?: Prisma.ProductAttributeValueUpdateManyWithoutProductNestedInput
 }
 
 export type ProductUncheckedUpdateWithoutInquiryItemsInput = {
@@ -843,6 +1437,10 @@ export type ProductUncheckedUpdateWithoutInquiryItemsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   media?: Prisma.ProductMediaUncheckedUpdateManyWithoutProductNestedInput
+  resources?: Prisma.ResourceArticleUncheckedUpdateManyWithoutProductNestedInput
+  metrics?: Prisma.ProductMetricValueUncheckedUpdateManyWithoutProductNestedInput
+  markets?: Prisma.ProductMarketUncheckedUpdateManyWithoutProductNestedInput
+  attributes?: Prisma.ProductAttributeValueUncheckedUpdateManyWithoutProductNestedInput
 }
 
 
@@ -853,11 +1451,19 @@ export type ProductUncheckedUpdateWithoutInquiryItemsInput = {
 export type ProductCountOutputType = {
   inquiryItems: number
   media: number
+  resources: number
+  metrics: number
+  markets: number
+  attributes: number
 }
 
 export type ProductCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   inquiryItems?: boolean | ProductCountOutputTypeCountInquiryItemsArgs
   media?: boolean | ProductCountOutputTypeCountMediaArgs
+  resources?: boolean | ProductCountOutputTypeCountResourcesArgs
+  metrics?: boolean | ProductCountOutputTypeCountMetricsArgs
+  markets?: boolean | ProductCountOutputTypeCountMarketsArgs
+  attributes?: boolean | ProductCountOutputTypeCountAttributesArgs
 }
 
 /**
@@ -884,6 +1490,34 @@ export type ProductCountOutputTypeCountMediaArgs<ExtArgs extends runtime.Types.E
   where?: Prisma.ProductMediaWhereInput
 }
 
+/**
+ * ProductCountOutputType without action
+ */
+export type ProductCountOutputTypeCountResourcesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ResourceArticleWhereInput
+}
+
+/**
+ * ProductCountOutputType without action
+ */
+export type ProductCountOutputTypeCountMetricsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ProductMetricValueWhereInput
+}
+
+/**
+ * ProductCountOutputType without action
+ */
+export type ProductCountOutputTypeCountMarketsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ProductMarketWhereInput
+}
+
+/**
+ * ProductCountOutputType without action
+ */
+export type ProductCountOutputTypeCountAttributesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ProductAttributeValueWhereInput
+}
+
 
 export type ProductSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -906,6 +1540,10 @@ export type ProductSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   updatedAt?: boolean
   inquiryItems?: boolean | Prisma.Product$inquiryItemsArgs<ExtArgs>
   media?: boolean | Prisma.Product$mediaArgs<ExtArgs>
+  resources?: boolean | Prisma.Product$resourcesArgs<ExtArgs>
+  metrics?: boolean | Prisma.Product$metricsArgs<ExtArgs>
+  markets?: boolean | Prisma.Product$marketsArgs<ExtArgs>
+  attributes?: boolean | Prisma.Product$attributesArgs<ExtArgs>
   _count?: boolean | Prisma.ProductCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["product"]>
 
@@ -976,6 +1614,10 @@ export type ProductOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
 export type ProductInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   inquiryItems?: boolean | Prisma.Product$inquiryItemsArgs<ExtArgs>
   media?: boolean | Prisma.Product$mediaArgs<ExtArgs>
+  resources?: boolean | Prisma.Product$resourcesArgs<ExtArgs>
+  metrics?: boolean | Prisma.Product$metricsArgs<ExtArgs>
+  markets?: boolean | Prisma.Product$marketsArgs<ExtArgs>
+  attributes?: boolean | Prisma.Product$attributesArgs<ExtArgs>
   _count?: boolean | Prisma.ProductCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type ProductIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -986,6 +1628,10 @@ export type $ProductPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
   objects: {
     inquiryItems: Prisma.$InquiryItemPayload<ExtArgs>[]
     media: Prisma.$ProductMediaPayload<ExtArgs>[]
+    resources: Prisma.$ResourceArticlePayload<ExtArgs>[]
+    metrics: Prisma.$ProductMetricValuePayload<ExtArgs>[]
+    markets: Prisma.$ProductMarketPayload<ExtArgs>[]
+    attributes: Prisma.$ProductAttributeValuePayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1402,6 +2048,10 @@ export interface Prisma__ProductClient<T, Null = never, ExtArgs extends runtime.
   readonly [Symbol.toStringTag]: "PrismaPromise"
   inquiryItems<T extends Prisma.Product$inquiryItemsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Product$inquiryItemsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InquiryItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   media<T extends Prisma.Product$mediaArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Product$mediaArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProductMediaPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  resources<T extends Prisma.Product$resourcesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Product$resourcesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ResourceArticlePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  metrics<T extends Prisma.Product$metricsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Product$metricsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProductMetricValuePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  markets<T extends Prisma.Product$marketsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Product$marketsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProductMarketPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  attributes<T extends Prisma.Product$attributesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Product$attributesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProductAttributeValuePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1887,6 +2537,102 @@ export type Product$mediaArgs<ExtArgs extends runtime.Types.Extensions.InternalA
   take?: number
   skip?: number
   distinct?: Prisma.ProductMediaScalarFieldEnum | Prisma.ProductMediaScalarFieldEnum[]
+}
+
+/**
+ * Product.resources
+ */
+export type Product$resourcesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ResourceArticle
+   */
+  select?: Prisma.ResourceArticleSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ResourceArticle
+   */
+  omit?: Prisma.ResourceArticleOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ResourceArticleInclude<ExtArgs> | null
+  where?: Prisma.ResourceArticleWhereInput
+  orderBy?: Prisma.ResourceArticleOrderByWithRelationInput | Prisma.ResourceArticleOrderByWithRelationInput[]
+  cursor?: Prisma.ResourceArticleWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ResourceArticleScalarFieldEnum | Prisma.ResourceArticleScalarFieldEnum[]
+}
+
+/**
+ * Product.metrics
+ */
+export type Product$metricsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ProductMetricValue
+   */
+  select?: Prisma.ProductMetricValueSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ProductMetricValue
+   */
+  omit?: Prisma.ProductMetricValueOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ProductMetricValueInclude<ExtArgs> | null
+  where?: Prisma.ProductMetricValueWhereInput
+  orderBy?: Prisma.ProductMetricValueOrderByWithRelationInput | Prisma.ProductMetricValueOrderByWithRelationInput[]
+  cursor?: Prisma.ProductMetricValueWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ProductMetricValueScalarFieldEnum | Prisma.ProductMetricValueScalarFieldEnum[]
+}
+
+/**
+ * Product.markets
+ */
+export type Product$marketsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ProductMarket
+   */
+  select?: Prisma.ProductMarketSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ProductMarket
+   */
+  omit?: Prisma.ProductMarketOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ProductMarketInclude<ExtArgs> | null
+  where?: Prisma.ProductMarketWhereInput
+  orderBy?: Prisma.ProductMarketOrderByWithRelationInput | Prisma.ProductMarketOrderByWithRelationInput[]
+  cursor?: Prisma.ProductMarketWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ProductMarketScalarFieldEnum | Prisma.ProductMarketScalarFieldEnum[]
+}
+
+/**
+ * Product.attributes
+ */
+export type Product$attributesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ProductAttributeValue
+   */
+  select?: Prisma.ProductAttributeValueSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ProductAttributeValue
+   */
+  omit?: Prisma.ProductAttributeValueOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ProductAttributeValueInclude<ExtArgs> | null
+  where?: Prisma.ProductAttributeValueWhereInput
+  orderBy?: Prisma.ProductAttributeValueOrderByWithRelationInput | Prisma.ProductAttributeValueOrderByWithRelationInput[]
+  cursor?: Prisma.ProductAttributeValueWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ProductAttributeValueScalarFieldEnum | Prisma.ProductAttributeValueScalarFieldEnum[]
 }
 
 /**

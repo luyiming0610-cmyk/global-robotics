@@ -31,6 +31,7 @@ export type InquiryFollowUpMinAggregateOutputType = {
   channel: $Enums.FollowUpChannel | null
   note: string | null
   nextFollowUpOn: Date | null
+  completedAt: Date | null
   createdAt: Date | null
 }
 
@@ -41,6 +42,7 @@ export type InquiryFollowUpMaxAggregateOutputType = {
   channel: $Enums.FollowUpChannel | null
   note: string | null
   nextFollowUpOn: Date | null
+  completedAt: Date | null
   createdAt: Date | null
 }
 
@@ -51,6 +53,7 @@ export type InquiryFollowUpCountAggregateOutputType = {
   channel: number
   note: number
   nextFollowUpOn: number
+  completedAt: number
   createdAt: number
   _all: number
 }
@@ -63,6 +66,7 @@ export type InquiryFollowUpMinAggregateInputType = {
   channel?: true
   note?: true
   nextFollowUpOn?: true
+  completedAt?: true
   createdAt?: true
 }
 
@@ -73,6 +77,7 @@ export type InquiryFollowUpMaxAggregateInputType = {
   channel?: true
   note?: true
   nextFollowUpOn?: true
+  completedAt?: true
   createdAt?: true
 }
 
@@ -83,6 +88,7 @@ export type InquiryFollowUpCountAggregateInputType = {
   channel?: true
   note?: true
   nextFollowUpOn?: true
+  completedAt?: true
   createdAt?: true
   _all?: true
 }
@@ -166,6 +172,7 @@ export type InquiryFollowUpGroupByOutputType = {
   channel: $Enums.FollowUpChannel
   note: string
   nextFollowUpOn: Date | null
+  completedAt: Date | null
   createdAt: Date
   _count: InquiryFollowUpCountAggregateOutputType | null
   _min: InquiryFollowUpMinAggregateOutputType | null
@@ -197,6 +204,7 @@ export type InquiryFollowUpWhereInput = {
   channel?: Prisma.EnumFollowUpChannelFilter<"InquiryFollowUp"> | $Enums.FollowUpChannel
   note?: Prisma.StringFilter<"InquiryFollowUp"> | string
   nextFollowUpOn?: Prisma.DateTimeNullableFilter<"InquiryFollowUp"> | Date | string | null
+  completedAt?: Prisma.DateTimeNullableFilter<"InquiryFollowUp"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"InquiryFollowUp"> | Date | string
   inquiry?: Prisma.XOR<Prisma.InquiryScalarRelationFilter, Prisma.InquiryWhereInput>
   author?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
@@ -209,6 +217,7 @@ export type InquiryFollowUpOrderByWithRelationInput = {
   channel?: Prisma.SortOrder
   note?: Prisma.SortOrder
   nextFollowUpOn?: Prisma.SortOrderInput | Prisma.SortOrder
+  completedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   inquiry?: Prisma.InquiryOrderByWithRelationInput
   author?: Prisma.UserOrderByWithRelationInput
@@ -224,6 +233,7 @@ export type InquiryFollowUpWhereUniqueInput = Prisma.AtLeast<{
   channel?: Prisma.EnumFollowUpChannelFilter<"InquiryFollowUp"> | $Enums.FollowUpChannel
   note?: Prisma.StringFilter<"InquiryFollowUp"> | string
   nextFollowUpOn?: Prisma.DateTimeNullableFilter<"InquiryFollowUp"> | Date | string | null
+  completedAt?: Prisma.DateTimeNullableFilter<"InquiryFollowUp"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"InquiryFollowUp"> | Date | string
   inquiry?: Prisma.XOR<Prisma.InquiryScalarRelationFilter, Prisma.InquiryWhereInput>
   author?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
@@ -236,6 +246,7 @@ export type InquiryFollowUpOrderByWithAggregationInput = {
   channel?: Prisma.SortOrder
   note?: Prisma.SortOrder
   nextFollowUpOn?: Prisma.SortOrderInput | Prisma.SortOrder
+  completedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   _count?: Prisma.InquiryFollowUpCountOrderByAggregateInput
   _max?: Prisma.InquiryFollowUpMaxOrderByAggregateInput
@@ -252,6 +263,7 @@ export type InquiryFollowUpScalarWhereWithAggregatesInput = {
   channel?: Prisma.EnumFollowUpChannelWithAggregatesFilter<"InquiryFollowUp"> | $Enums.FollowUpChannel
   note?: Prisma.StringWithAggregatesFilter<"InquiryFollowUp"> | string
   nextFollowUpOn?: Prisma.DateTimeNullableWithAggregatesFilter<"InquiryFollowUp"> | Date | string | null
+  completedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"InquiryFollowUp"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"InquiryFollowUp"> | Date | string
 }
 
@@ -260,6 +272,7 @@ export type InquiryFollowUpCreateInput = {
   channel?: $Enums.FollowUpChannel
   note: string
   nextFollowUpOn?: Date | string | null
+  completedAt?: Date | string | null
   createdAt?: Date | string
   inquiry: Prisma.InquiryCreateNestedOneWithoutFollowUpsInput
   author: Prisma.UserCreateNestedOneWithoutFollowUpsInput
@@ -272,6 +285,7 @@ export type InquiryFollowUpUncheckedCreateInput = {
   channel?: $Enums.FollowUpChannel
   note: string
   nextFollowUpOn?: Date | string | null
+  completedAt?: Date | string | null
   createdAt?: Date | string
 }
 
@@ -280,6 +294,7 @@ export type InquiryFollowUpUpdateInput = {
   channel?: Prisma.EnumFollowUpChannelFieldUpdateOperationsInput | $Enums.FollowUpChannel
   note?: Prisma.StringFieldUpdateOperationsInput | string
   nextFollowUpOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   inquiry?: Prisma.InquiryUpdateOneRequiredWithoutFollowUpsNestedInput
   author?: Prisma.UserUpdateOneRequiredWithoutFollowUpsNestedInput
@@ -292,6 +307,7 @@ export type InquiryFollowUpUncheckedUpdateInput = {
   channel?: Prisma.EnumFollowUpChannelFieldUpdateOperationsInput | $Enums.FollowUpChannel
   note?: Prisma.StringFieldUpdateOperationsInput | string
   nextFollowUpOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -302,6 +318,7 @@ export type InquiryFollowUpCreateManyInput = {
   channel?: $Enums.FollowUpChannel
   note: string
   nextFollowUpOn?: Date | string | null
+  completedAt?: Date | string | null
   createdAt?: Date | string
 }
 
@@ -310,6 +327,7 @@ export type InquiryFollowUpUpdateManyMutationInput = {
   channel?: Prisma.EnumFollowUpChannelFieldUpdateOperationsInput | $Enums.FollowUpChannel
   note?: Prisma.StringFieldUpdateOperationsInput | string
   nextFollowUpOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -320,6 +338,7 @@ export type InquiryFollowUpUncheckedUpdateManyInput = {
   channel?: Prisma.EnumFollowUpChannelFieldUpdateOperationsInput | $Enums.FollowUpChannel
   note?: Prisma.StringFieldUpdateOperationsInput | string
   nextFollowUpOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -340,6 +359,7 @@ export type InquiryFollowUpCountOrderByAggregateInput = {
   channel?: Prisma.SortOrder
   note?: Prisma.SortOrder
   nextFollowUpOn?: Prisma.SortOrder
+  completedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -350,6 +370,7 @@ export type InquiryFollowUpMaxOrderByAggregateInput = {
   channel?: Prisma.SortOrder
   note?: Prisma.SortOrder
   nextFollowUpOn?: Prisma.SortOrder
+  completedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -360,6 +381,7 @@ export type InquiryFollowUpMinOrderByAggregateInput = {
   channel?: Prisma.SortOrder
   note?: Prisma.SortOrder
   nextFollowUpOn?: Prisma.SortOrder
+  completedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -409,10 +431,6 @@ export type EnumFollowUpChannelFieldUpdateOperationsInput = {
   set?: $Enums.FollowUpChannel
 }
 
-export type NullableDateTimeFieldUpdateOperationsInput = {
-  set?: Date | string | null
-}
-
 export type InquiryFollowUpCreateNestedManyWithoutAuthorInput = {
   create?: Prisma.XOR<Prisma.InquiryFollowUpCreateWithoutAuthorInput, Prisma.InquiryFollowUpUncheckedCreateWithoutAuthorInput> | Prisma.InquiryFollowUpCreateWithoutAuthorInput[] | Prisma.InquiryFollowUpUncheckedCreateWithoutAuthorInput[]
   connectOrCreate?: Prisma.InquiryFollowUpCreateOrConnectWithoutAuthorInput | Prisma.InquiryFollowUpCreateOrConnectWithoutAuthorInput[]
@@ -460,6 +478,7 @@ export type InquiryFollowUpCreateWithoutInquiryInput = {
   channel?: $Enums.FollowUpChannel
   note: string
   nextFollowUpOn?: Date | string | null
+  completedAt?: Date | string | null
   createdAt?: Date | string
   author: Prisma.UserCreateNestedOneWithoutFollowUpsInput
 }
@@ -470,6 +489,7 @@ export type InquiryFollowUpUncheckedCreateWithoutInquiryInput = {
   channel?: $Enums.FollowUpChannel
   note: string
   nextFollowUpOn?: Date | string | null
+  completedAt?: Date | string | null
   createdAt?: Date | string
 }
 
@@ -509,6 +529,7 @@ export type InquiryFollowUpScalarWhereInput = {
   channel?: Prisma.EnumFollowUpChannelFilter<"InquiryFollowUp"> | $Enums.FollowUpChannel
   note?: Prisma.StringFilter<"InquiryFollowUp"> | string
   nextFollowUpOn?: Prisma.DateTimeNullableFilter<"InquiryFollowUp"> | Date | string | null
+  completedAt?: Prisma.DateTimeNullableFilter<"InquiryFollowUp"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"InquiryFollowUp"> | Date | string
 }
 
@@ -517,6 +538,7 @@ export type InquiryFollowUpCreateWithoutAuthorInput = {
   channel?: $Enums.FollowUpChannel
   note: string
   nextFollowUpOn?: Date | string | null
+  completedAt?: Date | string | null
   createdAt?: Date | string
   inquiry: Prisma.InquiryCreateNestedOneWithoutFollowUpsInput
 }
@@ -527,6 +549,7 @@ export type InquiryFollowUpUncheckedCreateWithoutAuthorInput = {
   channel?: $Enums.FollowUpChannel
   note: string
   nextFollowUpOn?: Date | string | null
+  completedAt?: Date | string | null
   createdAt?: Date | string
 }
 
@@ -562,6 +585,7 @@ export type InquiryFollowUpCreateManyInquiryInput = {
   channel?: $Enums.FollowUpChannel
   note: string
   nextFollowUpOn?: Date | string | null
+  completedAt?: Date | string | null
   createdAt?: Date | string
 }
 
@@ -570,6 +594,7 @@ export type InquiryFollowUpUpdateWithoutInquiryInput = {
   channel?: Prisma.EnumFollowUpChannelFieldUpdateOperationsInput | $Enums.FollowUpChannel
   note?: Prisma.StringFieldUpdateOperationsInput | string
   nextFollowUpOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   author?: Prisma.UserUpdateOneRequiredWithoutFollowUpsNestedInput
 }
@@ -580,6 +605,7 @@ export type InquiryFollowUpUncheckedUpdateWithoutInquiryInput = {
   channel?: Prisma.EnumFollowUpChannelFieldUpdateOperationsInput | $Enums.FollowUpChannel
   note?: Prisma.StringFieldUpdateOperationsInput | string
   nextFollowUpOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -589,6 +615,7 @@ export type InquiryFollowUpUncheckedUpdateManyWithoutInquiryInput = {
   channel?: Prisma.EnumFollowUpChannelFieldUpdateOperationsInput | $Enums.FollowUpChannel
   note?: Prisma.StringFieldUpdateOperationsInput | string
   nextFollowUpOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -598,6 +625,7 @@ export type InquiryFollowUpCreateManyAuthorInput = {
   channel?: $Enums.FollowUpChannel
   note: string
   nextFollowUpOn?: Date | string | null
+  completedAt?: Date | string | null
   createdAt?: Date | string
 }
 
@@ -606,6 +634,7 @@ export type InquiryFollowUpUpdateWithoutAuthorInput = {
   channel?: Prisma.EnumFollowUpChannelFieldUpdateOperationsInput | $Enums.FollowUpChannel
   note?: Prisma.StringFieldUpdateOperationsInput | string
   nextFollowUpOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   inquiry?: Prisma.InquiryUpdateOneRequiredWithoutFollowUpsNestedInput
 }
@@ -616,6 +645,7 @@ export type InquiryFollowUpUncheckedUpdateWithoutAuthorInput = {
   channel?: Prisma.EnumFollowUpChannelFieldUpdateOperationsInput | $Enums.FollowUpChannel
   note?: Prisma.StringFieldUpdateOperationsInput | string
   nextFollowUpOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -625,6 +655,7 @@ export type InquiryFollowUpUncheckedUpdateManyWithoutAuthorInput = {
   channel?: Prisma.EnumFollowUpChannelFieldUpdateOperationsInput | $Enums.FollowUpChannel
   note?: Prisma.StringFieldUpdateOperationsInput | string
   nextFollowUpOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -637,6 +668,7 @@ export type InquiryFollowUpSelect<ExtArgs extends runtime.Types.Extensions.Inter
   channel?: boolean
   note?: boolean
   nextFollowUpOn?: boolean
+  completedAt?: boolean
   createdAt?: boolean
   inquiry?: boolean | Prisma.InquiryDefaultArgs<ExtArgs>
   author?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -649,6 +681,7 @@ export type InquiryFollowUpSelectCreateManyAndReturn<ExtArgs extends runtime.Typ
   channel?: boolean
   note?: boolean
   nextFollowUpOn?: boolean
+  completedAt?: boolean
   createdAt?: boolean
   inquiry?: boolean | Prisma.InquiryDefaultArgs<ExtArgs>
   author?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -661,6 +694,7 @@ export type InquiryFollowUpSelectUpdateManyAndReturn<ExtArgs extends runtime.Typ
   channel?: boolean
   note?: boolean
   nextFollowUpOn?: boolean
+  completedAt?: boolean
   createdAt?: boolean
   inquiry?: boolean | Prisma.InquiryDefaultArgs<ExtArgs>
   author?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -673,10 +707,11 @@ export type InquiryFollowUpSelectScalar = {
   channel?: boolean
   note?: boolean
   nextFollowUpOn?: boolean
+  completedAt?: boolean
   createdAt?: boolean
 }
 
-export type InquiryFollowUpOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "inquiryId" | "authorId" | "channel" | "note" | "nextFollowUpOn" | "createdAt", ExtArgs["result"]["inquiryFollowUp"]>
+export type InquiryFollowUpOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "inquiryId" | "authorId" | "channel" | "note" | "nextFollowUpOn" | "completedAt" | "createdAt", ExtArgs["result"]["inquiryFollowUp"]>
 export type InquiryFollowUpInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   inquiry?: boolean | Prisma.InquiryDefaultArgs<ExtArgs>
   author?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -703,6 +738,7 @@ export type $InquiryFollowUpPayload<ExtArgs extends runtime.Types.Extensions.Int
     channel: $Enums.FollowUpChannel
     note: string
     nextFollowUpOn: Date | null
+    completedAt: Date | null
     createdAt: Date
   }, ExtArgs["result"]["inquiryFollowUp"]>
   composites: {}
@@ -1135,6 +1171,7 @@ export interface InquiryFollowUpFieldRefs {
   readonly channel: Prisma.FieldRef<"InquiryFollowUp", 'FollowUpChannel'>
   readonly note: Prisma.FieldRef<"InquiryFollowUp", 'String'>
   readonly nextFollowUpOn: Prisma.FieldRef<"InquiryFollowUp", 'DateTime'>
+  readonly completedAt: Prisma.FieldRef<"InquiryFollowUp", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"InquiryFollowUp", 'DateTime'>
 }
     

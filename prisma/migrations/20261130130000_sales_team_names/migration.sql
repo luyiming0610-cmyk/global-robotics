@@ -1,0 +1,2 @@
+CREATE TABLE "sales_teams" ("id" UUID NOT NULL, "name" VARCHAR(120) NOT NULL, "managerId" TEXT NOT NULL, "createdAt" TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP, CONSTRAINT "sales_teams_pkey" PRIMARY KEY ("id"), CONSTRAINT "sales_teams_managerId_fkey" FOREIGN KEY ("managerId") REFERENCES "user"("id") ON DELETE RESTRICT ON UPDATE CASCADE);
+CREATE UNIQUE INDEX "sales_teams_managerId_key" ON "sales_teams"("managerId");

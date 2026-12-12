@@ -63,7 +63,8 @@ export default function ProductArtwork({
           src={imagePath}
           alt={`${name} - ${modelCode}`}
           fill
-          priority={priority}
+          loading={priority ? "eager" : undefined}
+          fetchPriority={priority ? "high" : undefined}
           sizes={
             isDetail
               ? "(max-width: 1024px) 100vw, 55vw"

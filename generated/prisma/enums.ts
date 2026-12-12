@@ -66,6 +66,15 @@ export const QuotationApprovalRole = {
 export type QuotationApprovalRole = (typeof QuotationApprovalRole)[keyof typeof QuotationApprovalRole]
 
 
+export const CompanyStatus = {
+  PROSPECT: 'PROSPECT',
+  ACTIVE: 'ACTIVE',
+  INACTIVE: 'INACTIVE'
+} as const
+
+export type CompanyStatus = (typeof CompanyStatus)[keyof typeof CompanyStatus]
+
+
 export const OrderStatus = {
   CONFIRMED: 'CONFIRMED',
   SHIPPED: 'SHIPPED',
@@ -74,3 +83,13 @@ export const OrderStatus = {
 } as const
 
 export type OrderStatus = (typeof OrderStatus)[keyof typeof OrderStatus]
+
+
+export const StaffGrantPurpose = {
+  OPERATIONS: 'OPERATIONS',
+  FINANCE: 'FINANCE',
+  ANALYST: 'ANALYST',
+  PRODUCT_DEMAND: 'PRODUCT_DEMAND'
+} as const
+
+export type StaffGrantPurpose = (typeof StaffGrantPurpose)[keyof typeof StaffGrantPurpose]

@@ -1,5 +1,7 @@
-
 "use server";
+
+import { assertSalesAccess } from "@/lib/sales-access";
+
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -176,6 +178,7 @@ export async function requestQuotationApproval(
 
   try {
     await prisma.$transaction(async (tx) => {
+      await assertSalesAccess(tx, session.user.id, {inquiryId}, "REQUESTER");
       const quotation = await tx.quotation.findUnique({
         where: { inquiryId },
         select: {
@@ -332,6 +335,7 @@ export async function decideQuotationApproval(
 
   try {
     await prisma.$transaction(async (tx) => {
+      await assertSalesAccess(tx, session.user.id, {inquiryId}, "REVIEWER");
       const quotation = await tx.quotation.findUnique({
         where: { inquiryId },
         select: {
@@ -489,6 +493,7 @@ export async function withdrawQuotationApproval(
 
   try {
     await prisma.$transaction(async (tx) => {
+      await assertSalesAccess(tx, session.user.id, {inquiryId}, "REQUESTER");
       const record =
         await tx.quotationApproval.findUnique({
           where: { revisionId },

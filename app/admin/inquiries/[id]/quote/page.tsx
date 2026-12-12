@@ -1,3 +1,7 @@
+﻿import { T as FinalUiText } from "@/components/i18n/LanguageProvider";
+import { T as AdminUiText } from "@/components/i18n/LanguageProvider";
+import { T } from "@/components/i18n/LanguageProvider";
+import { companyScope } from "@/lib/company-scope";
 
 import type { Metadata } from "next";
 import { Suspense } from "react";
@@ -29,7 +33,7 @@ const UUID_RE =
 async function QuotationContent({
   params,
 }: Props) {
-  await requirePermission("sales.manage");
+  const session = await requirePermission("sales.manage");
 
   const { id } = await params;
 
@@ -38,8 +42,8 @@ async function QuotationContent({
   }
 
   const inquiry =
-    await prisma.inquiry.findUnique({
-      where: { id },
+    await prisma.inquiry.findFirst({
+      where: { id, company:{is:companyScope(session.user)} },
       include: {
         company: true,
         contact: true,
@@ -74,6 +78,7 @@ async function QuotationContent({
   const initialRows =
     quote && quote.lines.length > 0
       ? quote.lines.map((line) => ({
+          inquiryItemId: line.inquiryItemId ?? "",
           modelCode:
             line.modelCode ?? "",
           description:
@@ -86,6 +91,7 @@ async function QuotationContent({
         }))
       : inquiry.items.length > 0
         ? inquiry.items.map((item) => ({
+            inquiryItemId: item.id,
             modelCode:
               item.modelSnapshot ?? "",
             description:
@@ -98,6 +104,7 @@ async function QuotationContent({
           }))
         : [
             {
+              inquiryItemId: "",
               modelCode: "",
               description:
                 "Custom project requirements",
@@ -144,42 +151,27 @@ async function QuotationContent({
             <Link
               href={`/admin/inquiries/${id}`}
               className="text-sm font-bold text-blue-700 hover:underline"
-            >
-              ← Back to Inquiry
-            </Link>
+            ><AdminUiText k={"← Back to Inquiry"} /></Link>
 
-            <p className="mt-7 text-xs font-bold uppercase tracking-widest text-blue-600">
-              GLOBAL ROBOTICS / SALES
-            </p>
+            <p className="mt-7 text-xs font-bold uppercase tracking-widest text-blue-600"><AdminUiText k={"GLOBAL ROBOTICS / SALES"} /></p>
 
-            <h1 className="mt-4 text-4xl font-bold text-[#102A43]">
-              Quotation Workspace
-            </h1>
+            <h1 className="mt-4 text-4xl font-bold text-[#102A43]"><T k="Quotation Workspace" /></h1>
 
-            <p className="mt-4 max-w-2xl text-sm leading-8 text-slate-600">
-              Prepare and maintain a commercial
-              quotation draft linked to an
-              existing customer enquiry.
-            </p>
+            <p className="mt-4 max-w-2xl text-sm leading-8 text-slate-600"><AdminUiText k={"Prepare and maintain a commercial quotation draft linked to an existing customer enquiry."} /></p>
           </div>
 
           <aside className="rounded-2xl bg-[#102A43] p-6 text-white">
-            <p className="text-xs font-bold uppercase tracking-widest text-blue-300">
-              LINKED INQUIRY
-            </p>
+            <p className="text-xs font-bold uppercase tracking-widest text-blue-300"><T k="LINKED INQUIRY" /></p>
 
             <p className="mt-4 break-words font-mono text-lg font-bold">
               {rfqReference}
             </p>
 
-            <p className="mt-4 text-xs leading-7 text-slate-300">
-              RFQ Status: {inquiry.status}
+            <p className="mt-4 text-xs leading-7 text-slate-300"><AdminUiText k={"RFQ Status:"} />{" "}{inquiry.status}
             </p>
 
-            <p className="mt-2 text-xs leading-7 text-slate-300">
-              Quotation:
-              {" "}
-              {quote ? "Saved draft" : "Not saved yet"}
+            <p className="mt-2 text-xs leading-7 text-slate-300"><AdminUiText k={"Quotation:"} />{" "}
+              {quote ? <FinalUiText k={"Saved draft"} /> : <FinalUiText k={"Not saved yet"} />}
             </p>
           </aside>
         </div>
@@ -187,9 +179,7 @@ async function QuotationContent({
         {/* Customer information */}
         <section className="my-9 grid gap-4 sm:grid-cols-3">
           <div className="rounded-xl border border-slate-200 bg-white p-5">
-            <p className="text-xs font-bold uppercase tracking-widest text-blue-600">
-              COMPANY
-            </p>
+            <p className="text-xs font-bold uppercase tracking-widest text-blue-600"><T k="COMPANY" /></p>
 
             <p className="mt-3 break-words text-sm font-bold text-[#102A43]">
               {inquiry.company.name}
@@ -201,9 +191,7 @@ async function QuotationContent({
           </div>
 
           <div className="rounded-xl border border-slate-200 bg-white p-5">
-            <p className="text-xs font-bold uppercase tracking-widest text-blue-600">
-              CONTACT
-            </p>
+            <p className="text-xs font-bold uppercase tracking-widest text-blue-600"><T k="CONTACT" /></p>
 
             <p className="mt-3 text-sm font-bold text-[#102A43]">
               {inquiry.contact.fullName}
@@ -215,16 +203,12 @@ async function QuotationContent({
           </div>
 
           <div className="rounded-xl border border-slate-200 bg-white p-5">
-            <p className="text-xs font-bold uppercase tracking-widest text-blue-600">
-              REQUEST
-            </p>
+            <p className="text-xs font-bold uppercase tracking-widest text-blue-600"><T k="REQUEST" /></p>
 
             <p className="mt-3 text-sm font-bold text-[#102A43]">
-              {inquiry.items.length} requested product line(s)
-            </p>
+              {inquiry.items.length}{" "}<AdminUiText k={"requested product line(s)"} /></p>
 
-            <p className="mt-2 text-xs text-slate-500">
-              Submitted{" "}
+            <p className="mt-2 text-xs text-slate-500"><AdminUiText k={"Submitted"} />{" "}
               {inquiry.createdAt
                 .toISOString()
                 .slice(0, 10)}
@@ -234,18 +218,9 @@ async function QuotationContent({
 
         {inquiry.source === "WEBSITE_DEMO" && (
           <div className="mb-8 rounded-xl border border-amber-200 bg-amber-50 p-5">
-            <p className="text-sm font-bold text-amber-900">
-              Demonstration Inquiry
-            </p>
+            <p className="text-sm font-bold text-amber-900"><T k="Demonstration Inquiry" /></p>
 
-            <p className="mt-2 text-sm leading-7 text-amber-800">
-              This RFQ originated from a
-              demonstration workflow.
-              Use the quotation only for
-              internal testing. Do not treat
-              these values as verified
-              commercial pricing.
-            </p>
+            <p className="mt-2 text-sm leading-7 text-amber-800"><AdminUiText k={"This RFQ originated from a demonstration workflow. Use the quotation only for internal testing. Do not treat these values as verified commercial pricing."} /></p>
           </div>
         )}
 
@@ -254,15 +229,14 @@ async function QuotationContent({
           quotationNumber={quotationNumber}
           initialRows={initialRows}
           initialQuote={initialQuote}
+          inquiryItems={inquiry.items.map(item=>({id:item.id,label:`${item.modelSnapshot ?? "Custom project"} · ${item.productNameSnapshot ?? ""}`}))}
         />
 
         <div className="mt-10 border-t border-slate-200 pt-7">
           <Link
             href="/admin/inquiries"
             className="text-sm font-bold text-blue-700 hover:underline"
-          >
-            ← Return to Inquiry Management
-          </Link>
+          ><AdminUiText k={"← Return to Inquiry Management"} /></Link>
         </div>
       </div>
     </main>
@@ -275,9 +249,7 @@ export default function QuotationPage({
   return (
     <Suspense
       fallback={
-        <main className="min-h-screen bg-slate-50 px-6 py-24 text-center text-sm text-slate-500">
-          Loading quotation workspace...
-        </main>
+        <main className="min-h-screen bg-slate-50 px-6 py-24 text-center text-sm text-slate-500"><T k="Loading quotation workspace..." /></main>
       }
     >
       <QuotationContent params={params} />

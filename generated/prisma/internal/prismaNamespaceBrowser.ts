@@ -52,7 +52,18 @@ export const AnyNull = runtime.AnyNull
 
 export const ModelName = {
   Product: 'Product',
+  ProductAttributeDefinition: 'ProductAttributeDefinition',
+  ProductAttributeValue: 'ProductAttributeValue',
+  ProductMetricValue: 'ProductMetricValue',
+  ProductMarket: 'ProductMarket',
   ProductMedia: 'ProductMedia',
+  MarketingCampaign: 'MarketingCampaign',
+  TrafficVisitor: 'TrafficVisitor',
+  MarketingKeyword: 'MarketingKeyword',
+  ResourceArticle: 'ResourceArticle',
+  TrafficEvent: 'TrafficEvent',
+  TrafficConversion: 'TrafficConversion',
+  TrafficAttributionJob: 'TrafficAttributionJob',
   Company: 'Company',
   Contact: 'Contact',
   Inquiry: 'Inquiry',
@@ -72,7 +83,14 @@ export const ModelName = {
   Verification: 'Verification',
   RequestBudget: 'RequestBudget',
   MailEvent: 'MailEvent',
-  AdminRoleAudit: 'AdminRoleAudit'
+  AdminRoleAudit: 'AdminRoleAudit',
+  SalesTeamMember: 'SalesTeamMember',
+  CompanyOwnershipAudit: 'CompanyOwnershipAudit',
+  SalesTeam: 'SalesTeam',
+  CompanyAccessGrant: 'CompanyAccessGrant',
+  WorkerHeartbeat: 'WorkerHeartbeat',
+  OperationalAlert: 'OperationalAlert',
+  BackupRecord: 'BackupRecord'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -115,6 +133,50 @@ export const ProductScalarFieldEnum = {
 export type ProductScalarFieldEnum = (typeof ProductScalarFieldEnum)[keyof typeof ProductScalarFieldEnum]
 
 
+export const ProductAttributeDefinitionScalarFieldEnum = {
+  id: 'id',
+  category: 'category',
+  key: 'key',
+  label: 'label',
+  kind: 'kind',
+  standardUnit: 'standardUnit',
+  allowedUnits: 'allowedUnits',
+  options: 'options',
+  required: 'required',
+  filterable: 'filterable'
+} as const
+
+export type ProductAttributeDefinitionScalarFieldEnum = (typeof ProductAttributeDefinitionScalarFieldEnum)[keyof typeof ProductAttributeDefinitionScalarFieldEnum]
+
+
+export const ProductAttributeValueScalarFieldEnum = {
+  productId: 'productId',
+  attributeId: 'attributeId',
+  numberValue: 'numberValue',
+  textValue: 'textValue',
+  boolValue: 'boolValue'
+} as const
+
+export type ProductAttributeValueScalarFieldEnum = (typeof ProductAttributeValueScalarFieldEnum)[keyof typeof ProductAttributeValueScalarFieldEnum]
+
+
+export const ProductMetricValueScalarFieldEnum = {
+  productId: 'productId',
+  key: 'key',
+  value: 'value'
+} as const
+
+export type ProductMetricValueScalarFieldEnum = (typeof ProductMetricValueScalarFieldEnum)[keyof typeof ProductMetricValueScalarFieldEnum]
+
+
+export const ProductMarketScalarFieldEnum = {
+  productId: 'productId',
+  country: 'country'
+} as const
+
+export type ProductMarketScalarFieldEnum = (typeof ProductMarketScalarFieldEnum)[keyof typeof ProductMarketScalarFieldEnum]
+
+
 export const ProductMediaScalarFieldEnum = {
   id: 'id',
   productId: 'productId',
@@ -130,10 +192,118 @@ export const ProductMediaScalarFieldEnum = {
 export type ProductMediaScalarFieldEnum = (typeof ProductMediaScalarFieldEnum)[keyof typeof ProductMediaScalarFieldEnum]
 
 
+export const MarketingCampaignScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  targetPath: 'targetPath',
+  source: 'source',
+  medium: 'medium',
+  content: 'content',
+  term: 'term',
+  status: 'status',
+  createdById: 'createdById',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type MarketingCampaignScalarFieldEnum = (typeof MarketingCampaignScalarFieldEnum)[keyof typeof MarketingCampaignScalarFieldEnum]
+
+
+export const TrafficVisitorScalarFieldEnum = {
+  visitorHash: 'visitorHash',
+  revoked: 'revoked',
+  revokedAt: 'revokedAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type TrafficVisitorScalarFieldEnum = (typeof TrafficVisitorScalarFieldEnum)[keyof typeof TrafficVisitorScalarFieldEnum]
+
+
+export const MarketingKeywordScalarFieldEnum = {
+  id: 'id',
+  keyword: 'keyword',
+  category: 'category',
+  market: 'market',
+  intent: 'intent',
+  target: 'target',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type MarketingKeywordScalarFieldEnum = (typeof MarketingKeywordScalarFieldEnum)[keyof typeof MarketingKeywordScalarFieldEnum]
+
+
+export const ResourceArticleScalarFieldEnum = {
+  id: 'id',
+  slug: 'slug',
+  title: 'title',
+  kind: 'kind',
+  summary: 'summary',
+  body: 'body',
+  author: 'author',
+  source: 'source',
+  seoTitle: 'seoTitle',
+  seoDescription: 'seoDescription',
+  status: 'status',
+  productId: 'productId',
+  keywordId: 'keywordId',
+  publishedAt: 'publishedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ResourceArticleScalarFieldEnum = (typeof ResourceArticleScalarFieldEnum)[keyof typeof ResourceArticleScalarFieldEnum]
+
+
+export const TrafficEventScalarFieldEnum = {
+  id: 'id',
+  visitorHash: 'visitorHash',
+  sessionId: 'sessionId',
+  kind: 'kind',
+  path: 'path',
+  source: 'source',
+  medium: 'medium',
+  campaign: 'campaign',
+  device: 'device',
+  createdAt: 'createdAt'
+} as const
+
+export type TrafficEventScalarFieldEnum = (typeof TrafficEventScalarFieldEnum)[keyof typeof TrafficEventScalarFieldEnum]
+
+
+export const TrafficConversionScalarFieldEnum = {
+  inquiryId: 'inquiryId',
+  visitorHash: 'visitorHash',
+  sessionId: 'sessionId',
+  createdAt: 'createdAt'
+} as const
+
+export type TrafficConversionScalarFieldEnum = (typeof TrafficConversionScalarFieldEnum)[keyof typeof TrafficConversionScalarFieldEnum]
+
+
+export const TrafficAttributionJobScalarFieldEnum = {
+  inquiryId: 'inquiryId',
+  visitorHash: 'visitorHash',
+  sessionId: 'sessionId',
+  status: 'status',
+  attempts: 'attempts',
+  dueAt: 'dueAt',
+  leaseUntil: 'leaseUntil',
+  leaseToken: 'leaseToken',
+  lastError: 'lastError',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type TrafficAttributionJobScalarFieldEnum = (typeof TrafficAttributionJobScalarFieldEnum)[keyof typeof TrafficAttributionJobScalarFieldEnum]
+
+
 export const CompanyScalarFieldEnum = {
   id: 'id',
   name: 'name',
   country: 'country',
+  status: 'status',
+  ownerId: 'ownerId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -145,6 +315,7 @@ export const ContactScalarFieldEnum = {
   id: 'id',
   companyId: 'companyId',
   fullName: 'fullName',
+  position: 'position',
   email: 'email',
   phone: 'phone',
   createdAt: 'createdAt',
@@ -158,6 +329,7 @@ export const InquiryScalarFieldEnum = {
   id: 'id',
   submissionKey: 'submissionKey',
   submissionHash: 'submissionHash',
+  attributionStatus: 'attributionStatus',
   referenceSeq: 'referenceSeq',
   companyId: 'companyId',
   contactId: 'contactId',
@@ -180,7 +352,8 @@ export const InquiryItemScalarFieldEnum = {
   productId: 'productId',
   modelSnapshot: 'modelSnapshot',
   productNameSnapshot: 'productNameSnapshot',
-  quantity: 'quantity'
+  quantity: 'quantity',
+  requirements: 'requirements'
 } as const
 
 export type InquiryItemScalarFieldEnum = (typeof InquiryItemScalarFieldEnum)[keyof typeof InquiryItemScalarFieldEnum]
@@ -193,6 +366,7 @@ export const InquiryFollowUpScalarFieldEnum = {
   channel: 'channel',
   note: 'note',
   nextFollowUpOn: 'nextFollowUpOn',
+  completedAt: 'completedAt',
   createdAt: 'createdAt'
 } as const
 
@@ -221,6 +395,7 @@ export type QuotationScalarFieldEnum = (typeof QuotationScalarFieldEnum)[keyof t
 export const QuotationLineScalarFieldEnum = {
   id: 'id',
   quotationId: 'quotationId',
+  inquiryItemId: 'inquiryItemId',
   position: 'position',
   modelCode: 'modelCode',
   description: 'description',
@@ -413,6 +588,96 @@ export const AdminRoleAuditScalarFieldEnum = {
 } as const
 
 export type AdminRoleAuditScalarFieldEnum = (typeof AdminRoleAuditScalarFieldEnum)[keyof typeof AdminRoleAuditScalarFieldEnum]
+
+
+export const SalesTeamMemberScalarFieldEnum = {
+  managerId: 'managerId',
+  memberId: 'memberId'
+} as const
+
+export type SalesTeamMemberScalarFieldEnum = (typeof SalesTeamMemberScalarFieldEnum)[keyof typeof SalesTeamMemberScalarFieldEnum]
+
+
+export const CompanyOwnershipAuditScalarFieldEnum = {
+  id: 'id',
+  companyId: 'companyId',
+  actorId: 'actorId',
+  previousOwnerId: 'previousOwnerId',
+  newOwnerId: 'newOwnerId',
+  createdAt: 'createdAt'
+} as const
+
+export type CompanyOwnershipAuditScalarFieldEnum = (typeof CompanyOwnershipAuditScalarFieldEnum)[keyof typeof CompanyOwnershipAuditScalarFieldEnum]
+
+
+export const SalesTeamScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  managerId: 'managerId',
+  createdAt: 'createdAt'
+} as const
+
+export type SalesTeamScalarFieldEnum = (typeof SalesTeamScalarFieldEnum)[keyof typeof SalesTeamScalarFieldEnum]
+
+
+export const CompanyAccessGrantScalarFieldEnum = {
+  userId: 'userId',
+  companyId: 'companyId',
+  purpose: 'purpose',
+  createdAt: 'createdAt'
+} as const
+
+export type CompanyAccessGrantScalarFieldEnum = (typeof CompanyAccessGrantScalarFieldEnum)[keyof typeof CompanyAccessGrantScalarFieldEnum]
+
+
+export const WorkerHeartbeatScalarFieldEnum = {
+  workerId: 'workerId',
+  kind: 'kind',
+  instance: 'instance',
+  pid: 'pid',
+  status: 'status',
+  startedAt: 'startedAt',
+  lastBeatAt: 'lastBeatAt',
+  meta: 'meta'
+} as const
+
+export type WorkerHeartbeatScalarFieldEnum = (typeof WorkerHeartbeatScalarFieldEnum)[keyof typeof WorkerHeartbeatScalarFieldEnum]
+
+
+export const OperationalAlertScalarFieldEnum = {
+  key: 'key',
+  kind: 'kind',
+  severity: 'severity',
+  status: 'status',
+  summary: 'summary',
+  occurrences: 'occurrences',
+  firstSeenAt: 'firstSeenAt',
+  lastSeenAt: 'lastSeenAt',
+  lastNotifiedAt: 'lastNotifiedAt',
+  resolvedAt: 'resolvedAt',
+  recoveryNotifiedAt: 'recoveryNotifiedAt'
+} as const
+
+export type OperationalAlertScalarFieldEnum = (typeof OperationalAlertScalarFieldEnum)[keyof typeof OperationalAlertScalarFieldEnum]
+
+
+export const BackupRecordScalarFieldEnum = {
+  id: 'id',
+  kind: 'kind',
+  filename: 'filename',
+  sha256: 'sha256',
+  sizeBytes: 'sizeBytes',
+  status: 'status',
+  encrypted: 'encrypted',
+  offsiteStatus: 'offsiteStatus',
+  offsiteTarget: 'offsiteTarget',
+  verifiedAt: 'verifiedAt',
+  restoreVerifiedAt: 'restoreVerifiedAt',
+  prunedAt: 'prunedAt',
+  createdAt: 'createdAt'
+} as const
+
+export type BackupRecordScalarFieldEnum = (typeof BackupRecordScalarFieldEnum)[keyof typeof BackupRecordScalarFieldEnum]
 
 
 export const SortOrder = {

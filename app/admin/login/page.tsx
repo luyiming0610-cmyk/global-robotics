@@ -1,6 +1,8 @@
 
 "use client";
 
+import { LocalizedElement as FinalUiElement, T as FinalUiText } from "@/components/i18n/LanguageProvider";
+import { T as AdminUiText } from "@/components/i18n/LanguageProvider";
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -91,9 +93,7 @@ export default function AdminLoginPage() {
             Global Robotics
           </p>
 
-          <h1 className="mt-2 text-3xl font-bold">
-            Admin Sign In
-          </h1>
+          <h1 className="mt-2 text-3xl font-bold"><AdminUiText k={"Admin Sign In"} /></h1>
         </div>
 
         {/* Login Form */}
@@ -116,9 +116,7 @@ export default function AdminLoginPage() {
             <label
               htmlFor="admin-email"
               className="mb-2 block text-sm font-semibold text-[#102A43]"
-            >
-              Administrator Email
-            </label>
+            ><AdminUiText k={"Administrator Email"} /></label>
 
             <input
               id="admin-email"
@@ -142,11 +140,9 @@ export default function AdminLoginPage() {
             <label
               htmlFor="admin-password"
               className="mb-2 block text-sm font-semibold text-[#102A43]"
-            >
-              Password
-            </label>
+            ><AdminUiText k={"Password"} /></label>
 
-            <input
+            <FinalUiElement as="input" i18nFields={["placeholder"]}
               id="admin-password"
               name="password"
               type="password"
@@ -169,22 +165,17 @@ export default function AdminLoginPage() {
             className="flex w-full items-center justify-center rounded-lg bg-blue-600 px-5 py-4 text-sm font-bold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
           >
             {isSubmitting
-              ? "Signing In..."
-              : "Sign In to Dashboard"}
+              ? <FinalUiText k={"Signing In..."} />
+              : <FinalUiText k={"Sign In to Dashboard"} />}
           </button>
 
-          <p className="text-center text-xs leading-5 text-slate-500">
-            Authorized administrators only.
-            Public registration is disabled.
-          </p>
+          <p className="text-center text-xs leading-5 text-slate-500"><AdminUiText k={"Authorized administrators only. Public registration is disabled."} /></p>
 
           <div className="border-t border-slate-200 pt-5 text-center">
             <Link
               href="/"
               className="text-sm font-semibold text-blue-600 hover:text-blue-800"
-            >
-              ← Return to Website
-            </Link>
+            ><AdminUiText k={"← Return to Website"} /></Link>
           </div>
         </form>
       </div>

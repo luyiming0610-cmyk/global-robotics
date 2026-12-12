@@ -1,18 +1,21 @@
 "use server";
 
 import { queueNotice } from "@/lib/mail-events";
+import { assertSalesAccess } from "@/lib/sales-access";
 import { prisma } from "@/lib/prisma";
 import { requirePermission } from "@/lib/require-admin";
 import { validId } from "@/lib/quotation-delivery";
 import { getSubtotal, readSnapshot } from "@/lib/quotation-snapshot";
 
 export async function updateSalesOrder(revisionId: string, operation: string, reference: string) {
-  const session = await requirePermission("sales.manage");
+  const permission = operation === "ship" || operation === "deliver" ? "orders.fulfill" : "sales.manage";
+  const session = await requirePermission(permission);
   if (!validId(revisionId) || typeof reference !== "string" || reference.length > 120 ||
       !["confirm", "ship", "deliver", "cancel"].includes(operation)) return false;
   const value = reference.trim();
   if ((operation === "confirm" || operation === "ship") && !value) return false;
   return prisma.$transaction(async tx => {
+    await assertSalesAccess(tx,session.user.id,{revisionId},undefined,permission);
     if (operation === "confirm") {
       const [revision] = await tx.$queryRaw<{ quotationId: string; version: number; snapshot: unknown }[]>`
         SELECT r."quotationId", r.version, r.snapshot FROM quotation_revisions r

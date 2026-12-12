@@ -1,3 +1,7 @@
+﻿import { T as FinalUiText, LocalizedElement as FinalUiElement } from "@/components/i18n/LanguageProvider";
+import { T as AdminUiText } from "@/components/i18n/LanguageProvider";
+import { T } from "@/components/i18n/LanguageProvider";
+import { companyScope } from "@/lib/company-scope";
 import QuotationDeliveryHistory from "@/components/admin/QuotationDeliveryHistory";
 import CustomerLink from "./CustomerLink";
 
@@ -261,9 +265,9 @@ async function ApprovalContent({
       ? "Quotation Reviewer"
       : "Role Not Assigned";
 
-  const inquiry = await prisma.inquiry.findUnique({
+  const inquiry = await prisma.inquiry.findFirst({
     where: {
-      id,
+      id, company:{is:companyScope(session.user)},
     },
     select: {
       company: {
@@ -427,22 +431,17 @@ async function ApprovalContent({
         <Link
           href={`${base}/history`}
           className="text-sm font-bold text-blue-700"
-        >
-          ← Back to Version History
-        </Link>
+        ><AdminUiText k={"← Back to Version History"} /></Link>
 
         {/* PAGE HEADER */}
 
         <header className="mt-7 border-b border-slate-200 pb-8">
 
 
-          <h1 className="mt-3 text-3xl font-bold text-[#102A43]">
-            Quotation Approval
-          </h1>
+          <h1 className="mt-3 text-3xl font-bold text-[#102A43]"><T k="Quotation Approval" /></h1>
 
 
-          <p className="mt-3 text-sm text-slate-600">
-            Customer:{" "}
+          <p className="mt-3 text-sm text-slate-600"><AdminUiText k={"Customer:"} />{" "}
             <strong>{inquiry.company.name}</strong>
           </p>
 
@@ -450,12 +449,10 @@ async function ApprovalContent({
 
           <div className="mt-5 flex flex-wrap items-center gap-3">
 
-            <span className="text-sm text-slate-500">
-              Logged in as:
-            </span>
+            <span className="text-sm text-slate-500"><AdminUiText k={"Logged in as:"} /></span>
 
             <span className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-bold text-[#102A43]">
-              {currentUser?.name ?? "Administrator"}
+              {currentUser?.name ?? <FinalUiText k={"Administrator"} />}
             </span>
 
             <span
@@ -489,20 +486,11 @@ async function ApprovalContent({
         {!role && (
           <div className="mt-7 rounded-xl border border-amber-300 bg-amber-50 p-6">
 
-            <h2 className="font-bold text-amber-900">
-              Quotation Approval Role Not Assigned
-            </h2>
+            <h2 className="font-bold text-amber-900"><T k="Quotation Approval Role Not Assigned" /></h2>
 
-            <p className="mt-3 text-sm leading-7 text-amber-800">
-              Your administrator account has not been
-              assigned a quotation approval role.
-              You can view quotation information but
-              cannot submit, approve or reject requests.
-            </p>
+            <p className="mt-3 text-sm leading-7 text-amber-800"><AdminUiText k={"Your administrator account has not been assigned a quotation approval role. You can view quotation information but cannot submit, approve or reject requests."} /></p>
 
-            <p className="mt-2 text-sm text-amber-800">
-              Please contact the system administrator.
-            </p>
+            <p className="mt-2 text-sm text-amber-800"><AdminUiText k={"Please contact the system administrator."} /></p>
 
           </div>
         )}
@@ -513,14 +501,12 @@ async function ApprovalContent({
 
           <section className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
 
-            <p className="text-xs font-bold uppercase tracking-widest text-blue-600">
-              CURRENT REVIEWED VERSION
-            </p>
+            <p className="text-xs font-bold uppercase tracking-widest text-blue-600"><T k="CURRENT REVIEWED VERSION" /></p>
 
             <h2 className="mt-3 text-2xl font-bold text-[#102A43]">
               {latest
-                ? `Version V${latest.version}`
-                : "No Reviewed Version"}
+                ? <><FinalUiText k={"Version V"} />{String(latest.version)}</>
+                : <FinalUiText k={"No Reviewed Version"} />}
             </h2>
 
             <p className="mt-2 font-mono text-sm text-slate-500">
@@ -559,8 +545,7 @@ async function ApprovalContent({
               <Link
                 href={`${base}/buyer-preview?version=${latest.version}`}
                 className="mt-7 inline-flex rounded-lg border border-blue-200 bg-blue-50 px-5 py-3 text-sm font-bold text-blue-700"
-              >
-                Inspect Version V{latest.version} →
+              ><AdminUiText k={"Inspect Version V"} />{latest.version} →
               </Link>
             )}
 
@@ -571,20 +556,9 @@ async function ApprovalContent({
           <aside className="rounded-2xl bg-[#102A43] p-7 text-white">
 
 
-            <h2 className="mt-4 text-xl font-bold">
-              Independent Review
-            </h2>
+            <h2 className="mt-4 text-xl font-bold"><T k="Independent Review" /></h2>
 
-            <p className="mt-4 text-sm leading-7 text-slate-200">
-              The requester and reviewer must be
-              different administrators.
-
-              The requester can only submit and withdraw
-              an approval request.
-
-              The reviewer can only approve or reject
-              the exact submitted version.
-            </p>
+            <p className="mt-4 text-sm leading-7 text-slate-200"><AdminUiText k={"The requester and reviewer must be different administrators. The requester can only submit and withdraw an approval request. The reviewer can only approve or reject the exact submitted version."} /></p>
 
 
           </aside>
@@ -597,9 +571,7 @@ async function ApprovalContent({
 
         <section className="mt-8 rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
 
-          <p className="text-xs font-bold uppercase tracking-widest text-blue-600">
-            CURRENT WORKFLOW
-          </p>
+          <p className="text-xs font-bold uppercase tracking-widest text-blue-600"><T k="CURRENT WORKFLOW" /></p>
 
           {/* REQUESTER: CREATE REQUEST */}
 
@@ -607,17 +579,9 @@ async function ApprovalContent({
 
             <div className="mt-5">
 
-              <h2 className="text-xl font-bold text-[#102A43]">
-                Request Internal Approval
-              </h2>
+              <h2 className="text-xl font-bold text-[#102A43]"><T k="Request Internal Approval" /></h2>
 
-              <p className="mt-3 text-sm leading-7 text-slate-600">
-                You are logged in as the designated
-                quotation requester.
-
-                Submit this version for independent
-                internal review.
-              </p>
+              <p className="mt-3 text-sm leading-7 text-slate-600"><AdminUiText k={"You are logged in as the designated quotation requester. Submit this version for independent internal review."} /></p>
 
               <form
                 action={requestQuotationApproval}
@@ -641,11 +605,9 @@ async function ApprovalContent({
                   <label
                     htmlFor="request-note"
                     className="text-sm font-bold text-[#102A43]"
-                  >
-                    Review Request Notes
-                  </label>
+                  ><T k="Review Request Notes" /></label>
 
-                  <textarea
+                  <FinalUiElement as="textarea" i18nFields={["placeholder"]}
                     id="request-note"
                     name="requestNote"
                     rows={4}
@@ -664,21 +626,13 @@ async function ApprovalContent({
                     value="yes"
                     required
                     className="mt-1"
-                  />
-
-                  This request is for internal review
-                  only and does not authorize customer
-                  delivery.
-
-                </label>
+                  /><AdminUiText k={"This request is for internal review only and does not authorize customer delivery."} /></label>
 
                 <button
                   type="submit"
                   className="rounded-lg bg-blue-600 px-6 py-3 text-sm font-bold"
                   style={{ color: "#FFFFFF" }}
-                >
-                  Submit Approval Request
-                </button>
+                ><T k="Submit Approval Request" /></button>
 
               </form>
 
@@ -693,18 +647,9 @@ async function ApprovalContent({
 
               <div className="mt-5 rounded-xl border border-blue-200 bg-blue-50 p-6">
 
-                <h2 className="text-xl font-bold text-[#102A43]">
-                  Waiting for Approval Request
-                </h2>
+                <h2 className="text-xl font-bold text-[#102A43]"><T k="Waiting for Approval Request" /></h2>
 
-                <p className="mt-3 text-sm leading-7 text-slate-700">
-                  You are logged in as the designated
-                  quotation reviewer.
-
-                  There is currently no pending approval
-                  request. The requester must submit
-                  a quotation version first.
-                </p>
+                <p className="mt-3 text-sm leading-7 text-slate-700"><AdminUiText k={"You are logged in as the designated quotation reviewer. There is currently no pending approval request. The requester must submit a quotation version first."} /></p>
 
               </div>
 
@@ -718,19 +663,17 @@ async function ApprovalContent({
 
               <div className="mt-5">
 
-                <h2 className="text-xl font-bold text-[#102A43]">
-                  Approval Not Available
-                </h2>
+                <h2 className="text-xl font-bold text-[#102A43]"><T k="Approval Not Available" /></h2>
 
                 <p className="mt-3 text-sm leading-7 text-slate-600">
 
                   {!latest
-                    ? "There is no historical quotation version yet."
+                    ? <FinalUiText k={"There is no historical quotation version yet."} />
                     : !ready
-                      ? "The quotation must be READY."
+                      ? <FinalUiText k={"The quotation must be READY."} />
                       : !valid
-                        ? "The quotation is expired or missing its validity date."
-                        : "The quotation is not currently available for approval."}
+                        ? <FinalUiText k={"The quotation is expired or missing its validity date."} />
+                        : <FinalUiText k={"The quotation is not currently available for approval."} />}
 
                 </p>
 
@@ -744,19 +687,15 @@ async function ApprovalContent({
 
             <div className="mt-5">
 
-              <h2 className="text-xl font-bold text-[#102A43]">
-                Approval Pending
-              </h2>
+              <h2 className="text-xl font-bold text-[#102A43]"><T k="Approval Pending" /></h2>
 
-              <p className="mt-3 text-sm text-slate-600">
-
-                Requested by{" "}
+              <p className="mt-3 text-sm text-slate-600"><AdminUiText k={"Requested by"} />{" "}
 
                 <strong>
                   {approval.requestedBy.name}
                 </strong>
 
-                {" "}on{" "}
+                {" "}<AdminUiText k={"on"} />{" "}
                 {formatDate(approval.requestedAt)}
 
               </p>
@@ -790,21 +729,13 @@ async function ApprovalContent({
                     value={latest.id}
                   />
 
-                  <h3 className="font-bold text-[#102A43]">
-                    Independent Review Decision
-                  </h3>
+                  <h3 className="font-bold text-[#102A43]"><AdminUiText k={"Independent Review Decision"} /></h3>
 
                   <div className="rounded-lg border border-emerald-200 bg-emerald-50 p-4">
 
-                    <p className="text-sm font-bold text-emerald-900">
-                      Reviewer Access Confirmed
-                    </p>
+                    <p className="text-sm font-bold text-emerald-900"><AdminUiText k={"Reviewer Access Confirmed"} /></p>
 
-                    <p className="mt-2 text-sm leading-6 text-emerald-800">
-                      You are the designated reviewer.
-                      You can make an independent decision
-                      on this quotation version.
-                    </p>
+                    <p className="mt-2 text-sm leading-6 text-emerald-800"><AdminUiText k={"You are the designated reviewer. You can make an independent decision on this quotation version."} /></p>
 
                   </div>
 
@@ -816,12 +747,7 @@ async function ApprovalContent({
                       value="yes"
                       required
                       className="mt-1"
-                    />
-
-                    I checked the exact version
-                    and its commercial terms.
-
-                  </label>
+                    /><AdminUiText k={"I checked the exact version and its commercial terms."} /></label>
 
                   <label className="flex items-start gap-3 text-sm text-slate-700">
 
@@ -831,22 +757,16 @@ async function ApprovalContent({
                       value="yes"
                       required
                       className="mt-1"
-                    />
-
-                    I reviewed this version. Customer delivery is a separate action.
-
-                  </label>
+                    /><AdminUiText k={"I reviewed this version. Customer delivery is a separate action."} /></label>
 
                   <div>
 
                     <label
                       htmlFor="decision-note"
                       className="text-sm font-bold text-[#102A43]"
-                    >
-                      Decision Notes
-                    </label>
+                    ><AdminUiText k={"Decision Notes"} /></label>
 
-                    <textarea
+                    <FinalUiElement as="textarea" i18nFields={["placeholder"]}
                       id="decision-note"
                       name="decisionNote"
                       rows={4}
@@ -866,18 +786,14 @@ async function ApprovalContent({
                       value="approve"
                       className="rounded-lg bg-blue-600 px-6 py-3 text-sm font-bold"
                       style={{ color: "#FFFFFF" }}
-                    >
-                      Approve Internally
-                    </button>
+                    ><AdminUiText k={"Approve Internally"} /></button>
 
                     <button
                       type="submit"
                       name="decision"
                       value="reject"
                       className="rounded-lg border border-red-200 bg-red-50 px-6 py-3 text-sm font-bold text-red-800"
-                    >
-                      Reject Request
-                    </button>
+                    ><AdminUiText k={"Reject Request"} /></button>
 
                   </div>
 
@@ -891,15 +807,7 @@ async function ApprovalContent({
 
                 <div className="mt-6">
 
-                  <p className="rounded-lg bg-amber-50 p-4 text-sm leading-7 text-amber-900">
-
-                    You submitted this request.
-
-                    You cannot approve or reject it.
-                    The designated reviewer must make
-                    the decision.
-
-                  </p>
+                  <p className="rounded-lg bg-amber-50 p-4 text-sm leading-7 text-amber-900"><AdminUiText k={"You submitted this request. You cannot approve or reject it. The designated reviewer must make the decision."} /></p>
 
                   <form
                     action={withdrawQuotationApproval}
@@ -921,9 +829,7 @@ async function ApprovalContent({
                     <button
                       type="submit"
                       className="rounded-lg border border-slate-300 bg-white px-5 py-3 text-sm font-bold text-[#102A43]"
-                    >
-                      Withdraw Pending Request
-                    </button>
+                    ><AdminUiText k={"Withdraw Pending Request"} /></button>
 
                   </form>
 
@@ -935,13 +841,7 @@ async function ApprovalContent({
 
               {isReviewerRole && !canDecide && (
 
-                <p className="mt-6 rounded-lg bg-amber-50 p-4 text-sm leading-7 text-amber-900">
-
-                  This version cannot currently be
-                  approved. Check quotation status,
-                  validity and requester identity.
-
-                </p>
+                <p className="mt-6 rounded-lg bg-amber-50 p-4 text-sm leading-7 text-amber-900"><AdminUiText k={"This version cannot currently be approved. Check quotation status, validity and requester identity."} /></p>
 
               )}
 
@@ -949,13 +849,7 @@ async function ApprovalContent({
 
               {isRequesterRole && !canWithdraw && (
 
-                <p className="mt-6 rounded-lg bg-blue-50 p-4 text-sm leading-7 text-blue-900">
-
-                  This pending request was not submitted
-                  by your account. You cannot withdraw
-                  or review another request.
-
-                </p>
+                <p className="mt-6 rounded-lg bg-blue-50 p-4 text-sm leading-7 text-blue-900"><AdminUiText k={"This pending request was not submitted by your account. You cannot withdraw or review another request."} /></p>
 
               )}
 
@@ -978,17 +872,16 @@ async function ApprovalContent({
                 <p className="mt-3 text-sm leading-7 text-slate-600">
 
                   {approval.status === "INTERNAL_APPROVED"
-                    ? "The designated reviewer approved this quotation version."
+                    ? <FinalUiText k={"The designated reviewer approved this quotation version."} />
                     : approval.status === "REJECTED"
-                      ? "The designated reviewer rejected this approval request. The historical quotation remains unchanged."
-                      : "This approval request was withdrawn. Historical records were preserved."}
+                      ? <FinalUiText k={"The designated reviewer rejected this approval request. The historical quotation remains unchanged."} />
+                      : <FinalUiText k={"This approval request was withdrawn. Historical records were preserved."} />}
 
                 </p>
 
                 {approval.reviewedBy && (
 
-                  <p className="mt-3 text-sm text-slate-600">
-                    Reviewed by:{" "}
+                  <p className="mt-3 text-sm text-slate-600"><AdminUiText k={"Reviewed by:"} />{" "}
                     <strong>
                       {approval.reviewedBy.name}
                     </strong>
@@ -1012,11 +905,7 @@ async function ApprovalContent({
 
           {!role && (
 
-            <p className="mt-5 rounded-lg bg-amber-50 p-4 text-sm leading-7 text-amber-900">
-              Your account has no assigned quotation
-              approval role. All approval operations
-              are disabled.
-            </p>
+            <p className="mt-5 rounded-lg bg-amber-50 p-4 text-sm leading-7 text-amber-900"><AdminUiText k={"Your account has no assigned quotation approval role. All approval operations are disabled."} /></p>
 
           )}
 
@@ -1029,17 +918,13 @@ async function ApprovalContent({
         <section className="mt-12">
 
 
-          <h2 className="mt-3 text-2xl font-bold text-[#102A43]">
-            Approval History
-          </h2>
+          <h2 className="mt-3 text-2xl font-bold text-[#102A43]"><AdminUiText k={"Approval History"} /></h2>
 
           <div className="mt-6 space-y-4">
 
             {revisions.length === 0 ? (
 
-              <p className="rounded-xl bg-white p-6 text-sm text-slate-600">
-                No reviewed quotation versions yet.
-              </p>
+              <p className="rounded-xl bg-white p-6 text-sm text-slate-600"><AdminUiText k={"No reviewed quotation versions yet."} /></p>
 
             ) : (
 
@@ -1058,14 +943,13 @@ async function ApprovalContent({
 
                       <div>
 
-                        <h3 className="text-lg font-bold text-[#102A43]">
-                          Version V{revision.version}
+                        <h3 className="text-lg font-bold text-[#102A43]"><AdminUiText k={"Version V"} />{revision.version}
                         </h3>
 
                         <p className="mt-2 text-sm text-slate-600">
                           {record
                             ? approvalLabel(record.status)
-                            : "No approval application"}
+                            : <FinalUiText k={"No approval application"} />}
                         </p>
 
                       </div>
@@ -1073,9 +957,7 @@ async function ApprovalContent({
                       <Link
                         href={`${base}/buyer-preview?version=${revision.version}`}
                         className="text-sm font-bold text-blue-700 underline"
-                      >
-                        View Snapshot
-                      </Link>
+                      ><AdminUiText k={"View Snapshot"} /></Link>
 
                     </div>
 
@@ -1087,31 +969,26 @@ async function ApprovalContent({
 
                       <div className="mt-5 grid gap-4 border-t border-slate-100 pt-5 text-sm text-slate-600 sm:grid-cols-2">
 
-                        <p>
-                          Requested by:{" "}
+                        <p><AdminUiText k={"Requested by:"} />{" "}
                           {record.requestedBy.name}
                         </p>
 
-                        <p>
-                          Requested:{" "}
+                        <p><AdminUiText k={"Requested:"} />{" "}
                           {formatDate(record.requestedAt)}
                         </p>
 
-                        <p>
-                          Reviewed by:{" "}
+                        <p><AdminUiText k={"Reviewed by:"} />{" "}
                           {record.reviewedBy?.name ??
-                            "Not reviewed"}
+                            <FinalUiText k={"Not reviewed"} />}
                         </p>
 
-                        <p>
-                          Decision date:{" "}
+                        <p><AdminUiText k={"Decision date:"} />{" "}
                           {formatDate(record.decidedAt)}
                         </p>
 
                         {record.decisionNote && (
 
-                          <p className="sm:col-span-2">
-                            Decision: {record.decisionNote}
+                          <p className="sm:col-span-2"><AdminUiText k={"Decision:"} />{" "}{record.decisionNote}
                           </p>
 
                         )}
@@ -1138,17 +1015,13 @@ async function ApprovalContent({
 
         <section className="mt-12 border-t border-slate-200 pt-10">
 
-          <h2 className="text-2xl font-bold text-[#102A43]">
-            Operation Log
-          </h2>
+          <h2 className="text-2xl font-bold text-[#102A43]"><AdminUiText k={"Operation Log"} /></h2>
 
           <div className="mt-6 divide-y divide-slate-100 overflow-hidden rounded-xl border border-slate-200 bg-white">
 
             {activities.length === 0 ? (
 
-              <p className="p-6 text-sm text-slate-500">
-                No operations recorded.
-              </p>
+              <p className="p-6 text-sm text-slate-500"><AdminUiText k={"No operations recorded."} /></p>
 
             ) : (
 
@@ -1169,8 +1042,7 @@ async function ApprovalContent({
                       {entry.details ?? "—"}
                     </p>
 
-                    <p className="mt-2 text-xs text-slate-500">
-                      By {entry.actor.name}
+                    <p className="mt-2 text-xs text-slate-500"><AdminUiText k={"By"} />{" "}{entry.actor.name}
                     </p>
 
                   </div>
@@ -1200,9 +1072,7 @@ export default function QuotationApprovalPage(
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-slate-50 px-6 py-24 text-center text-sm text-slate-500">
-          Loading internal approval...
-        </div>
+        <div className="min-h-screen bg-slate-50 px-6 py-24 text-center text-sm text-slate-500"><AdminUiText k={"Loading internal approval..."} /></div>
       }
     >
       <ApprovalContent {...props} />

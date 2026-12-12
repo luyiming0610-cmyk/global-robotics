@@ -1,0 +1,123 @@
+# Isolated preproduction; use a dedicated Compose project and env file.
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: global_robotics_staging
+      POSTGRES_USER: staging
+      POSTGRES_PASSWORD: ${STAGING_POSTGRES_PASSWORD:?Set a staging-only database password}
+    volumes:
+      - staging-database:/var/lib/postgresql/data
+    networks: [private]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U staging -d global_robotics_staging"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+  web:
+    image: ${STAGING_IMAGE:?Set a staging-only image tag}
+    build:
+      context: ..
+      args:
+        PUBLIC_SITE_ORIGIN: ""
+    init: true
+    environment:
+      DATABASE_URL: postgresql://staging:${STAGING_POSTGRES_PASSWORD:?Set a staging-only database password}@db:5432/global_robotics_staging
+      BETTER_AUTH_URL: ${STAGING_AUTH_ORIGIN:?Set a staging HTTPS origin}
+      BETTER_AUTH_SECRET: ${STAGING_AUTH_SECRET:?Set a staging-only secret}
+      PUBLIC_SITE_ORIGIN: ""
+      PRODUCTION_RFQ_ENABLED: "false"
+      MAIL_NOTIFICATIONS_ENABLED: "false"
+      TRUST_PROXY_REAL_IP: ${TRUST_PROXY_REAL_IP:-false}
+    ports:
+      - "127.0.0.1:${STAGING_BIND_PORT:-13000}:3000"
+    volumes:
+      - staging-media:/srv/media:ro
+    networks: [private, frontend]
+    depends_on:
+      db:
+        condition: service_healthy
+    security_opt:
+      - no-new-privileges:true
+      - seccomp=./chromium-seccomp.json
+    shm_size: 256mb
+    restart: unless-stopped
+  attribution-worker:
+    profiles: ["attribution"]
+    image: ${STAGING_IMAGE:?Set a staging-only image tag}
+    init: true
+    command: ["node", "scripts/attribution-worker.mjs", "--loop"]
+    environment:
+      DATABASE_URL: postgresql://staging:${STAGING_POSTGRES_PASSWORD:?Set a staging-only database password}@db:5432/global_robotics_staging
+    networks: [private]
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      disable: true
+    cap_drop: ["ALL"]
+    read_only: true
+    security_opt: ["no-new-privileges:true"]
+    restart: "no"
+  mail-worker:
+    profiles: ["mail"]
+    image: ${STAGING_IMAGE:?Set a staging-only image tag}
+    init: true
+    command: ["node", "scripts/mail-loop.mjs"]
+    environment:
+      DATABASE_URL: postgresql://staging:${STAGING_POSTGRES_PASSWORD:?Set a staging-only database password}@db:5432/global_robotics_staging
+      MAIL_NOTIFICATIONS_ENABLED: "false"
+    networks: [private]
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      disable: true
+    cap_drop: ["ALL"]
+    read_only: true
+    security_opt: ["no-new-privileges:true"]
+    restart: "no"
+  scheduler:
+    profiles: ["scheduler"]
+    image: ${STAGING_IMAGE:?Set a staging-only image tag}
+    init: true
+    command: ["node", "scripts/scheduler.mjs"]
+    environment:
+      DATABASE_URL: postgresql://staging:${STAGING_POSTGRES_PASSWORD:?Set a staging-only database password}@db:5432/global_robotics_staging
+      MAIL_NOTIFICATIONS_ENABLED: "false"
+      OPS_ALERT_WEBHOOK_URL: ${OPS_ALERT_WEBHOOK_URL:-}
+      BACKUP_MAX_AGE_HOURS: ${BACKUP_MAX_AGE_HOURS:-26}
+    networks: [private]
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      disable: true
+    cap_drop: ["ALL"]
+    read_only: true
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+  traffic-cleanup:
+    profiles: ["maintenance"]
+    image: ${STAGING_IMAGE:?Set a staging-only image tag}
+    command: ["node", "scripts/traffic-cleanup.mjs"]
+    environment:
+      DATABASE_URL: postgresql://staging:${STAGING_POSTGRES_PASSWORD:?Set a staging-only database password}@db:5432/global_robotics_staging
+    networks: [private]
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      disable: true
+    cap_drop: ["ALL"]
+    read_only: true
+    security_opt: ["no-new-privileges:true"]
+    restart: "no"
+networks:
+  private:
+    internal: true
+  frontend: {}
+volumes:
+  staging-database:
+  staging-media:

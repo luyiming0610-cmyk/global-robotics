@@ -1,6 +1,7 @@
-
+﻿
 "use client";
 
+import { T as FinalUiText } from "@/components/i18n/LanguageProvider";
 import {
   useEffect,
   useRef,
@@ -10,6 +11,7 @@ import {
 } from "react";
 
 import Link from "next/link";
+import { T, Label, t, useLanguage, type TranslationKey } from "@/components/i18n/LanguageProvider";
 
 type ChatMessage = {
   id: number;
@@ -65,13 +67,14 @@ function ChatBubble({
             : undefined
         }
       >
-        {message.content}
+        {message.localOnly ? <Label value={message.content} /> : message.content}
       </div>
     </div>
   );
 }
 
 export default function FloatingAssistant() {
+  const { locale } = useLanguage();
   const [isOpen, setIsOpen] =
     useState(true);
 
@@ -355,13 +358,13 @@ export default function FloatingAssistant() {
   }
 
   return (
-    <div className="fixed bottom-5 right-4 z-[90] sm:bottom-6 sm:right-6">
+    <div className="fixed bottom-24 right-4 z-[90] sm:bottom-6 sm:right-6">
 
       {/* Chat Window */}
       {isOpen && (
         <section
           role="dialog"
-          aria-label="Global Robotics AI Assistant"
+          aria-label={t("Global Robotics AI Assistant", locale)}
           className="absolute bottom-17 right-0 flex h-[min(72vh,610px)] w-[min(420px,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-slate-50 shadow-2xl"
         >
 
@@ -403,10 +406,10 @@ export default function FloatingAssistant() {
 
                 <p className="text-xs text-blue-200">
                   {status === "checking"
-                    ? "Checking availability..."
+                    ? t("Checking availability...", locale)
                     : status === "ready"
-                      ? "AI product consultation"
-                      : "Currently unavailable"}
+                      ? t("AI product consultation", locale)
+                      : t("Currently unavailable", locale)}
                 </p>
               </div>
             </div>
@@ -415,8 +418,8 @@ export default function FloatingAssistant() {
 
               <button
                 type="button"
-                aria-label="Start a new chat"
-                title="New chat"
+                aria-label={t("Start a new chat", locale)}
+                title={t("New chat", locale)}
                 onClick={newChat}
                 className="rounded-lg px-2 py-2 text-xs font-bold text-blue-100 transition hover:bg-white/10"
               >
@@ -425,8 +428,8 @@ export default function FloatingAssistant() {
 
               <button
                 type="button"
-                aria-label="Close AI assistant"
-                title="Close"
+                aria-label={t("Close AI assistant", locale)}
+                title={t("Close", locale)}
                 onClick={() =>
                   setIsOpen(false)
                 }
@@ -476,7 +479,7 @@ export default function FloatingAssistant() {
                         }
                         className="block w-full rounded-xl border border-blue-200 bg-blue-50 p-3 text-left text-xs leading-5 text-blue-900 transition hover:bg-blue-100"
                       >
-                        {question}
+                        {t(question as TranslationKey, locale)}
                       </button>
                     )
                   )}
@@ -486,7 +489,7 @@ export default function FloatingAssistant() {
             {/* Unavailable Notice */}
             {status === "unavailable" && (
               <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-xs leading-6 text-amber-900">
-                {statusNote}
+                <Label value={statusNote} />
               </div>
             )}
 
@@ -496,7 +499,7 @@ export default function FloatingAssistant() {
                 className="text-sm text-slate-500"
                 role="status"
               >
-                Assistant is thinking...
+                <FinalUiText k={"Assistant is thinking..."} />
               </p>
             )}
 
@@ -506,7 +509,7 @@ export default function FloatingAssistant() {
                 role="alert"
                 className="rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-800"
               >
-                {error}
+                <Label value={error} />
               </div>
             )}
 
@@ -545,15 +548,15 @@ export default function FloatingAssistant() {
                 }
                 placeholder={
                   status === "ready"
-                    ? "Ask about automation requirements..."
-                    : "AI chat not available"
+                    ? t("Ask about automation requirements...", locale)
+                    : t("AI chat not available", locale)
                 }
                 className="max-h-32 min-h-12 min-w-0 flex-1 resize-y rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-[#102A43] outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:cursor-not-allowed disabled:bg-slate-100"
               />
 
               <button
                 type="submit"
-                aria-label="Send message"
+                aria-label={t("Send message", locale)}
                 disabled={
                   !draft.trim() ||
                   sending ||
@@ -580,8 +583,7 @@ export default function FloatingAssistant() {
             <div className="mt-3 flex items-center justify-between gap-2">
 
               <p className="text-[11px] text-slate-500">
-                AI answers require human
-                verification.
+                <T k="AI answers require human verification." />
               </p>
 
               <Link
@@ -604,8 +606,8 @@ export default function FloatingAssistant() {
         type="button"
         aria-label={
           isOpen
-            ? "Close AI chat"
-            : "Open AI chat"
+            ? t("Close AI chat", locale)
+            : t("Open AI chat", locale)
         }
         aria-expanded={isOpen}
         onClick={() =>
@@ -613,14 +615,14 @@ export default function FloatingAssistant() {
             (current) => !current
           )
         }
-        className="flex items-center gap-2 rounded-full bg-blue-600 px-5 py-4 text-sm font-bold text-white shadow-xl transition hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-blue-600"
+        className="flex items-center gap-2 rounded-full border border-blue-300/40 bg-[#102a43] px-4 py-3 text-sm font-semibold text-white shadow-xl transition hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-blue-600"
         style={{
           color: "#ffffff",
         }}
       >
         {isOpen
-          ? "Close Chat"
-          : "AI Assistant"}
+          ? <FinalUiText k={"Close Chat"} />
+          : <FinalUiText k={"AI Assistant"} />}
 
         <svg
           viewBox="0 0 24 24"

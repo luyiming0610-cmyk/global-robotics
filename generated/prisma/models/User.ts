@@ -241,6 +241,12 @@ export type UserWhereInput = {
   sessions?: Prisma.SessionListRelationFilter
   accounts?: Prisma.AccountListRelationFilter
   followUps?: Prisma.InquiryFollowUpListRelationFilter
+  ownedCompanies?: Prisma.CompanyListRelationFilter
+  companyGrants?: Prisma.CompanyAccessGrantListRelationFilter
+  managedMembers?: Prisma.SalesTeamMemberListRelationFilter
+  managedTeam?: Prisma.XOR<Prisma.SalesTeamNullableScalarRelationFilter, Prisma.SalesTeamWhereInput> | null
+  teamMemberships?: Prisma.SalesTeamMemberListRelationFilter
+  marketingCampaigns?: Prisma.MarketingCampaignListRelationFilter
   reviewedQuotationRevisions?: Prisma.QuotationRevisionListRelationFilter
   quotationActivities?: Prisma.QuotationActivityListRelationFilter
   approvalRequests?: Prisma.QuotationApprovalListRelationFilter
@@ -263,6 +269,12 @@ export type UserOrderByWithRelationInput = {
   sessions?: Prisma.SessionOrderByRelationAggregateInput
   accounts?: Prisma.AccountOrderByRelationAggregateInput
   followUps?: Prisma.InquiryFollowUpOrderByRelationAggregateInput
+  ownedCompanies?: Prisma.CompanyOrderByRelationAggregateInput
+  companyGrants?: Prisma.CompanyAccessGrantOrderByRelationAggregateInput
+  managedMembers?: Prisma.SalesTeamMemberOrderByRelationAggregateInput
+  managedTeam?: Prisma.SalesTeamOrderByWithRelationInput
+  teamMemberships?: Prisma.SalesTeamMemberOrderByRelationAggregateInput
+  marketingCampaigns?: Prisma.MarketingCampaignOrderByRelationAggregateInput
   reviewedQuotationRevisions?: Prisma.QuotationRevisionOrderByRelationAggregateInput
   quotationActivities?: Prisma.QuotationActivityOrderByRelationAggregateInput
   approvalRequests?: Prisma.QuotationApprovalOrderByRelationAggregateInput
@@ -288,6 +300,12 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   sessions?: Prisma.SessionListRelationFilter
   accounts?: Prisma.AccountListRelationFilter
   followUps?: Prisma.InquiryFollowUpListRelationFilter
+  ownedCompanies?: Prisma.CompanyListRelationFilter
+  companyGrants?: Prisma.CompanyAccessGrantListRelationFilter
+  managedMembers?: Prisma.SalesTeamMemberListRelationFilter
+  managedTeam?: Prisma.XOR<Prisma.SalesTeamNullableScalarRelationFilter, Prisma.SalesTeamWhereInput> | null
+  teamMemberships?: Prisma.SalesTeamMemberListRelationFilter
+  marketingCampaigns?: Prisma.MarketingCampaignListRelationFilter
   reviewedQuotationRevisions?: Prisma.QuotationRevisionListRelationFilter
   quotationActivities?: Prisma.QuotationActivityListRelationFilter
   approvalRequests?: Prisma.QuotationApprovalListRelationFilter
@@ -346,6 +364,12 @@ export type UserCreateInput = {
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
   followUps?: Prisma.InquiryFollowUpCreateNestedManyWithoutAuthorInput
+  ownedCompanies?: Prisma.CompanyCreateNestedManyWithoutOwnerInput
+  companyGrants?: Prisma.CompanyAccessGrantCreateNestedManyWithoutUserInput
+  managedMembers?: Prisma.SalesTeamMemberCreateNestedManyWithoutManagerInput
+  managedTeam?: Prisma.SalesTeamCreateNestedOneWithoutManagerInput
+  teamMemberships?: Prisma.SalesTeamMemberCreateNestedManyWithoutMemberInput
+  marketingCampaigns?: Prisma.MarketingCampaignCreateNestedManyWithoutCreatedByInput
   reviewedQuotationRevisions?: Prisma.QuotationRevisionCreateNestedManyWithoutReviewedByInput
   quotationActivities?: Prisma.QuotationActivityCreateNestedManyWithoutActorInput
   approvalRequests?: Prisma.QuotationApprovalCreateNestedManyWithoutRequestedByInput
@@ -368,6 +392,12 @@ export type UserUncheckedCreateInput = {
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
   followUps?: Prisma.InquiryFollowUpUncheckedCreateNestedManyWithoutAuthorInput
+  ownedCompanies?: Prisma.CompanyUncheckedCreateNestedManyWithoutOwnerInput
+  companyGrants?: Prisma.CompanyAccessGrantUncheckedCreateNestedManyWithoutUserInput
+  managedMembers?: Prisma.SalesTeamMemberUncheckedCreateNestedManyWithoutManagerInput
+  managedTeam?: Prisma.SalesTeamUncheckedCreateNestedOneWithoutManagerInput
+  teamMemberships?: Prisma.SalesTeamMemberUncheckedCreateNestedManyWithoutMemberInput
+  marketingCampaigns?: Prisma.MarketingCampaignUncheckedCreateNestedManyWithoutCreatedByInput
   reviewedQuotationRevisions?: Prisma.QuotationRevisionUncheckedCreateNestedManyWithoutReviewedByInput
   quotationActivities?: Prisma.QuotationActivityUncheckedCreateNestedManyWithoutActorInput
   approvalRequests?: Prisma.QuotationApprovalUncheckedCreateNestedManyWithoutRequestedByInput
@@ -390,6 +420,12 @@ export type UserUpdateInput = {
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
   followUps?: Prisma.InquiryFollowUpUpdateManyWithoutAuthorNestedInput
+  ownedCompanies?: Prisma.CompanyUpdateManyWithoutOwnerNestedInput
+  companyGrants?: Prisma.CompanyAccessGrantUpdateManyWithoutUserNestedInput
+  managedMembers?: Prisma.SalesTeamMemberUpdateManyWithoutManagerNestedInput
+  managedTeam?: Prisma.SalesTeamUpdateOneWithoutManagerNestedInput
+  teamMemberships?: Prisma.SalesTeamMemberUpdateManyWithoutMemberNestedInput
+  marketingCampaigns?: Prisma.MarketingCampaignUpdateManyWithoutCreatedByNestedInput
   reviewedQuotationRevisions?: Prisma.QuotationRevisionUpdateManyWithoutReviewedByNestedInput
   quotationActivities?: Prisma.QuotationActivityUpdateManyWithoutActorNestedInput
   approvalRequests?: Prisma.QuotationApprovalUpdateManyWithoutRequestedByNestedInput
@@ -412,6 +448,12 @@ export type UserUncheckedUpdateInput = {
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
   followUps?: Prisma.InquiryFollowUpUncheckedUpdateManyWithoutAuthorNestedInput
+  ownedCompanies?: Prisma.CompanyUncheckedUpdateManyWithoutOwnerNestedInput
+  companyGrants?: Prisma.CompanyAccessGrantUncheckedUpdateManyWithoutUserNestedInput
+  managedMembers?: Prisma.SalesTeamMemberUncheckedUpdateManyWithoutManagerNestedInput
+  managedTeam?: Prisma.SalesTeamUncheckedUpdateOneWithoutManagerNestedInput
+  teamMemberships?: Prisma.SalesTeamMemberUncheckedUpdateManyWithoutMemberNestedInput
+  marketingCampaigns?: Prisma.MarketingCampaignUncheckedUpdateManyWithoutCreatedByNestedInput
   reviewedQuotationRevisions?: Prisma.QuotationRevisionUncheckedUpdateManyWithoutReviewedByNestedInput
   quotationActivities?: Prisma.QuotationActivityUncheckedUpdateManyWithoutActorNestedInput
   approvalRequests?: Prisma.QuotationApprovalUncheckedUpdateManyWithoutRequestedByNestedInput
@@ -518,6 +560,36 @@ export type UserMinOrderByAggregateInput = {
   updatedAt?: Prisma.SortOrder
 }
 
+export type UserCreateNestedOneWithoutMarketingCampaignsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutMarketingCampaignsInput, Prisma.UserUncheckedCreateWithoutMarketingCampaignsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutMarketingCampaignsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutMarketingCampaignsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutMarketingCampaignsInput, Prisma.UserUncheckedCreateWithoutMarketingCampaignsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutMarketingCampaignsInput
+  upsert?: Prisma.UserUpsertWithoutMarketingCampaignsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutMarketingCampaignsInput, Prisma.UserUpdateWithoutMarketingCampaignsInput>, Prisma.UserUncheckedUpdateWithoutMarketingCampaignsInput>
+}
+
+export type UserCreateNestedOneWithoutOwnedCompaniesInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutOwnedCompaniesInput, Prisma.UserUncheckedCreateWithoutOwnedCompaniesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutOwnedCompaniesInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneWithoutOwnedCompaniesNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutOwnedCompaniesInput, Prisma.UserUncheckedCreateWithoutOwnedCompaniesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutOwnedCompaniesInput
+  upsert?: Prisma.UserUpsertWithoutOwnedCompaniesInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutOwnedCompaniesInput, Prisma.UserUpdateWithoutOwnedCompaniesInput>, Prisma.UserUncheckedUpdateWithoutOwnedCompaniesInput>
+}
+
 export type UserCreateNestedOneWithoutFollowUpsInput = {
   create?: Prisma.XOR<Prisma.UserCreateWithoutFollowUpsInput, Prisma.UserUncheckedCreateWithoutFollowUpsInput>
   connectOrCreate?: Prisma.UserCreateOrConnectWithoutFollowUpsInput
@@ -594,10 +666,6 @@ export type NullableEnumQuotationApprovalRoleFieldUpdateOperationsInput = {
   set?: $Enums.QuotationApprovalRole | null
 }
 
-export type NullableBoolFieldUpdateOperationsInput = {
-  set?: boolean | null
-}
-
 export type UserCreateNestedOneWithoutSessionsInput = {
   create?: Prisma.XOR<Prisma.UserCreateWithoutSessionsInput, Prisma.UserUncheckedCreateWithoutSessionsInput>
   connectOrCreate?: Prisma.UserCreateOrConnectWithoutSessionsInput
@@ -626,6 +694,310 @@ export type UserUpdateOneRequiredWithoutAccountsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutAccountsInput, Prisma.UserUpdateWithoutAccountsInput>, Prisma.UserUncheckedUpdateWithoutAccountsInput>
 }
 
+export type UserCreateNestedOneWithoutManagedMembersInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutManagedMembersInput, Prisma.UserUncheckedCreateWithoutManagedMembersInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutManagedMembersInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserCreateNestedOneWithoutTeamMembershipsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutTeamMembershipsInput, Prisma.UserUncheckedCreateWithoutTeamMembershipsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutTeamMembershipsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutManagedMembersNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutManagedMembersInput, Prisma.UserUncheckedCreateWithoutManagedMembersInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutManagedMembersInput
+  upsert?: Prisma.UserUpsertWithoutManagedMembersInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutManagedMembersInput, Prisma.UserUpdateWithoutManagedMembersInput>, Prisma.UserUncheckedUpdateWithoutManagedMembersInput>
+}
+
+export type UserUpdateOneRequiredWithoutTeamMembershipsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutTeamMembershipsInput, Prisma.UserUncheckedCreateWithoutTeamMembershipsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutTeamMembershipsInput
+  upsert?: Prisma.UserUpsertWithoutTeamMembershipsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutTeamMembershipsInput, Prisma.UserUpdateWithoutTeamMembershipsInput>, Prisma.UserUncheckedUpdateWithoutTeamMembershipsInput>
+}
+
+export type UserCreateNestedOneWithoutManagedTeamInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutManagedTeamInput, Prisma.UserUncheckedCreateWithoutManagedTeamInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutManagedTeamInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutManagedTeamNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutManagedTeamInput, Prisma.UserUncheckedCreateWithoutManagedTeamInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutManagedTeamInput
+  upsert?: Prisma.UserUpsertWithoutManagedTeamInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutManagedTeamInput, Prisma.UserUpdateWithoutManagedTeamInput>, Prisma.UserUncheckedUpdateWithoutManagedTeamInput>
+}
+
+export type UserCreateNestedOneWithoutCompanyGrantsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutCompanyGrantsInput, Prisma.UserUncheckedCreateWithoutCompanyGrantsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutCompanyGrantsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutCompanyGrantsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutCompanyGrantsInput, Prisma.UserUncheckedCreateWithoutCompanyGrantsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutCompanyGrantsInput
+  upsert?: Prisma.UserUpsertWithoutCompanyGrantsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutCompanyGrantsInput, Prisma.UserUpdateWithoutCompanyGrantsInput>, Prisma.UserUncheckedUpdateWithoutCompanyGrantsInput>
+}
+
+export type UserCreateWithoutMarketingCampaignsInput = {
+  id: string
+  name: string
+  email: string
+  emailVerified?: boolean
+  image?: string | null
+  role?: string | null
+  quotationApprovalRole?: $Enums.QuotationApprovalRole | null
+  banned?: boolean | null
+  banReason?: string | null
+  banExpires?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
+  followUps?: Prisma.InquiryFollowUpCreateNestedManyWithoutAuthorInput
+  ownedCompanies?: Prisma.CompanyCreateNestedManyWithoutOwnerInput
+  companyGrants?: Prisma.CompanyAccessGrantCreateNestedManyWithoutUserInput
+  managedMembers?: Prisma.SalesTeamMemberCreateNestedManyWithoutManagerInput
+  managedTeam?: Prisma.SalesTeamCreateNestedOneWithoutManagerInput
+  teamMemberships?: Prisma.SalesTeamMemberCreateNestedManyWithoutMemberInput
+  reviewedQuotationRevisions?: Prisma.QuotationRevisionCreateNestedManyWithoutReviewedByInput
+  quotationActivities?: Prisma.QuotationActivityCreateNestedManyWithoutActorInput
+  approvalRequests?: Prisma.QuotationApprovalCreateNestedManyWithoutRequestedByInput
+  approvalDecisions?: Prisma.QuotationApprovalCreateNestedManyWithoutReviewedByInput
+}
+
+export type UserUncheckedCreateWithoutMarketingCampaignsInput = {
+  id: string
+  name: string
+  email: string
+  emailVerified?: boolean
+  image?: string | null
+  role?: string | null
+  quotationApprovalRole?: $Enums.QuotationApprovalRole | null
+  banned?: boolean | null
+  banReason?: string | null
+  banExpires?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
+  followUps?: Prisma.InquiryFollowUpUncheckedCreateNestedManyWithoutAuthorInput
+  ownedCompanies?: Prisma.CompanyUncheckedCreateNestedManyWithoutOwnerInput
+  companyGrants?: Prisma.CompanyAccessGrantUncheckedCreateNestedManyWithoutUserInput
+  managedMembers?: Prisma.SalesTeamMemberUncheckedCreateNestedManyWithoutManagerInput
+  managedTeam?: Prisma.SalesTeamUncheckedCreateNestedOneWithoutManagerInput
+  teamMemberships?: Prisma.SalesTeamMemberUncheckedCreateNestedManyWithoutMemberInput
+  reviewedQuotationRevisions?: Prisma.QuotationRevisionUncheckedCreateNestedManyWithoutReviewedByInput
+  quotationActivities?: Prisma.QuotationActivityUncheckedCreateNestedManyWithoutActorInput
+  approvalRequests?: Prisma.QuotationApprovalUncheckedCreateNestedManyWithoutRequestedByInput
+  approvalDecisions?: Prisma.QuotationApprovalUncheckedCreateNestedManyWithoutReviewedByInput
+}
+
+export type UserCreateOrConnectWithoutMarketingCampaignsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutMarketingCampaignsInput, Prisma.UserUncheckedCreateWithoutMarketingCampaignsInput>
+}
+
+export type UserUpsertWithoutMarketingCampaignsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutMarketingCampaignsInput, Prisma.UserUncheckedUpdateWithoutMarketingCampaignsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutMarketingCampaignsInput, Prisma.UserUncheckedCreateWithoutMarketingCampaignsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutMarketingCampaignsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutMarketingCampaignsInput, Prisma.UserUncheckedUpdateWithoutMarketingCampaignsInput>
+}
+
+export type UserUpdateWithoutMarketingCampaignsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quotationApprovalRole?: Prisma.NullableEnumQuotationApprovalRoleFieldUpdateOperationsInput | $Enums.QuotationApprovalRole | null
+  banned?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  banReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  banExpires?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
+  followUps?: Prisma.InquiryFollowUpUpdateManyWithoutAuthorNestedInput
+  ownedCompanies?: Prisma.CompanyUpdateManyWithoutOwnerNestedInput
+  companyGrants?: Prisma.CompanyAccessGrantUpdateManyWithoutUserNestedInput
+  managedMembers?: Prisma.SalesTeamMemberUpdateManyWithoutManagerNestedInput
+  managedTeam?: Prisma.SalesTeamUpdateOneWithoutManagerNestedInput
+  teamMemberships?: Prisma.SalesTeamMemberUpdateManyWithoutMemberNestedInput
+  reviewedQuotationRevisions?: Prisma.QuotationRevisionUpdateManyWithoutReviewedByNestedInput
+  quotationActivities?: Prisma.QuotationActivityUpdateManyWithoutActorNestedInput
+  approvalRequests?: Prisma.QuotationApprovalUpdateManyWithoutRequestedByNestedInput
+  approvalDecisions?: Prisma.QuotationApprovalUpdateManyWithoutReviewedByNestedInput
+}
+
+export type UserUncheckedUpdateWithoutMarketingCampaignsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quotationApprovalRole?: Prisma.NullableEnumQuotationApprovalRoleFieldUpdateOperationsInput | $Enums.QuotationApprovalRole | null
+  banned?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  banReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  banExpires?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
+  followUps?: Prisma.InquiryFollowUpUncheckedUpdateManyWithoutAuthorNestedInput
+  ownedCompanies?: Prisma.CompanyUncheckedUpdateManyWithoutOwnerNestedInput
+  companyGrants?: Prisma.CompanyAccessGrantUncheckedUpdateManyWithoutUserNestedInput
+  managedMembers?: Prisma.SalesTeamMemberUncheckedUpdateManyWithoutManagerNestedInput
+  managedTeam?: Prisma.SalesTeamUncheckedUpdateOneWithoutManagerNestedInput
+  teamMemberships?: Prisma.SalesTeamMemberUncheckedUpdateManyWithoutMemberNestedInput
+  reviewedQuotationRevisions?: Prisma.QuotationRevisionUncheckedUpdateManyWithoutReviewedByNestedInput
+  quotationActivities?: Prisma.QuotationActivityUncheckedUpdateManyWithoutActorNestedInput
+  approvalRequests?: Prisma.QuotationApprovalUncheckedUpdateManyWithoutRequestedByNestedInput
+  approvalDecisions?: Prisma.QuotationApprovalUncheckedUpdateManyWithoutReviewedByNestedInput
+}
+
+export type UserCreateWithoutOwnedCompaniesInput = {
+  id: string
+  name: string
+  email: string
+  emailVerified?: boolean
+  image?: string | null
+  role?: string | null
+  quotationApprovalRole?: $Enums.QuotationApprovalRole | null
+  banned?: boolean | null
+  banReason?: string | null
+  banExpires?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
+  followUps?: Prisma.InquiryFollowUpCreateNestedManyWithoutAuthorInput
+  companyGrants?: Prisma.CompanyAccessGrantCreateNestedManyWithoutUserInput
+  managedMembers?: Prisma.SalesTeamMemberCreateNestedManyWithoutManagerInput
+  managedTeam?: Prisma.SalesTeamCreateNestedOneWithoutManagerInput
+  teamMemberships?: Prisma.SalesTeamMemberCreateNestedManyWithoutMemberInput
+  marketingCampaigns?: Prisma.MarketingCampaignCreateNestedManyWithoutCreatedByInput
+  reviewedQuotationRevisions?: Prisma.QuotationRevisionCreateNestedManyWithoutReviewedByInput
+  quotationActivities?: Prisma.QuotationActivityCreateNestedManyWithoutActorInput
+  approvalRequests?: Prisma.QuotationApprovalCreateNestedManyWithoutRequestedByInput
+  approvalDecisions?: Prisma.QuotationApprovalCreateNestedManyWithoutReviewedByInput
+}
+
+export type UserUncheckedCreateWithoutOwnedCompaniesInput = {
+  id: string
+  name: string
+  email: string
+  emailVerified?: boolean
+  image?: string | null
+  role?: string | null
+  quotationApprovalRole?: $Enums.QuotationApprovalRole | null
+  banned?: boolean | null
+  banReason?: string | null
+  banExpires?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
+  followUps?: Prisma.InquiryFollowUpUncheckedCreateNestedManyWithoutAuthorInput
+  companyGrants?: Prisma.CompanyAccessGrantUncheckedCreateNestedManyWithoutUserInput
+  managedMembers?: Prisma.SalesTeamMemberUncheckedCreateNestedManyWithoutManagerInput
+  managedTeam?: Prisma.SalesTeamUncheckedCreateNestedOneWithoutManagerInput
+  teamMemberships?: Prisma.SalesTeamMemberUncheckedCreateNestedManyWithoutMemberInput
+  marketingCampaigns?: Prisma.MarketingCampaignUncheckedCreateNestedManyWithoutCreatedByInput
+  reviewedQuotationRevisions?: Prisma.QuotationRevisionUncheckedCreateNestedManyWithoutReviewedByInput
+  quotationActivities?: Prisma.QuotationActivityUncheckedCreateNestedManyWithoutActorInput
+  approvalRequests?: Prisma.QuotationApprovalUncheckedCreateNestedManyWithoutRequestedByInput
+  approvalDecisions?: Prisma.QuotationApprovalUncheckedCreateNestedManyWithoutReviewedByInput
+}
+
+export type UserCreateOrConnectWithoutOwnedCompaniesInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutOwnedCompaniesInput, Prisma.UserUncheckedCreateWithoutOwnedCompaniesInput>
+}
+
+export type UserUpsertWithoutOwnedCompaniesInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutOwnedCompaniesInput, Prisma.UserUncheckedUpdateWithoutOwnedCompaniesInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutOwnedCompaniesInput, Prisma.UserUncheckedCreateWithoutOwnedCompaniesInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutOwnedCompaniesInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutOwnedCompaniesInput, Prisma.UserUncheckedUpdateWithoutOwnedCompaniesInput>
+}
+
+export type UserUpdateWithoutOwnedCompaniesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quotationApprovalRole?: Prisma.NullableEnumQuotationApprovalRoleFieldUpdateOperationsInput | $Enums.QuotationApprovalRole | null
+  banned?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  banReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  banExpires?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
+  followUps?: Prisma.InquiryFollowUpUpdateManyWithoutAuthorNestedInput
+  companyGrants?: Prisma.CompanyAccessGrantUpdateManyWithoutUserNestedInput
+  managedMembers?: Prisma.SalesTeamMemberUpdateManyWithoutManagerNestedInput
+  managedTeam?: Prisma.SalesTeamUpdateOneWithoutManagerNestedInput
+  teamMemberships?: Prisma.SalesTeamMemberUpdateManyWithoutMemberNestedInput
+  marketingCampaigns?: Prisma.MarketingCampaignUpdateManyWithoutCreatedByNestedInput
+  reviewedQuotationRevisions?: Prisma.QuotationRevisionUpdateManyWithoutReviewedByNestedInput
+  quotationActivities?: Prisma.QuotationActivityUpdateManyWithoutActorNestedInput
+  approvalRequests?: Prisma.QuotationApprovalUpdateManyWithoutRequestedByNestedInput
+  approvalDecisions?: Prisma.QuotationApprovalUpdateManyWithoutReviewedByNestedInput
+}
+
+export type UserUncheckedUpdateWithoutOwnedCompaniesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quotationApprovalRole?: Prisma.NullableEnumQuotationApprovalRoleFieldUpdateOperationsInput | $Enums.QuotationApprovalRole | null
+  banned?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  banReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  banExpires?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
+  followUps?: Prisma.InquiryFollowUpUncheckedUpdateManyWithoutAuthorNestedInput
+  companyGrants?: Prisma.CompanyAccessGrantUncheckedUpdateManyWithoutUserNestedInput
+  managedMembers?: Prisma.SalesTeamMemberUncheckedUpdateManyWithoutManagerNestedInput
+  managedTeam?: Prisma.SalesTeamUncheckedUpdateOneWithoutManagerNestedInput
+  teamMemberships?: Prisma.SalesTeamMemberUncheckedUpdateManyWithoutMemberNestedInput
+  marketingCampaigns?: Prisma.MarketingCampaignUncheckedUpdateManyWithoutCreatedByNestedInput
+  reviewedQuotationRevisions?: Prisma.QuotationRevisionUncheckedUpdateManyWithoutReviewedByNestedInput
+  quotationActivities?: Prisma.QuotationActivityUncheckedUpdateManyWithoutActorNestedInput
+  approvalRequests?: Prisma.QuotationApprovalUncheckedUpdateManyWithoutRequestedByNestedInput
+  approvalDecisions?: Prisma.QuotationApprovalUncheckedUpdateManyWithoutReviewedByNestedInput
+}
+
 export type UserCreateWithoutFollowUpsInput = {
   id: string
   name: string
@@ -641,6 +1013,12 @@ export type UserCreateWithoutFollowUpsInput = {
   updatedAt?: Date | string
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
+  ownedCompanies?: Prisma.CompanyCreateNestedManyWithoutOwnerInput
+  companyGrants?: Prisma.CompanyAccessGrantCreateNestedManyWithoutUserInput
+  managedMembers?: Prisma.SalesTeamMemberCreateNestedManyWithoutManagerInput
+  managedTeam?: Prisma.SalesTeamCreateNestedOneWithoutManagerInput
+  teamMemberships?: Prisma.SalesTeamMemberCreateNestedManyWithoutMemberInput
+  marketingCampaigns?: Prisma.MarketingCampaignCreateNestedManyWithoutCreatedByInput
   reviewedQuotationRevisions?: Prisma.QuotationRevisionCreateNestedManyWithoutReviewedByInput
   quotationActivities?: Prisma.QuotationActivityCreateNestedManyWithoutActorInput
   approvalRequests?: Prisma.QuotationApprovalCreateNestedManyWithoutRequestedByInput
@@ -662,6 +1040,12 @@ export type UserUncheckedCreateWithoutFollowUpsInput = {
   updatedAt?: Date | string
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
+  ownedCompanies?: Prisma.CompanyUncheckedCreateNestedManyWithoutOwnerInput
+  companyGrants?: Prisma.CompanyAccessGrantUncheckedCreateNestedManyWithoutUserInput
+  managedMembers?: Prisma.SalesTeamMemberUncheckedCreateNestedManyWithoutManagerInput
+  managedTeam?: Prisma.SalesTeamUncheckedCreateNestedOneWithoutManagerInput
+  teamMemberships?: Prisma.SalesTeamMemberUncheckedCreateNestedManyWithoutMemberInput
+  marketingCampaigns?: Prisma.MarketingCampaignUncheckedCreateNestedManyWithoutCreatedByInput
   reviewedQuotationRevisions?: Prisma.QuotationRevisionUncheckedCreateNestedManyWithoutReviewedByInput
   quotationActivities?: Prisma.QuotationActivityUncheckedCreateNestedManyWithoutActorInput
   approvalRequests?: Prisma.QuotationApprovalUncheckedCreateNestedManyWithoutRequestedByInput
@@ -699,6 +1083,12 @@ export type UserUpdateWithoutFollowUpsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
+  ownedCompanies?: Prisma.CompanyUpdateManyWithoutOwnerNestedInput
+  companyGrants?: Prisma.CompanyAccessGrantUpdateManyWithoutUserNestedInput
+  managedMembers?: Prisma.SalesTeamMemberUpdateManyWithoutManagerNestedInput
+  managedTeam?: Prisma.SalesTeamUpdateOneWithoutManagerNestedInput
+  teamMemberships?: Prisma.SalesTeamMemberUpdateManyWithoutMemberNestedInput
+  marketingCampaigns?: Prisma.MarketingCampaignUpdateManyWithoutCreatedByNestedInput
   reviewedQuotationRevisions?: Prisma.QuotationRevisionUpdateManyWithoutReviewedByNestedInput
   quotationActivities?: Prisma.QuotationActivityUpdateManyWithoutActorNestedInput
   approvalRequests?: Prisma.QuotationApprovalUpdateManyWithoutRequestedByNestedInput
@@ -720,6 +1110,12 @@ export type UserUncheckedUpdateWithoutFollowUpsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
+  ownedCompanies?: Prisma.CompanyUncheckedUpdateManyWithoutOwnerNestedInput
+  companyGrants?: Prisma.CompanyAccessGrantUncheckedUpdateManyWithoutUserNestedInput
+  managedMembers?: Prisma.SalesTeamMemberUncheckedUpdateManyWithoutManagerNestedInput
+  managedTeam?: Prisma.SalesTeamUncheckedUpdateOneWithoutManagerNestedInput
+  teamMemberships?: Prisma.SalesTeamMemberUncheckedUpdateManyWithoutMemberNestedInput
+  marketingCampaigns?: Prisma.MarketingCampaignUncheckedUpdateManyWithoutCreatedByNestedInput
   reviewedQuotationRevisions?: Prisma.QuotationRevisionUncheckedUpdateManyWithoutReviewedByNestedInput
   quotationActivities?: Prisma.QuotationActivityUncheckedUpdateManyWithoutActorNestedInput
   approvalRequests?: Prisma.QuotationApprovalUncheckedUpdateManyWithoutRequestedByNestedInput
@@ -742,6 +1138,12 @@ export type UserCreateWithoutReviewedQuotationRevisionsInput = {
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
   followUps?: Prisma.InquiryFollowUpCreateNestedManyWithoutAuthorInput
+  ownedCompanies?: Prisma.CompanyCreateNestedManyWithoutOwnerInput
+  companyGrants?: Prisma.CompanyAccessGrantCreateNestedManyWithoutUserInput
+  managedMembers?: Prisma.SalesTeamMemberCreateNestedManyWithoutManagerInput
+  managedTeam?: Prisma.SalesTeamCreateNestedOneWithoutManagerInput
+  teamMemberships?: Prisma.SalesTeamMemberCreateNestedManyWithoutMemberInput
+  marketingCampaigns?: Prisma.MarketingCampaignCreateNestedManyWithoutCreatedByInput
   quotationActivities?: Prisma.QuotationActivityCreateNestedManyWithoutActorInput
   approvalRequests?: Prisma.QuotationApprovalCreateNestedManyWithoutRequestedByInput
   approvalDecisions?: Prisma.QuotationApprovalCreateNestedManyWithoutReviewedByInput
@@ -763,6 +1165,12 @@ export type UserUncheckedCreateWithoutReviewedQuotationRevisionsInput = {
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
   followUps?: Prisma.InquiryFollowUpUncheckedCreateNestedManyWithoutAuthorInput
+  ownedCompanies?: Prisma.CompanyUncheckedCreateNestedManyWithoutOwnerInput
+  companyGrants?: Prisma.CompanyAccessGrantUncheckedCreateNestedManyWithoutUserInput
+  managedMembers?: Prisma.SalesTeamMemberUncheckedCreateNestedManyWithoutManagerInput
+  managedTeam?: Prisma.SalesTeamUncheckedCreateNestedOneWithoutManagerInput
+  teamMemberships?: Prisma.SalesTeamMemberUncheckedCreateNestedManyWithoutMemberInput
+  marketingCampaigns?: Prisma.MarketingCampaignUncheckedCreateNestedManyWithoutCreatedByInput
   quotationActivities?: Prisma.QuotationActivityUncheckedCreateNestedManyWithoutActorInput
   approvalRequests?: Prisma.QuotationApprovalUncheckedCreateNestedManyWithoutRequestedByInput
   approvalDecisions?: Prisma.QuotationApprovalUncheckedCreateNestedManyWithoutReviewedByInput
@@ -800,6 +1208,12 @@ export type UserUpdateWithoutReviewedQuotationRevisionsInput = {
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
   followUps?: Prisma.InquiryFollowUpUpdateManyWithoutAuthorNestedInput
+  ownedCompanies?: Prisma.CompanyUpdateManyWithoutOwnerNestedInput
+  companyGrants?: Prisma.CompanyAccessGrantUpdateManyWithoutUserNestedInput
+  managedMembers?: Prisma.SalesTeamMemberUpdateManyWithoutManagerNestedInput
+  managedTeam?: Prisma.SalesTeamUpdateOneWithoutManagerNestedInput
+  teamMemberships?: Prisma.SalesTeamMemberUpdateManyWithoutMemberNestedInput
+  marketingCampaigns?: Prisma.MarketingCampaignUpdateManyWithoutCreatedByNestedInput
   quotationActivities?: Prisma.QuotationActivityUpdateManyWithoutActorNestedInput
   approvalRequests?: Prisma.QuotationApprovalUpdateManyWithoutRequestedByNestedInput
   approvalDecisions?: Prisma.QuotationApprovalUpdateManyWithoutReviewedByNestedInput
@@ -821,6 +1235,12 @@ export type UserUncheckedUpdateWithoutReviewedQuotationRevisionsInput = {
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
   followUps?: Prisma.InquiryFollowUpUncheckedUpdateManyWithoutAuthorNestedInput
+  ownedCompanies?: Prisma.CompanyUncheckedUpdateManyWithoutOwnerNestedInput
+  companyGrants?: Prisma.CompanyAccessGrantUncheckedUpdateManyWithoutUserNestedInput
+  managedMembers?: Prisma.SalesTeamMemberUncheckedUpdateManyWithoutManagerNestedInput
+  managedTeam?: Prisma.SalesTeamUncheckedUpdateOneWithoutManagerNestedInput
+  teamMemberships?: Prisma.SalesTeamMemberUncheckedUpdateManyWithoutMemberNestedInput
+  marketingCampaigns?: Prisma.MarketingCampaignUncheckedUpdateManyWithoutCreatedByNestedInput
   quotationActivities?: Prisma.QuotationActivityUncheckedUpdateManyWithoutActorNestedInput
   approvalRequests?: Prisma.QuotationApprovalUncheckedUpdateManyWithoutRequestedByNestedInput
   approvalDecisions?: Prisma.QuotationApprovalUncheckedUpdateManyWithoutReviewedByNestedInput
@@ -842,6 +1262,12 @@ export type UserCreateWithoutQuotationActivitiesInput = {
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
   followUps?: Prisma.InquiryFollowUpCreateNestedManyWithoutAuthorInput
+  ownedCompanies?: Prisma.CompanyCreateNestedManyWithoutOwnerInput
+  companyGrants?: Prisma.CompanyAccessGrantCreateNestedManyWithoutUserInput
+  managedMembers?: Prisma.SalesTeamMemberCreateNestedManyWithoutManagerInput
+  managedTeam?: Prisma.SalesTeamCreateNestedOneWithoutManagerInput
+  teamMemberships?: Prisma.SalesTeamMemberCreateNestedManyWithoutMemberInput
+  marketingCampaigns?: Prisma.MarketingCampaignCreateNestedManyWithoutCreatedByInput
   reviewedQuotationRevisions?: Prisma.QuotationRevisionCreateNestedManyWithoutReviewedByInput
   approvalRequests?: Prisma.QuotationApprovalCreateNestedManyWithoutRequestedByInput
   approvalDecisions?: Prisma.QuotationApprovalCreateNestedManyWithoutReviewedByInput
@@ -863,6 +1289,12 @@ export type UserUncheckedCreateWithoutQuotationActivitiesInput = {
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
   followUps?: Prisma.InquiryFollowUpUncheckedCreateNestedManyWithoutAuthorInput
+  ownedCompanies?: Prisma.CompanyUncheckedCreateNestedManyWithoutOwnerInput
+  companyGrants?: Prisma.CompanyAccessGrantUncheckedCreateNestedManyWithoutUserInput
+  managedMembers?: Prisma.SalesTeamMemberUncheckedCreateNestedManyWithoutManagerInput
+  managedTeam?: Prisma.SalesTeamUncheckedCreateNestedOneWithoutManagerInput
+  teamMemberships?: Prisma.SalesTeamMemberUncheckedCreateNestedManyWithoutMemberInput
+  marketingCampaigns?: Prisma.MarketingCampaignUncheckedCreateNestedManyWithoutCreatedByInput
   reviewedQuotationRevisions?: Prisma.QuotationRevisionUncheckedCreateNestedManyWithoutReviewedByInput
   approvalRequests?: Prisma.QuotationApprovalUncheckedCreateNestedManyWithoutRequestedByInput
   approvalDecisions?: Prisma.QuotationApprovalUncheckedCreateNestedManyWithoutReviewedByInput
@@ -900,6 +1332,12 @@ export type UserUpdateWithoutQuotationActivitiesInput = {
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
   followUps?: Prisma.InquiryFollowUpUpdateManyWithoutAuthorNestedInput
+  ownedCompanies?: Prisma.CompanyUpdateManyWithoutOwnerNestedInput
+  companyGrants?: Prisma.CompanyAccessGrantUpdateManyWithoutUserNestedInput
+  managedMembers?: Prisma.SalesTeamMemberUpdateManyWithoutManagerNestedInput
+  managedTeam?: Prisma.SalesTeamUpdateOneWithoutManagerNestedInput
+  teamMemberships?: Prisma.SalesTeamMemberUpdateManyWithoutMemberNestedInput
+  marketingCampaigns?: Prisma.MarketingCampaignUpdateManyWithoutCreatedByNestedInput
   reviewedQuotationRevisions?: Prisma.QuotationRevisionUpdateManyWithoutReviewedByNestedInput
   approvalRequests?: Prisma.QuotationApprovalUpdateManyWithoutRequestedByNestedInput
   approvalDecisions?: Prisma.QuotationApprovalUpdateManyWithoutReviewedByNestedInput
@@ -921,6 +1359,12 @@ export type UserUncheckedUpdateWithoutQuotationActivitiesInput = {
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
   followUps?: Prisma.InquiryFollowUpUncheckedUpdateManyWithoutAuthorNestedInput
+  ownedCompanies?: Prisma.CompanyUncheckedUpdateManyWithoutOwnerNestedInput
+  companyGrants?: Prisma.CompanyAccessGrantUncheckedUpdateManyWithoutUserNestedInput
+  managedMembers?: Prisma.SalesTeamMemberUncheckedUpdateManyWithoutManagerNestedInput
+  managedTeam?: Prisma.SalesTeamUncheckedUpdateOneWithoutManagerNestedInput
+  teamMemberships?: Prisma.SalesTeamMemberUncheckedUpdateManyWithoutMemberNestedInput
+  marketingCampaigns?: Prisma.MarketingCampaignUncheckedUpdateManyWithoutCreatedByNestedInput
   reviewedQuotationRevisions?: Prisma.QuotationRevisionUncheckedUpdateManyWithoutReviewedByNestedInput
   approvalRequests?: Prisma.QuotationApprovalUncheckedUpdateManyWithoutRequestedByNestedInput
   approvalDecisions?: Prisma.QuotationApprovalUncheckedUpdateManyWithoutReviewedByNestedInput
@@ -942,6 +1386,12 @@ export type UserCreateWithoutApprovalRequestsInput = {
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
   followUps?: Prisma.InquiryFollowUpCreateNestedManyWithoutAuthorInput
+  ownedCompanies?: Prisma.CompanyCreateNestedManyWithoutOwnerInput
+  companyGrants?: Prisma.CompanyAccessGrantCreateNestedManyWithoutUserInput
+  managedMembers?: Prisma.SalesTeamMemberCreateNestedManyWithoutManagerInput
+  managedTeam?: Prisma.SalesTeamCreateNestedOneWithoutManagerInput
+  teamMemberships?: Prisma.SalesTeamMemberCreateNestedManyWithoutMemberInput
+  marketingCampaigns?: Prisma.MarketingCampaignCreateNestedManyWithoutCreatedByInput
   reviewedQuotationRevisions?: Prisma.QuotationRevisionCreateNestedManyWithoutReviewedByInput
   quotationActivities?: Prisma.QuotationActivityCreateNestedManyWithoutActorInput
   approvalDecisions?: Prisma.QuotationApprovalCreateNestedManyWithoutReviewedByInput
@@ -963,6 +1413,12 @@ export type UserUncheckedCreateWithoutApprovalRequestsInput = {
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
   followUps?: Prisma.InquiryFollowUpUncheckedCreateNestedManyWithoutAuthorInput
+  ownedCompanies?: Prisma.CompanyUncheckedCreateNestedManyWithoutOwnerInput
+  companyGrants?: Prisma.CompanyAccessGrantUncheckedCreateNestedManyWithoutUserInput
+  managedMembers?: Prisma.SalesTeamMemberUncheckedCreateNestedManyWithoutManagerInput
+  managedTeam?: Prisma.SalesTeamUncheckedCreateNestedOneWithoutManagerInput
+  teamMemberships?: Prisma.SalesTeamMemberUncheckedCreateNestedManyWithoutMemberInput
+  marketingCampaigns?: Prisma.MarketingCampaignUncheckedCreateNestedManyWithoutCreatedByInput
   reviewedQuotationRevisions?: Prisma.QuotationRevisionUncheckedCreateNestedManyWithoutReviewedByInput
   quotationActivities?: Prisma.QuotationActivityUncheckedCreateNestedManyWithoutActorInput
   approvalDecisions?: Prisma.QuotationApprovalUncheckedCreateNestedManyWithoutReviewedByInput
@@ -989,6 +1445,12 @@ export type UserCreateWithoutApprovalDecisionsInput = {
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
   followUps?: Prisma.InquiryFollowUpCreateNestedManyWithoutAuthorInput
+  ownedCompanies?: Prisma.CompanyCreateNestedManyWithoutOwnerInput
+  companyGrants?: Prisma.CompanyAccessGrantCreateNestedManyWithoutUserInput
+  managedMembers?: Prisma.SalesTeamMemberCreateNestedManyWithoutManagerInput
+  managedTeam?: Prisma.SalesTeamCreateNestedOneWithoutManagerInput
+  teamMemberships?: Prisma.SalesTeamMemberCreateNestedManyWithoutMemberInput
+  marketingCampaigns?: Prisma.MarketingCampaignCreateNestedManyWithoutCreatedByInput
   reviewedQuotationRevisions?: Prisma.QuotationRevisionCreateNestedManyWithoutReviewedByInput
   quotationActivities?: Prisma.QuotationActivityCreateNestedManyWithoutActorInput
   approvalRequests?: Prisma.QuotationApprovalCreateNestedManyWithoutRequestedByInput
@@ -1010,6 +1472,12 @@ export type UserUncheckedCreateWithoutApprovalDecisionsInput = {
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
   followUps?: Prisma.InquiryFollowUpUncheckedCreateNestedManyWithoutAuthorInput
+  ownedCompanies?: Prisma.CompanyUncheckedCreateNestedManyWithoutOwnerInput
+  companyGrants?: Prisma.CompanyAccessGrantUncheckedCreateNestedManyWithoutUserInput
+  managedMembers?: Prisma.SalesTeamMemberUncheckedCreateNestedManyWithoutManagerInput
+  managedTeam?: Prisma.SalesTeamUncheckedCreateNestedOneWithoutManagerInput
+  teamMemberships?: Prisma.SalesTeamMemberUncheckedCreateNestedManyWithoutMemberInput
+  marketingCampaigns?: Prisma.MarketingCampaignUncheckedCreateNestedManyWithoutCreatedByInput
   reviewedQuotationRevisions?: Prisma.QuotationRevisionUncheckedCreateNestedManyWithoutReviewedByInput
   quotationActivities?: Prisma.QuotationActivityUncheckedCreateNestedManyWithoutActorInput
   approvalRequests?: Prisma.QuotationApprovalUncheckedCreateNestedManyWithoutRequestedByInput
@@ -1047,6 +1515,12 @@ export type UserUpdateWithoutApprovalRequestsInput = {
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
   followUps?: Prisma.InquiryFollowUpUpdateManyWithoutAuthorNestedInput
+  ownedCompanies?: Prisma.CompanyUpdateManyWithoutOwnerNestedInput
+  companyGrants?: Prisma.CompanyAccessGrantUpdateManyWithoutUserNestedInput
+  managedMembers?: Prisma.SalesTeamMemberUpdateManyWithoutManagerNestedInput
+  managedTeam?: Prisma.SalesTeamUpdateOneWithoutManagerNestedInput
+  teamMemberships?: Prisma.SalesTeamMemberUpdateManyWithoutMemberNestedInput
+  marketingCampaigns?: Prisma.MarketingCampaignUpdateManyWithoutCreatedByNestedInput
   reviewedQuotationRevisions?: Prisma.QuotationRevisionUpdateManyWithoutReviewedByNestedInput
   quotationActivities?: Prisma.QuotationActivityUpdateManyWithoutActorNestedInput
   approvalDecisions?: Prisma.QuotationApprovalUpdateManyWithoutReviewedByNestedInput
@@ -1068,6 +1542,12 @@ export type UserUncheckedUpdateWithoutApprovalRequestsInput = {
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
   followUps?: Prisma.InquiryFollowUpUncheckedUpdateManyWithoutAuthorNestedInput
+  ownedCompanies?: Prisma.CompanyUncheckedUpdateManyWithoutOwnerNestedInput
+  companyGrants?: Prisma.CompanyAccessGrantUncheckedUpdateManyWithoutUserNestedInput
+  managedMembers?: Prisma.SalesTeamMemberUncheckedUpdateManyWithoutManagerNestedInput
+  managedTeam?: Prisma.SalesTeamUncheckedUpdateOneWithoutManagerNestedInput
+  teamMemberships?: Prisma.SalesTeamMemberUncheckedUpdateManyWithoutMemberNestedInput
+  marketingCampaigns?: Prisma.MarketingCampaignUncheckedUpdateManyWithoutCreatedByNestedInput
   reviewedQuotationRevisions?: Prisma.QuotationRevisionUncheckedUpdateManyWithoutReviewedByNestedInput
   quotationActivities?: Prisma.QuotationActivityUncheckedUpdateManyWithoutActorNestedInput
   approvalDecisions?: Prisma.QuotationApprovalUncheckedUpdateManyWithoutReviewedByNestedInput
@@ -1100,6 +1580,12 @@ export type UserUpdateWithoutApprovalDecisionsInput = {
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
   followUps?: Prisma.InquiryFollowUpUpdateManyWithoutAuthorNestedInput
+  ownedCompanies?: Prisma.CompanyUpdateManyWithoutOwnerNestedInput
+  companyGrants?: Prisma.CompanyAccessGrantUpdateManyWithoutUserNestedInput
+  managedMembers?: Prisma.SalesTeamMemberUpdateManyWithoutManagerNestedInput
+  managedTeam?: Prisma.SalesTeamUpdateOneWithoutManagerNestedInput
+  teamMemberships?: Prisma.SalesTeamMemberUpdateManyWithoutMemberNestedInput
+  marketingCampaigns?: Prisma.MarketingCampaignUpdateManyWithoutCreatedByNestedInput
   reviewedQuotationRevisions?: Prisma.QuotationRevisionUpdateManyWithoutReviewedByNestedInput
   quotationActivities?: Prisma.QuotationActivityUpdateManyWithoutActorNestedInput
   approvalRequests?: Prisma.QuotationApprovalUpdateManyWithoutRequestedByNestedInput
@@ -1121,6 +1607,12 @@ export type UserUncheckedUpdateWithoutApprovalDecisionsInput = {
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
   followUps?: Prisma.InquiryFollowUpUncheckedUpdateManyWithoutAuthorNestedInput
+  ownedCompanies?: Prisma.CompanyUncheckedUpdateManyWithoutOwnerNestedInput
+  companyGrants?: Prisma.CompanyAccessGrantUncheckedUpdateManyWithoutUserNestedInput
+  managedMembers?: Prisma.SalesTeamMemberUncheckedUpdateManyWithoutManagerNestedInput
+  managedTeam?: Prisma.SalesTeamUncheckedUpdateOneWithoutManagerNestedInput
+  teamMemberships?: Prisma.SalesTeamMemberUncheckedUpdateManyWithoutMemberNestedInput
+  marketingCampaigns?: Prisma.MarketingCampaignUncheckedUpdateManyWithoutCreatedByNestedInput
   reviewedQuotationRevisions?: Prisma.QuotationRevisionUncheckedUpdateManyWithoutReviewedByNestedInput
   quotationActivities?: Prisma.QuotationActivityUncheckedUpdateManyWithoutActorNestedInput
   approvalRequests?: Prisma.QuotationApprovalUncheckedUpdateManyWithoutRequestedByNestedInput
@@ -1141,6 +1633,12 @@ export type UserCreateWithoutSessionsInput = {
   updatedAt?: Date | string
   accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
   followUps?: Prisma.InquiryFollowUpCreateNestedManyWithoutAuthorInput
+  ownedCompanies?: Prisma.CompanyCreateNestedManyWithoutOwnerInput
+  companyGrants?: Prisma.CompanyAccessGrantCreateNestedManyWithoutUserInput
+  managedMembers?: Prisma.SalesTeamMemberCreateNestedManyWithoutManagerInput
+  managedTeam?: Prisma.SalesTeamCreateNestedOneWithoutManagerInput
+  teamMemberships?: Prisma.SalesTeamMemberCreateNestedManyWithoutMemberInput
+  marketingCampaigns?: Prisma.MarketingCampaignCreateNestedManyWithoutCreatedByInput
   reviewedQuotationRevisions?: Prisma.QuotationRevisionCreateNestedManyWithoutReviewedByInput
   quotationActivities?: Prisma.QuotationActivityCreateNestedManyWithoutActorInput
   approvalRequests?: Prisma.QuotationApprovalCreateNestedManyWithoutRequestedByInput
@@ -1162,6 +1660,12 @@ export type UserUncheckedCreateWithoutSessionsInput = {
   updatedAt?: Date | string
   accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
   followUps?: Prisma.InquiryFollowUpUncheckedCreateNestedManyWithoutAuthorInput
+  ownedCompanies?: Prisma.CompanyUncheckedCreateNestedManyWithoutOwnerInput
+  companyGrants?: Prisma.CompanyAccessGrantUncheckedCreateNestedManyWithoutUserInput
+  managedMembers?: Prisma.SalesTeamMemberUncheckedCreateNestedManyWithoutManagerInput
+  managedTeam?: Prisma.SalesTeamUncheckedCreateNestedOneWithoutManagerInput
+  teamMemberships?: Prisma.SalesTeamMemberUncheckedCreateNestedManyWithoutMemberInput
+  marketingCampaigns?: Prisma.MarketingCampaignUncheckedCreateNestedManyWithoutCreatedByInput
   reviewedQuotationRevisions?: Prisma.QuotationRevisionUncheckedCreateNestedManyWithoutReviewedByInput
   quotationActivities?: Prisma.QuotationActivityUncheckedCreateNestedManyWithoutActorInput
   approvalRequests?: Prisma.QuotationApprovalUncheckedCreateNestedManyWithoutRequestedByInput
@@ -1199,6 +1703,12 @@ export type UserUpdateWithoutSessionsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
   followUps?: Prisma.InquiryFollowUpUpdateManyWithoutAuthorNestedInput
+  ownedCompanies?: Prisma.CompanyUpdateManyWithoutOwnerNestedInput
+  companyGrants?: Prisma.CompanyAccessGrantUpdateManyWithoutUserNestedInput
+  managedMembers?: Prisma.SalesTeamMemberUpdateManyWithoutManagerNestedInput
+  managedTeam?: Prisma.SalesTeamUpdateOneWithoutManagerNestedInput
+  teamMemberships?: Prisma.SalesTeamMemberUpdateManyWithoutMemberNestedInput
+  marketingCampaigns?: Prisma.MarketingCampaignUpdateManyWithoutCreatedByNestedInput
   reviewedQuotationRevisions?: Prisma.QuotationRevisionUpdateManyWithoutReviewedByNestedInput
   quotationActivities?: Prisma.QuotationActivityUpdateManyWithoutActorNestedInput
   approvalRequests?: Prisma.QuotationApprovalUpdateManyWithoutRequestedByNestedInput
@@ -1220,6 +1730,12 @@ export type UserUncheckedUpdateWithoutSessionsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
   followUps?: Prisma.InquiryFollowUpUncheckedUpdateManyWithoutAuthorNestedInput
+  ownedCompanies?: Prisma.CompanyUncheckedUpdateManyWithoutOwnerNestedInput
+  companyGrants?: Prisma.CompanyAccessGrantUncheckedUpdateManyWithoutUserNestedInput
+  managedMembers?: Prisma.SalesTeamMemberUncheckedUpdateManyWithoutManagerNestedInput
+  managedTeam?: Prisma.SalesTeamUncheckedUpdateOneWithoutManagerNestedInput
+  teamMemberships?: Prisma.SalesTeamMemberUncheckedUpdateManyWithoutMemberNestedInput
+  marketingCampaigns?: Prisma.MarketingCampaignUncheckedUpdateManyWithoutCreatedByNestedInput
   reviewedQuotationRevisions?: Prisma.QuotationRevisionUncheckedUpdateManyWithoutReviewedByNestedInput
   quotationActivities?: Prisma.QuotationActivityUncheckedUpdateManyWithoutActorNestedInput
   approvalRequests?: Prisma.QuotationApprovalUncheckedUpdateManyWithoutRequestedByNestedInput
@@ -1241,6 +1757,12 @@ export type UserCreateWithoutAccountsInput = {
   updatedAt?: Date | string
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   followUps?: Prisma.InquiryFollowUpCreateNestedManyWithoutAuthorInput
+  ownedCompanies?: Prisma.CompanyCreateNestedManyWithoutOwnerInput
+  companyGrants?: Prisma.CompanyAccessGrantCreateNestedManyWithoutUserInput
+  managedMembers?: Prisma.SalesTeamMemberCreateNestedManyWithoutManagerInput
+  managedTeam?: Prisma.SalesTeamCreateNestedOneWithoutManagerInput
+  teamMemberships?: Prisma.SalesTeamMemberCreateNestedManyWithoutMemberInput
+  marketingCampaigns?: Prisma.MarketingCampaignCreateNestedManyWithoutCreatedByInput
   reviewedQuotationRevisions?: Prisma.QuotationRevisionCreateNestedManyWithoutReviewedByInput
   quotationActivities?: Prisma.QuotationActivityCreateNestedManyWithoutActorInput
   approvalRequests?: Prisma.QuotationApprovalCreateNestedManyWithoutRequestedByInput
@@ -1262,6 +1784,12 @@ export type UserUncheckedCreateWithoutAccountsInput = {
   updatedAt?: Date | string
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   followUps?: Prisma.InquiryFollowUpUncheckedCreateNestedManyWithoutAuthorInput
+  ownedCompanies?: Prisma.CompanyUncheckedCreateNestedManyWithoutOwnerInput
+  companyGrants?: Prisma.CompanyAccessGrantUncheckedCreateNestedManyWithoutUserInput
+  managedMembers?: Prisma.SalesTeamMemberUncheckedCreateNestedManyWithoutManagerInput
+  managedTeam?: Prisma.SalesTeamUncheckedCreateNestedOneWithoutManagerInput
+  teamMemberships?: Prisma.SalesTeamMemberUncheckedCreateNestedManyWithoutMemberInput
+  marketingCampaigns?: Prisma.MarketingCampaignUncheckedCreateNestedManyWithoutCreatedByInput
   reviewedQuotationRevisions?: Prisma.QuotationRevisionUncheckedCreateNestedManyWithoutReviewedByInput
   quotationActivities?: Prisma.QuotationActivityUncheckedCreateNestedManyWithoutActorInput
   approvalRequests?: Prisma.QuotationApprovalUncheckedCreateNestedManyWithoutRequestedByInput
@@ -1299,6 +1827,12 @@ export type UserUpdateWithoutAccountsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   followUps?: Prisma.InquiryFollowUpUpdateManyWithoutAuthorNestedInput
+  ownedCompanies?: Prisma.CompanyUpdateManyWithoutOwnerNestedInput
+  companyGrants?: Prisma.CompanyAccessGrantUpdateManyWithoutUserNestedInput
+  managedMembers?: Prisma.SalesTeamMemberUpdateManyWithoutManagerNestedInput
+  managedTeam?: Prisma.SalesTeamUpdateOneWithoutManagerNestedInput
+  teamMemberships?: Prisma.SalesTeamMemberUpdateManyWithoutMemberNestedInput
+  marketingCampaigns?: Prisma.MarketingCampaignUpdateManyWithoutCreatedByNestedInput
   reviewedQuotationRevisions?: Prisma.QuotationRevisionUpdateManyWithoutReviewedByNestedInput
   quotationActivities?: Prisma.QuotationActivityUpdateManyWithoutActorNestedInput
   approvalRequests?: Prisma.QuotationApprovalUpdateManyWithoutRequestedByNestedInput
@@ -1320,6 +1854,508 @@ export type UserUncheckedUpdateWithoutAccountsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   followUps?: Prisma.InquiryFollowUpUncheckedUpdateManyWithoutAuthorNestedInput
+  ownedCompanies?: Prisma.CompanyUncheckedUpdateManyWithoutOwnerNestedInput
+  companyGrants?: Prisma.CompanyAccessGrantUncheckedUpdateManyWithoutUserNestedInput
+  managedMembers?: Prisma.SalesTeamMemberUncheckedUpdateManyWithoutManagerNestedInput
+  managedTeam?: Prisma.SalesTeamUncheckedUpdateOneWithoutManagerNestedInput
+  teamMemberships?: Prisma.SalesTeamMemberUncheckedUpdateManyWithoutMemberNestedInput
+  marketingCampaigns?: Prisma.MarketingCampaignUncheckedUpdateManyWithoutCreatedByNestedInput
+  reviewedQuotationRevisions?: Prisma.QuotationRevisionUncheckedUpdateManyWithoutReviewedByNestedInput
+  quotationActivities?: Prisma.QuotationActivityUncheckedUpdateManyWithoutActorNestedInput
+  approvalRequests?: Prisma.QuotationApprovalUncheckedUpdateManyWithoutRequestedByNestedInput
+  approvalDecisions?: Prisma.QuotationApprovalUncheckedUpdateManyWithoutReviewedByNestedInput
+}
+
+export type UserCreateWithoutManagedMembersInput = {
+  id: string
+  name: string
+  email: string
+  emailVerified?: boolean
+  image?: string | null
+  role?: string | null
+  quotationApprovalRole?: $Enums.QuotationApprovalRole | null
+  banned?: boolean | null
+  banReason?: string | null
+  banExpires?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
+  followUps?: Prisma.InquiryFollowUpCreateNestedManyWithoutAuthorInput
+  ownedCompanies?: Prisma.CompanyCreateNestedManyWithoutOwnerInput
+  companyGrants?: Prisma.CompanyAccessGrantCreateNestedManyWithoutUserInput
+  managedTeam?: Prisma.SalesTeamCreateNestedOneWithoutManagerInput
+  teamMemberships?: Prisma.SalesTeamMemberCreateNestedManyWithoutMemberInput
+  marketingCampaigns?: Prisma.MarketingCampaignCreateNestedManyWithoutCreatedByInput
+  reviewedQuotationRevisions?: Prisma.QuotationRevisionCreateNestedManyWithoutReviewedByInput
+  quotationActivities?: Prisma.QuotationActivityCreateNestedManyWithoutActorInput
+  approvalRequests?: Prisma.QuotationApprovalCreateNestedManyWithoutRequestedByInput
+  approvalDecisions?: Prisma.QuotationApprovalCreateNestedManyWithoutReviewedByInput
+}
+
+export type UserUncheckedCreateWithoutManagedMembersInput = {
+  id: string
+  name: string
+  email: string
+  emailVerified?: boolean
+  image?: string | null
+  role?: string | null
+  quotationApprovalRole?: $Enums.QuotationApprovalRole | null
+  banned?: boolean | null
+  banReason?: string | null
+  banExpires?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
+  followUps?: Prisma.InquiryFollowUpUncheckedCreateNestedManyWithoutAuthorInput
+  ownedCompanies?: Prisma.CompanyUncheckedCreateNestedManyWithoutOwnerInput
+  companyGrants?: Prisma.CompanyAccessGrantUncheckedCreateNestedManyWithoutUserInput
+  managedTeam?: Prisma.SalesTeamUncheckedCreateNestedOneWithoutManagerInput
+  teamMemberships?: Prisma.SalesTeamMemberUncheckedCreateNestedManyWithoutMemberInput
+  marketingCampaigns?: Prisma.MarketingCampaignUncheckedCreateNestedManyWithoutCreatedByInput
+  reviewedQuotationRevisions?: Prisma.QuotationRevisionUncheckedCreateNestedManyWithoutReviewedByInput
+  quotationActivities?: Prisma.QuotationActivityUncheckedCreateNestedManyWithoutActorInput
+  approvalRequests?: Prisma.QuotationApprovalUncheckedCreateNestedManyWithoutRequestedByInput
+  approvalDecisions?: Prisma.QuotationApprovalUncheckedCreateNestedManyWithoutReviewedByInput
+}
+
+export type UserCreateOrConnectWithoutManagedMembersInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutManagedMembersInput, Prisma.UserUncheckedCreateWithoutManagedMembersInput>
+}
+
+export type UserCreateWithoutTeamMembershipsInput = {
+  id: string
+  name: string
+  email: string
+  emailVerified?: boolean
+  image?: string | null
+  role?: string | null
+  quotationApprovalRole?: $Enums.QuotationApprovalRole | null
+  banned?: boolean | null
+  banReason?: string | null
+  banExpires?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
+  followUps?: Prisma.InquiryFollowUpCreateNestedManyWithoutAuthorInput
+  ownedCompanies?: Prisma.CompanyCreateNestedManyWithoutOwnerInput
+  companyGrants?: Prisma.CompanyAccessGrantCreateNestedManyWithoutUserInput
+  managedMembers?: Prisma.SalesTeamMemberCreateNestedManyWithoutManagerInput
+  managedTeam?: Prisma.SalesTeamCreateNestedOneWithoutManagerInput
+  marketingCampaigns?: Prisma.MarketingCampaignCreateNestedManyWithoutCreatedByInput
+  reviewedQuotationRevisions?: Prisma.QuotationRevisionCreateNestedManyWithoutReviewedByInput
+  quotationActivities?: Prisma.QuotationActivityCreateNestedManyWithoutActorInput
+  approvalRequests?: Prisma.QuotationApprovalCreateNestedManyWithoutRequestedByInput
+  approvalDecisions?: Prisma.QuotationApprovalCreateNestedManyWithoutReviewedByInput
+}
+
+export type UserUncheckedCreateWithoutTeamMembershipsInput = {
+  id: string
+  name: string
+  email: string
+  emailVerified?: boolean
+  image?: string | null
+  role?: string | null
+  quotationApprovalRole?: $Enums.QuotationApprovalRole | null
+  banned?: boolean | null
+  banReason?: string | null
+  banExpires?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
+  followUps?: Prisma.InquiryFollowUpUncheckedCreateNestedManyWithoutAuthorInput
+  ownedCompanies?: Prisma.CompanyUncheckedCreateNestedManyWithoutOwnerInput
+  companyGrants?: Prisma.CompanyAccessGrantUncheckedCreateNestedManyWithoutUserInput
+  managedMembers?: Prisma.SalesTeamMemberUncheckedCreateNestedManyWithoutManagerInput
+  managedTeam?: Prisma.SalesTeamUncheckedCreateNestedOneWithoutManagerInput
+  marketingCampaigns?: Prisma.MarketingCampaignUncheckedCreateNestedManyWithoutCreatedByInput
+  reviewedQuotationRevisions?: Prisma.QuotationRevisionUncheckedCreateNestedManyWithoutReviewedByInput
+  quotationActivities?: Prisma.QuotationActivityUncheckedCreateNestedManyWithoutActorInput
+  approvalRequests?: Prisma.QuotationApprovalUncheckedCreateNestedManyWithoutRequestedByInput
+  approvalDecisions?: Prisma.QuotationApprovalUncheckedCreateNestedManyWithoutReviewedByInput
+}
+
+export type UserCreateOrConnectWithoutTeamMembershipsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutTeamMembershipsInput, Prisma.UserUncheckedCreateWithoutTeamMembershipsInput>
+}
+
+export type UserUpsertWithoutManagedMembersInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutManagedMembersInput, Prisma.UserUncheckedUpdateWithoutManagedMembersInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutManagedMembersInput, Prisma.UserUncheckedCreateWithoutManagedMembersInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutManagedMembersInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutManagedMembersInput, Prisma.UserUncheckedUpdateWithoutManagedMembersInput>
+}
+
+export type UserUpdateWithoutManagedMembersInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quotationApprovalRole?: Prisma.NullableEnumQuotationApprovalRoleFieldUpdateOperationsInput | $Enums.QuotationApprovalRole | null
+  banned?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  banReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  banExpires?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
+  followUps?: Prisma.InquiryFollowUpUpdateManyWithoutAuthorNestedInput
+  ownedCompanies?: Prisma.CompanyUpdateManyWithoutOwnerNestedInput
+  companyGrants?: Prisma.CompanyAccessGrantUpdateManyWithoutUserNestedInput
+  managedTeam?: Prisma.SalesTeamUpdateOneWithoutManagerNestedInput
+  teamMemberships?: Prisma.SalesTeamMemberUpdateManyWithoutMemberNestedInput
+  marketingCampaigns?: Prisma.MarketingCampaignUpdateManyWithoutCreatedByNestedInput
+  reviewedQuotationRevisions?: Prisma.QuotationRevisionUpdateManyWithoutReviewedByNestedInput
+  quotationActivities?: Prisma.QuotationActivityUpdateManyWithoutActorNestedInput
+  approvalRequests?: Prisma.QuotationApprovalUpdateManyWithoutRequestedByNestedInput
+  approvalDecisions?: Prisma.QuotationApprovalUpdateManyWithoutReviewedByNestedInput
+}
+
+export type UserUncheckedUpdateWithoutManagedMembersInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quotationApprovalRole?: Prisma.NullableEnumQuotationApprovalRoleFieldUpdateOperationsInput | $Enums.QuotationApprovalRole | null
+  banned?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  banReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  banExpires?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
+  followUps?: Prisma.InquiryFollowUpUncheckedUpdateManyWithoutAuthorNestedInput
+  ownedCompanies?: Prisma.CompanyUncheckedUpdateManyWithoutOwnerNestedInput
+  companyGrants?: Prisma.CompanyAccessGrantUncheckedUpdateManyWithoutUserNestedInput
+  managedTeam?: Prisma.SalesTeamUncheckedUpdateOneWithoutManagerNestedInput
+  teamMemberships?: Prisma.SalesTeamMemberUncheckedUpdateManyWithoutMemberNestedInput
+  marketingCampaigns?: Prisma.MarketingCampaignUncheckedUpdateManyWithoutCreatedByNestedInput
+  reviewedQuotationRevisions?: Prisma.QuotationRevisionUncheckedUpdateManyWithoutReviewedByNestedInput
+  quotationActivities?: Prisma.QuotationActivityUncheckedUpdateManyWithoutActorNestedInput
+  approvalRequests?: Prisma.QuotationApprovalUncheckedUpdateManyWithoutRequestedByNestedInput
+  approvalDecisions?: Prisma.QuotationApprovalUncheckedUpdateManyWithoutReviewedByNestedInput
+}
+
+export type UserUpsertWithoutTeamMembershipsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutTeamMembershipsInput, Prisma.UserUncheckedUpdateWithoutTeamMembershipsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutTeamMembershipsInput, Prisma.UserUncheckedCreateWithoutTeamMembershipsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutTeamMembershipsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutTeamMembershipsInput, Prisma.UserUncheckedUpdateWithoutTeamMembershipsInput>
+}
+
+export type UserUpdateWithoutTeamMembershipsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quotationApprovalRole?: Prisma.NullableEnumQuotationApprovalRoleFieldUpdateOperationsInput | $Enums.QuotationApprovalRole | null
+  banned?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  banReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  banExpires?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
+  followUps?: Prisma.InquiryFollowUpUpdateManyWithoutAuthorNestedInput
+  ownedCompanies?: Prisma.CompanyUpdateManyWithoutOwnerNestedInput
+  companyGrants?: Prisma.CompanyAccessGrantUpdateManyWithoutUserNestedInput
+  managedMembers?: Prisma.SalesTeamMemberUpdateManyWithoutManagerNestedInput
+  managedTeam?: Prisma.SalesTeamUpdateOneWithoutManagerNestedInput
+  marketingCampaigns?: Prisma.MarketingCampaignUpdateManyWithoutCreatedByNestedInput
+  reviewedQuotationRevisions?: Prisma.QuotationRevisionUpdateManyWithoutReviewedByNestedInput
+  quotationActivities?: Prisma.QuotationActivityUpdateManyWithoutActorNestedInput
+  approvalRequests?: Prisma.QuotationApprovalUpdateManyWithoutRequestedByNestedInput
+  approvalDecisions?: Prisma.QuotationApprovalUpdateManyWithoutReviewedByNestedInput
+}
+
+export type UserUncheckedUpdateWithoutTeamMembershipsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quotationApprovalRole?: Prisma.NullableEnumQuotationApprovalRoleFieldUpdateOperationsInput | $Enums.QuotationApprovalRole | null
+  banned?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  banReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  banExpires?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
+  followUps?: Prisma.InquiryFollowUpUncheckedUpdateManyWithoutAuthorNestedInput
+  ownedCompanies?: Prisma.CompanyUncheckedUpdateManyWithoutOwnerNestedInput
+  companyGrants?: Prisma.CompanyAccessGrantUncheckedUpdateManyWithoutUserNestedInput
+  managedMembers?: Prisma.SalesTeamMemberUncheckedUpdateManyWithoutManagerNestedInput
+  managedTeam?: Prisma.SalesTeamUncheckedUpdateOneWithoutManagerNestedInput
+  marketingCampaigns?: Prisma.MarketingCampaignUncheckedUpdateManyWithoutCreatedByNestedInput
+  reviewedQuotationRevisions?: Prisma.QuotationRevisionUncheckedUpdateManyWithoutReviewedByNestedInput
+  quotationActivities?: Prisma.QuotationActivityUncheckedUpdateManyWithoutActorNestedInput
+  approvalRequests?: Prisma.QuotationApprovalUncheckedUpdateManyWithoutRequestedByNestedInput
+  approvalDecisions?: Prisma.QuotationApprovalUncheckedUpdateManyWithoutReviewedByNestedInput
+}
+
+export type UserCreateWithoutManagedTeamInput = {
+  id: string
+  name: string
+  email: string
+  emailVerified?: boolean
+  image?: string | null
+  role?: string | null
+  quotationApprovalRole?: $Enums.QuotationApprovalRole | null
+  banned?: boolean | null
+  banReason?: string | null
+  banExpires?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
+  followUps?: Prisma.InquiryFollowUpCreateNestedManyWithoutAuthorInput
+  ownedCompanies?: Prisma.CompanyCreateNestedManyWithoutOwnerInput
+  companyGrants?: Prisma.CompanyAccessGrantCreateNestedManyWithoutUserInput
+  managedMembers?: Prisma.SalesTeamMemberCreateNestedManyWithoutManagerInput
+  teamMemberships?: Prisma.SalesTeamMemberCreateNestedManyWithoutMemberInput
+  marketingCampaigns?: Prisma.MarketingCampaignCreateNestedManyWithoutCreatedByInput
+  reviewedQuotationRevisions?: Prisma.QuotationRevisionCreateNestedManyWithoutReviewedByInput
+  quotationActivities?: Prisma.QuotationActivityCreateNestedManyWithoutActorInput
+  approvalRequests?: Prisma.QuotationApprovalCreateNestedManyWithoutRequestedByInput
+  approvalDecisions?: Prisma.QuotationApprovalCreateNestedManyWithoutReviewedByInput
+}
+
+export type UserUncheckedCreateWithoutManagedTeamInput = {
+  id: string
+  name: string
+  email: string
+  emailVerified?: boolean
+  image?: string | null
+  role?: string | null
+  quotationApprovalRole?: $Enums.QuotationApprovalRole | null
+  banned?: boolean | null
+  banReason?: string | null
+  banExpires?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
+  followUps?: Prisma.InquiryFollowUpUncheckedCreateNestedManyWithoutAuthorInput
+  ownedCompanies?: Prisma.CompanyUncheckedCreateNestedManyWithoutOwnerInput
+  companyGrants?: Prisma.CompanyAccessGrantUncheckedCreateNestedManyWithoutUserInput
+  managedMembers?: Prisma.SalesTeamMemberUncheckedCreateNestedManyWithoutManagerInput
+  teamMemberships?: Prisma.SalesTeamMemberUncheckedCreateNestedManyWithoutMemberInput
+  marketingCampaigns?: Prisma.MarketingCampaignUncheckedCreateNestedManyWithoutCreatedByInput
+  reviewedQuotationRevisions?: Prisma.QuotationRevisionUncheckedCreateNestedManyWithoutReviewedByInput
+  quotationActivities?: Prisma.QuotationActivityUncheckedCreateNestedManyWithoutActorInput
+  approvalRequests?: Prisma.QuotationApprovalUncheckedCreateNestedManyWithoutRequestedByInput
+  approvalDecisions?: Prisma.QuotationApprovalUncheckedCreateNestedManyWithoutReviewedByInput
+}
+
+export type UserCreateOrConnectWithoutManagedTeamInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutManagedTeamInput, Prisma.UserUncheckedCreateWithoutManagedTeamInput>
+}
+
+export type UserUpsertWithoutManagedTeamInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutManagedTeamInput, Prisma.UserUncheckedUpdateWithoutManagedTeamInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutManagedTeamInput, Prisma.UserUncheckedCreateWithoutManagedTeamInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutManagedTeamInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutManagedTeamInput, Prisma.UserUncheckedUpdateWithoutManagedTeamInput>
+}
+
+export type UserUpdateWithoutManagedTeamInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quotationApprovalRole?: Prisma.NullableEnumQuotationApprovalRoleFieldUpdateOperationsInput | $Enums.QuotationApprovalRole | null
+  banned?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  banReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  banExpires?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
+  followUps?: Prisma.InquiryFollowUpUpdateManyWithoutAuthorNestedInput
+  ownedCompanies?: Prisma.CompanyUpdateManyWithoutOwnerNestedInput
+  companyGrants?: Prisma.CompanyAccessGrantUpdateManyWithoutUserNestedInput
+  managedMembers?: Prisma.SalesTeamMemberUpdateManyWithoutManagerNestedInput
+  teamMemberships?: Prisma.SalesTeamMemberUpdateManyWithoutMemberNestedInput
+  marketingCampaigns?: Prisma.MarketingCampaignUpdateManyWithoutCreatedByNestedInput
+  reviewedQuotationRevisions?: Prisma.QuotationRevisionUpdateManyWithoutReviewedByNestedInput
+  quotationActivities?: Prisma.QuotationActivityUpdateManyWithoutActorNestedInput
+  approvalRequests?: Prisma.QuotationApprovalUpdateManyWithoutRequestedByNestedInput
+  approvalDecisions?: Prisma.QuotationApprovalUpdateManyWithoutReviewedByNestedInput
+}
+
+export type UserUncheckedUpdateWithoutManagedTeamInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quotationApprovalRole?: Prisma.NullableEnumQuotationApprovalRoleFieldUpdateOperationsInput | $Enums.QuotationApprovalRole | null
+  banned?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  banReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  banExpires?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
+  followUps?: Prisma.InquiryFollowUpUncheckedUpdateManyWithoutAuthorNestedInput
+  ownedCompanies?: Prisma.CompanyUncheckedUpdateManyWithoutOwnerNestedInput
+  companyGrants?: Prisma.CompanyAccessGrantUncheckedUpdateManyWithoutUserNestedInput
+  managedMembers?: Prisma.SalesTeamMemberUncheckedUpdateManyWithoutManagerNestedInput
+  teamMemberships?: Prisma.SalesTeamMemberUncheckedUpdateManyWithoutMemberNestedInput
+  marketingCampaigns?: Prisma.MarketingCampaignUncheckedUpdateManyWithoutCreatedByNestedInput
+  reviewedQuotationRevisions?: Prisma.QuotationRevisionUncheckedUpdateManyWithoutReviewedByNestedInput
+  quotationActivities?: Prisma.QuotationActivityUncheckedUpdateManyWithoutActorNestedInput
+  approvalRequests?: Prisma.QuotationApprovalUncheckedUpdateManyWithoutRequestedByNestedInput
+  approvalDecisions?: Prisma.QuotationApprovalUncheckedUpdateManyWithoutReviewedByNestedInput
+}
+
+export type UserCreateWithoutCompanyGrantsInput = {
+  id: string
+  name: string
+  email: string
+  emailVerified?: boolean
+  image?: string | null
+  role?: string | null
+  quotationApprovalRole?: $Enums.QuotationApprovalRole | null
+  banned?: boolean | null
+  banReason?: string | null
+  banExpires?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
+  followUps?: Prisma.InquiryFollowUpCreateNestedManyWithoutAuthorInput
+  ownedCompanies?: Prisma.CompanyCreateNestedManyWithoutOwnerInput
+  managedMembers?: Prisma.SalesTeamMemberCreateNestedManyWithoutManagerInput
+  managedTeam?: Prisma.SalesTeamCreateNestedOneWithoutManagerInput
+  teamMemberships?: Prisma.SalesTeamMemberCreateNestedManyWithoutMemberInput
+  marketingCampaigns?: Prisma.MarketingCampaignCreateNestedManyWithoutCreatedByInput
+  reviewedQuotationRevisions?: Prisma.QuotationRevisionCreateNestedManyWithoutReviewedByInput
+  quotationActivities?: Prisma.QuotationActivityCreateNestedManyWithoutActorInput
+  approvalRequests?: Prisma.QuotationApprovalCreateNestedManyWithoutRequestedByInput
+  approvalDecisions?: Prisma.QuotationApprovalCreateNestedManyWithoutReviewedByInput
+}
+
+export type UserUncheckedCreateWithoutCompanyGrantsInput = {
+  id: string
+  name: string
+  email: string
+  emailVerified?: boolean
+  image?: string | null
+  role?: string | null
+  quotationApprovalRole?: $Enums.QuotationApprovalRole | null
+  banned?: boolean | null
+  banReason?: string | null
+  banExpires?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
+  followUps?: Prisma.InquiryFollowUpUncheckedCreateNestedManyWithoutAuthorInput
+  ownedCompanies?: Prisma.CompanyUncheckedCreateNestedManyWithoutOwnerInput
+  managedMembers?: Prisma.SalesTeamMemberUncheckedCreateNestedManyWithoutManagerInput
+  managedTeam?: Prisma.SalesTeamUncheckedCreateNestedOneWithoutManagerInput
+  teamMemberships?: Prisma.SalesTeamMemberUncheckedCreateNestedManyWithoutMemberInput
+  marketingCampaigns?: Prisma.MarketingCampaignUncheckedCreateNestedManyWithoutCreatedByInput
+  reviewedQuotationRevisions?: Prisma.QuotationRevisionUncheckedCreateNestedManyWithoutReviewedByInput
+  quotationActivities?: Prisma.QuotationActivityUncheckedCreateNestedManyWithoutActorInput
+  approvalRequests?: Prisma.QuotationApprovalUncheckedCreateNestedManyWithoutRequestedByInput
+  approvalDecisions?: Prisma.QuotationApprovalUncheckedCreateNestedManyWithoutReviewedByInput
+}
+
+export type UserCreateOrConnectWithoutCompanyGrantsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutCompanyGrantsInput, Prisma.UserUncheckedCreateWithoutCompanyGrantsInput>
+}
+
+export type UserUpsertWithoutCompanyGrantsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutCompanyGrantsInput, Prisma.UserUncheckedUpdateWithoutCompanyGrantsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutCompanyGrantsInput, Prisma.UserUncheckedCreateWithoutCompanyGrantsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutCompanyGrantsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutCompanyGrantsInput, Prisma.UserUncheckedUpdateWithoutCompanyGrantsInput>
+}
+
+export type UserUpdateWithoutCompanyGrantsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quotationApprovalRole?: Prisma.NullableEnumQuotationApprovalRoleFieldUpdateOperationsInput | $Enums.QuotationApprovalRole | null
+  banned?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  banReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  banExpires?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
+  followUps?: Prisma.InquiryFollowUpUpdateManyWithoutAuthorNestedInput
+  ownedCompanies?: Prisma.CompanyUpdateManyWithoutOwnerNestedInput
+  managedMembers?: Prisma.SalesTeamMemberUpdateManyWithoutManagerNestedInput
+  managedTeam?: Prisma.SalesTeamUpdateOneWithoutManagerNestedInput
+  teamMemberships?: Prisma.SalesTeamMemberUpdateManyWithoutMemberNestedInput
+  marketingCampaigns?: Prisma.MarketingCampaignUpdateManyWithoutCreatedByNestedInput
+  reviewedQuotationRevisions?: Prisma.QuotationRevisionUpdateManyWithoutReviewedByNestedInput
+  quotationActivities?: Prisma.QuotationActivityUpdateManyWithoutActorNestedInput
+  approvalRequests?: Prisma.QuotationApprovalUpdateManyWithoutRequestedByNestedInput
+  approvalDecisions?: Prisma.QuotationApprovalUpdateManyWithoutReviewedByNestedInput
+}
+
+export type UserUncheckedUpdateWithoutCompanyGrantsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quotationApprovalRole?: Prisma.NullableEnumQuotationApprovalRoleFieldUpdateOperationsInput | $Enums.QuotationApprovalRole | null
+  banned?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  banReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  banExpires?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
+  followUps?: Prisma.InquiryFollowUpUncheckedUpdateManyWithoutAuthorNestedInput
+  ownedCompanies?: Prisma.CompanyUncheckedUpdateManyWithoutOwnerNestedInput
+  managedMembers?: Prisma.SalesTeamMemberUncheckedUpdateManyWithoutManagerNestedInput
+  managedTeam?: Prisma.SalesTeamUncheckedUpdateOneWithoutManagerNestedInput
+  teamMemberships?: Prisma.SalesTeamMemberUncheckedUpdateManyWithoutMemberNestedInput
+  marketingCampaigns?: Prisma.MarketingCampaignUncheckedUpdateManyWithoutCreatedByNestedInput
   reviewedQuotationRevisions?: Prisma.QuotationRevisionUncheckedUpdateManyWithoutReviewedByNestedInput
   quotationActivities?: Prisma.QuotationActivityUncheckedUpdateManyWithoutActorNestedInput
   approvalRequests?: Prisma.QuotationApprovalUncheckedUpdateManyWithoutRequestedByNestedInput
@@ -1335,6 +2371,11 @@ export type UserCountOutputType = {
   sessions: number
   accounts: number
   followUps: number
+  ownedCompanies: number
+  companyGrants: number
+  managedMembers: number
+  teamMemberships: number
+  marketingCampaigns: number
   reviewedQuotationRevisions: number
   quotationActivities: number
   approvalRequests: number
@@ -1345,6 +2386,11 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   sessions?: boolean | UserCountOutputTypeCountSessionsArgs
   accounts?: boolean | UserCountOutputTypeCountAccountsArgs
   followUps?: boolean | UserCountOutputTypeCountFollowUpsArgs
+  ownedCompanies?: boolean | UserCountOutputTypeCountOwnedCompaniesArgs
+  companyGrants?: boolean | UserCountOutputTypeCountCompanyGrantsArgs
+  managedMembers?: boolean | UserCountOutputTypeCountManagedMembersArgs
+  teamMemberships?: boolean | UserCountOutputTypeCountTeamMembershipsArgs
+  marketingCampaigns?: boolean | UserCountOutputTypeCountMarketingCampaignsArgs
   reviewedQuotationRevisions?: boolean | UserCountOutputTypeCountReviewedQuotationRevisionsArgs
   quotationActivities?: boolean | UserCountOutputTypeCountQuotationActivitiesArgs
   approvalRequests?: boolean | UserCountOutputTypeCountApprovalRequestsArgs
@@ -1380,6 +2426,41 @@ export type UserCountOutputTypeCountAccountsArgs<ExtArgs extends runtime.Types.E
  */
 export type UserCountOutputTypeCountFollowUpsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.InquiryFollowUpWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountOwnedCompaniesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.CompanyWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountCompanyGrantsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.CompanyAccessGrantWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountManagedMembersArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.SalesTeamMemberWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountTeamMembershipsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.SalesTeamMemberWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountMarketingCampaignsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.MarketingCampaignWhereInput
 }
 
 /**
@@ -1427,6 +2508,12 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   sessions?: boolean | Prisma.User$sessionsArgs<ExtArgs>
   accounts?: boolean | Prisma.User$accountsArgs<ExtArgs>
   followUps?: boolean | Prisma.User$followUpsArgs<ExtArgs>
+  ownedCompanies?: boolean | Prisma.User$ownedCompaniesArgs<ExtArgs>
+  companyGrants?: boolean | Prisma.User$companyGrantsArgs<ExtArgs>
+  managedMembers?: boolean | Prisma.User$managedMembersArgs<ExtArgs>
+  managedTeam?: boolean | Prisma.User$managedTeamArgs<ExtArgs>
+  teamMemberships?: boolean | Prisma.User$teamMembershipsArgs<ExtArgs>
+  marketingCampaigns?: boolean | Prisma.User$marketingCampaignsArgs<ExtArgs>
   reviewedQuotationRevisions?: boolean | Prisma.User$reviewedQuotationRevisionsArgs<ExtArgs>
   quotationActivities?: boolean | Prisma.User$quotationActivitiesArgs<ExtArgs>
   approvalRequests?: boolean | Prisma.User$approvalRequestsArgs<ExtArgs>
@@ -1484,6 +2571,12 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   sessions?: boolean | Prisma.User$sessionsArgs<ExtArgs>
   accounts?: boolean | Prisma.User$accountsArgs<ExtArgs>
   followUps?: boolean | Prisma.User$followUpsArgs<ExtArgs>
+  ownedCompanies?: boolean | Prisma.User$ownedCompaniesArgs<ExtArgs>
+  companyGrants?: boolean | Prisma.User$companyGrantsArgs<ExtArgs>
+  managedMembers?: boolean | Prisma.User$managedMembersArgs<ExtArgs>
+  managedTeam?: boolean | Prisma.User$managedTeamArgs<ExtArgs>
+  teamMemberships?: boolean | Prisma.User$teamMembershipsArgs<ExtArgs>
+  marketingCampaigns?: boolean | Prisma.User$marketingCampaignsArgs<ExtArgs>
   reviewedQuotationRevisions?: boolean | Prisma.User$reviewedQuotationRevisionsArgs<ExtArgs>
   quotationActivities?: boolean | Prisma.User$quotationActivitiesArgs<ExtArgs>
   approvalRequests?: boolean | Prisma.User$approvalRequestsArgs<ExtArgs>
@@ -1499,6 +2592,12 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     sessions: Prisma.$SessionPayload<ExtArgs>[]
     accounts: Prisma.$AccountPayload<ExtArgs>[]
     followUps: Prisma.$InquiryFollowUpPayload<ExtArgs>[]
+    ownedCompanies: Prisma.$CompanyPayload<ExtArgs>[]
+    companyGrants: Prisma.$CompanyAccessGrantPayload<ExtArgs>[]
+    managedMembers: Prisma.$SalesTeamMemberPayload<ExtArgs>[]
+    managedTeam: Prisma.$SalesTeamPayload<ExtArgs> | null
+    teamMemberships: Prisma.$SalesTeamMemberPayload<ExtArgs>[]
+    marketingCampaigns: Prisma.$MarketingCampaignPayload<ExtArgs>[]
     reviewedQuotationRevisions: Prisma.$QuotationRevisionPayload<ExtArgs>[]
     quotationActivities: Prisma.$QuotationActivityPayload<ExtArgs>[]
     approvalRequests: Prisma.$QuotationApprovalPayload<ExtArgs>[]
@@ -1914,6 +3013,12 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   sessions<T extends Prisma.User$sessionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$sessionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SessionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   accounts<T extends Prisma.User$accountsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$accountsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AccountPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   followUps<T extends Prisma.User$followUpsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$followUpsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InquiryFollowUpPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  ownedCompanies<T extends Prisma.User$ownedCompaniesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$ownedCompaniesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CompanyPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  companyGrants<T extends Prisma.User$companyGrantsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$companyGrantsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CompanyAccessGrantPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  managedMembers<T extends Prisma.User$managedMembersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$managedMembersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SalesTeamMemberPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  managedTeam<T extends Prisma.User$managedTeamArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$managedTeamArgs<ExtArgs>>): Prisma.Prisma__SalesTeamClient<runtime.Types.Result.GetResult<Prisma.$SalesTeamPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  teamMemberships<T extends Prisma.User$teamMembershipsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$teamMembershipsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SalesTeamMemberPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  marketingCampaigns<T extends Prisma.User$marketingCampaignsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$marketingCampaignsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MarketingCampaignPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   reviewedQuotationRevisions<T extends Prisma.User$reviewedQuotationRevisionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$reviewedQuotationRevisionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$QuotationRevisionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   quotationActivities<T extends Prisma.User$quotationActivitiesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$quotationActivitiesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$QuotationActivityPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   approvalRequests<T extends Prisma.User$approvalRequestsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$approvalRequestsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$QuotationApprovalPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -2421,6 +3526,145 @@ export type User$followUpsArgs<ExtArgs extends runtime.Types.Extensions.Internal
   take?: number
   skip?: number
   distinct?: Prisma.InquiryFollowUpScalarFieldEnum | Prisma.InquiryFollowUpScalarFieldEnum[]
+}
+
+/**
+ * User.ownedCompanies
+ */
+export type User$ownedCompaniesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Company
+   */
+  select?: Prisma.CompanySelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Company
+   */
+  omit?: Prisma.CompanyOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CompanyInclude<ExtArgs> | null
+  where?: Prisma.CompanyWhereInput
+  orderBy?: Prisma.CompanyOrderByWithRelationInput | Prisma.CompanyOrderByWithRelationInput[]
+  cursor?: Prisma.CompanyWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.CompanyScalarFieldEnum | Prisma.CompanyScalarFieldEnum[]
+}
+
+/**
+ * User.companyGrants
+ */
+export type User$companyGrantsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the CompanyAccessGrant
+   */
+  select?: Prisma.CompanyAccessGrantSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the CompanyAccessGrant
+   */
+  omit?: Prisma.CompanyAccessGrantOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CompanyAccessGrantInclude<ExtArgs> | null
+  where?: Prisma.CompanyAccessGrantWhereInput
+  orderBy?: Prisma.CompanyAccessGrantOrderByWithRelationInput | Prisma.CompanyAccessGrantOrderByWithRelationInput[]
+  cursor?: Prisma.CompanyAccessGrantWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.CompanyAccessGrantScalarFieldEnum | Prisma.CompanyAccessGrantScalarFieldEnum[]
+}
+
+/**
+ * User.managedMembers
+ */
+export type User$managedMembersArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the SalesTeamMember
+   */
+  select?: Prisma.SalesTeamMemberSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the SalesTeamMember
+   */
+  omit?: Prisma.SalesTeamMemberOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SalesTeamMemberInclude<ExtArgs> | null
+  where?: Prisma.SalesTeamMemberWhereInput
+  orderBy?: Prisma.SalesTeamMemberOrderByWithRelationInput | Prisma.SalesTeamMemberOrderByWithRelationInput[]
+  cursor?: Prisma.SalesTeamMemberWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.SalesTeamMemberScalarFieldEnum | Prisma.SalesTeamMemberScalarFieldEnum[]
+}
+
+/**
+ * User.managedTeam
+ */
+export type User$managedTeamArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the SalesTeam
+   */
+  select?: Prisma.SalesTeamSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the SalesTeam
+   */
+  omit?: Prisma.SalesTeamOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SalesTeamInclude<ExtArgs> | null
+  where?: Prisma.SalesTeamWhereInput
+}
+
+/**
+ * User.teamMemberships
+ */
+export type User$teamMembershipsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the SalesTeamMember
+   */
+  select?: Prisma.SalesTeamMemberSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the SalesTeamMember
+   */
+  omit?: Prisma.SalesTeamMemberOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SalesTeamMemberInclude<ExtArgs> | null
+  where?: Prisma.SalesTeamMemberWhereInput
+  orderBy?: Prisma.SalesTeamMemberOrderByWithRelationInput | Prisma.SalesTeamMemberOrderByWithRelationInput[]
+  cursor?: Prisma.SalesTeamMemberWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.SalesTeamMemberScalarFieldEnum | Prisma.SalesTeamMemberScalarFieldEnum[]
+}
+
+/**
+ * User.marketingCampaigns
+ */
+export type User$marketingCampaignsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the MarketingCampaign
+   */
+  select?: Prisma.MarketingCampaignSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the MarketingCampaign
+   */
+  omit?: Prisma.MarketingCampaignOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.MarketingCampaignInclude<ExtArgs> | null
+  where?: Prisma.MarketingCampaignWhereInput
+  orderBy?: Prisma.MarketingCampaignOrderByWithRelationInput | Prisma.MarketingCampaignOrderByWithRelationInput[]
+  cursor?: Prisma.MarketingCampaignWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.MarketingCampaignScalarFieldEnum | Prisma.MarketingCampaignScalarFieldEnum[]
 }
 
 /**

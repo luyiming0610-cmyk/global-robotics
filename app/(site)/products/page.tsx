@@ -1,12 +1,19 @@
+﻿import { LocalizedElement as FinalUiElement, LocalizedOption as FinalUiOption, T as FinalUiText } from "@/components/i18n/LanguageProvider";
+import { T as UiText } from "@/components/i18n/LanguageProvider";
+import { T } from "@/components/i18n/LanguageProvider";
 
 import { publicMetadata, privateRobots } from "@/lib/site-seo";
 import { Suspense } from "react";
 import Link from "next/link";
 
-import { prisma } from "@/lib/prisma";
+import { searchCatalog, type CatalogSort, type CatalogFilters } from "@/lib/catalog-search";
 import { requirePermission } from "@/lib/require-admin";
 import { PRODUCT_CATEGORIES } from "@/types/product";
 import ProductArtwork from "@/components/products/ProductArtwork";
+import AddToInquiry from "@/components/products/AddToInquiry";
+import CatalogFilterDrawer from "@/components/products/CatalogFilterDrawer";
+import { prisma } from "@/lib/prisma";
+import { normalizeAttributeNumber } from "@/lib/product-attributes";
 
 export async function generateMetadata({ searchParams }: PageProps) {
   const params = await searchParams;
@@ -19,15 +26,11 @@ type PageProps = {
     q?: string;
     category?: string;
     preview?: string;
-  }>;
+    page?: string;
+    sort?: string;
+    payloadMin?: string; payloadMax?: string; reachMin?: string; reachMax?: string; repeatabilityMin?: string; repeatabilityMax?: string; market?: string; application?: string;
+  } & Record<string,string|undefined>>;
 };
-
-function normalize(value: string): string {
-  return value
-    .normalize("NFKC")
-    .toLowerCase()
-    .replace(/[\s\p{P}\p{S}]+/gu, "");
-}
 
 function categoryLabel(slug: string): string {
   return (
@@ -41,10 +44,16 @@ function catalogUrl({
   q = "",
   category = "",
   preview = false,
+  page = 1,
+  sort = "featured",
+  filters = {},
 }: {
   q?: string;
   category?: string;
   preview?: boolean;
+  page?: number;
+  sort?: CatalogSort;
+  filters?: CatalogFilters;
 }): string {
   const params = new URLSearchParams();
 
@@ -59,6 +68,10 @@ function catalogUrl({
   if (preview) {
     params.set("preview", "1");
   }
+  if (page > 1) params.set("page", String(page));
+  if (sort !== "featured") params.set("sort", sort);
+  for (const [key,value] of Object.entries(filters)) if (key!=="attributes" && value !== undefined && value !== "") params.set(key,String(value));
+  for(const attribute of filters.attributes??[]){if(attribute.min!==undefined)params.set(`attr-${attribute.id}-min`,attribute.min);if(attribute.max!==undefined)params.set(`attr-${attribute.id}-max`,attribute.max);if(attribute.value!==undefined)params.set(`attr-${attribute.id}`,attribute.value);}
 
   const suffix = params.toString();
 
@@ -95,87 +108,41 @@ async function CatalogContent({
     ? requestedCategory
     : "";
 
-  const databaseProducts =
-    await prisma.product.findMany({
-      where: preview
-        ? {}
-        : {
-            isPublished: true,
-            isDemo: false,
-          },
-
-      select: { id:true, name:true, slug:true, modelCode:true, category:true, shortDescription:true,
-        imageUrl:true, featured:true, isPublished:true, isDemo:true, description:Boolean(q),
-        applications:Boolean(q), specifications:true, technicalAttributes:Boolean(q) },
-      orderBy: [
-        { featured: "desc" },
-        { createdAt: "desc" },
-      ],
-
-    });
-
-  const normalizedQuery = normalize(q);
-
-  const products = databaseProducts.filter(
-    (product) => {
-      if (
-        category &&
-        product.category !== category
-      ) {
-        return false;
-      }
-
-      if (!normalizedQuery) {
-        return true;
-      }
-
-      const searchableText = [
-        product.name,
-        product.modelCode,
-        product.slug,
-        categoryLabel(product.category),
-        product.shortDescription ?? "",
-        product.description ?? "",
-        JSON.stringify(
-          product.applications ?? []
-        ),
-        JSON.stringify(
-          product.specifications ?? []
-        ),
-        JSON.stringify(
-          product.technicalAttributes ?? []
-        ),
-      ].join(" ");
-
-      return normalize(
-        searchableText
-      ).includes(normalizedQuery);
-    }
-  );
-
-  const categoryCounts = new Map<string,number>();
-  for (const product of databaseProducts) {
-    categoryCounts.set(product.category, (categoryCounts.get(product.category) ?? 0) + 1);
+  const sort: CatalogSort = params.sort === "name" || params.sort === "newest" ? params.sort : "featured";
+  const requestedPage = typeof params.page === "string" && /^\d{1,9}$/.test(params.page) ? Number(params.page) : 1;
+  const metricKeys = ["payloadMin","payloadMax","reachMin","reachMax","repeatabilityMin","repeatabilityMax"] as const;
+  const filters: CatalogFilters = {};
+  for (const key of metricKeys) { const value=params[key]; if (value) { if (!/^\d{1,7}(?:\.\d{1,6})?$/.test(value) || Number(value)<=0 || Number(value)>1000000) return <main className="p-8"><p role="alert"><UiText k={"Invalid filter value."} /></p><Link href="/products"><UiText k={"Reset filters"} /></Link></main>; filters[key]=Number(value); } }
+  if (params.market && !/^[A-Za-z]{2}$/.test(params.market) || (params.application?.length ?? 0)>100 || (filters.payloadMin && filters.payloadMax && filters.payloadMin>filters.payloadMax) || (filters.reachMin && filters.reachMax && filters.reachMin>filters.reachMax) || (filters.repeatabilityMin && filters.repeatabilityMax && filters.repeatabilityMin>filters.repeatabilityMax)) return <main className="p-8"><p role="alert"><UiText k={"Invalid filter range."} /></p><Link href="/products"><UiText k={"Reset filters"} /></Link></main>;
+  if (params.market) filters.market=params.market.toUpperCase(); if (params.application?.trim()) filters.application=params.application.trim();
+  const definitions=category?await prisma.productAttributeDefinition.findMany({where:{category,filterable:true},orderBy:{key:"asc"},take:20}):[];
+  const allowed=new Set(definitions.flatMap(def=>def.kind==="NUMBER"?[`attr-${def.id}-min`,`attr-${def.id}-max`]:[`attr-${def.id}`]));
+  if(Object.keys(params).some(key=>key.startsWith("attr-")&&!allowed.has(key)))return <main className="p-8"><p role="alert"><UiText k={"Invalid attribute filter."} /></p><Link href="/products"><UiText k={"Reset filters"} /></Link></main>;
+  filters.attributes=[];
+  for(const def of definitions){
+    if(def.kind==="NUMBER"){const rawMin=params[`attr-${def.id}-min`],rawMax=params[`attr-${def.id}-max`];const min=rawMin?normalizeAttributeNumber(rawMin,def.standardUnit,def.standardUnit,[def.standardUnit]):null,max=rawMax?normalizeAttributeNumber(rawMax,def.standardUnit,def.standardUnit,[def.standardUnit]):null;if((rawMin&&!min)||(rawMax&&!max)||(min!==null&&max!==null&&Number(min)>Number(max)))return <main className="p-8"><p role="alert"><UiText k={"Invalid attribute range."} /></p><Link href="/products"><UiText k={"Reset filters"} /></Link></main>;if(min!==null||max!==null)filters.attributes.push({id:def.id,kind:"NUMBER",...(min!==null?{min}:{}),...(max!==null?{max}:{})});}
+    else {const value=params[`attr-${def.id}`]?.trim();if(!value)continue;if(value.length>200||(def.kind==="BOOLEAN"&&!['true','false'].includes(value))||(def.kind==="ENUM"&&(!Array.isArray(def.options)||!def.options.includes(value)))||!["TEXT","ENUM","BOOLEAN"].includes(def.kind))return <main className="p-8"><p role="alert"><UiText k={"Invalid attribute value."} /></p><Link href="/products"><UiText k={"Reset filters"} /></Link></main>;filters.attributes.push({id:def.id,kind:def.kind as "TEXT"|"ENUM"|"BOOLEAN",value});}
   }
+  if(!filters.attributes.length)delete filters.attributes;
+  const { products, total, page, pageCount, categoryCounts, allCount } = await searchCatalog({ query: q, category, preview, page: requestedPage, sort, filters });
 
   return (
-    <main className="min-h-screen bg-[#F7F9FC]">
+    <main className="min-h-screen bg-[#F5F8FC]">
       <header className="border-b border-slate-200 bg-white">
-        <h1 className="mx-auto max-w-7xl px-5 py-9 text-4xl font-bold text-[#102A43] sm:px-6">Product Catalog</h1>
+        <h1 className="mx-auto max-w-7xl px-5 py-9 text-4xl font-bold text-[#102A43] sm:px-6"><T k="Product Catalog" /></h1>
       </header>
 
       <section className="mx-auto max-w-7xl px-5 py-10 sm:px-6 lg:py-14">
+        {!preview && <Link href="/product-selection" className="mb-6 inline-block font-semibold text-blue-700 hover:text-blue-900"><UiText k={"Find products by requirements →"} /></Link>}
         {preview && (
           <div className="mb-8 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-amber-200 bg-amber-50 p-5">
             <div>
               <p className="text-sm font-bold text-amber-900">
-                Administrator Preview
+                <UiText k={"Administrator Preview"} />
               </p>
 
               <p className="mt-2 text-xs leading-6 text-amber-800">
-                Draft and demonstration products
-                are visible here for internal review.
-                They remain hidden from public visitors.
+                <UiText k={"Draft and demonstration products are visible here for internal review. They remain hidden from public visitors."} />
               </p>
             </div>
 
@@ -183,7 +150,7 @@ async function CatalogContent({
               href="/admin/products"
               className="text-sm font-bold text-amber-900 underline"
             >
-              Manage Products →
+              <UiText k={"Manage Products →"} />
             </Link>
           </div>
         )}
@@ -194,11 +161,11 @@ async function CatalogContent({
             <div className="rounded-2xl border border-slate-200 bg-white p-5">
               <div className="flex items-center justify-between">
                 <h2 className="text-sm font-bold uppercase tracking-wider text-[#102A43]">
-                  Categories
+                  <UiText k={"Categories"} />
                 </h2>
               </div>
 
-              <nav
+              <FinalUiElement as="nav" i18nFields={["aria-label"]}
                 aria-label="Product categories"
                 className="mt-5 flex flex-wrap gap-2 lg:flex-col"
               >
@@ -206,6 +173,8 @@ async function CatalogContent({
                   href={catalogUrl({
                     q,
                     preview,
+                    sort,
+                    filters: {...filters,attributes:undefined},
                   })}
                   aria-current={
                     !category
@@ -223,9 +192,9 @@ async function CatalogContent({
                       : "#102A43",
                   }}
                 >
-                  <span>All Products</span>
+                  <span><UiText k={"All Products"} /></span>
                   <span>
-                    {databaseProducts.length}
+                    {allCount}
                   </span>
                 </Link>
 
@@ -241,6 +210,8 @@ async function CatalogContent({
                           q,
                           category: item.slug,
                           preview,
+                          sort,
+                          filters: selected ? filters : {...filters,attributes:undefined},
                         })}
                         aria-current={
                           selected
@@ -269,23 +240,23 @@ async function CatalogContent({
                     );
                   }
                 )}
-              </nav>
+              </FinalUiElement>
             </div>
 
             <div className="mt-5 rounded-2xl bg-[#102A43] p-6 text-white">
               <p className="text-xs font-bold uppercase tracking-wider text-blue-300">
-                CUSTOM APPLICATION
+                <UiText k={"CUSTOM APPLICATION"} />
               </p>
 
               <h3 className="mt-4 text-xl font-bold text-white">
-                Not Sure Which Product Fits?
+                <UiText k={"Not Sure Which Product Fits?"} />
               </h3>
 
               <Link
                 href="/solutions"
                 className="mt-6 inline-flex text-sm font-bold text-blue-200 hover:text-white"
               >
-                Automation solutions →
+                <UiText k={"Automation solutions →"} />
               </Link>
             </div>
           </aside>
@@ -318,10 +289,10 @@ async function CatalogContent({
                 htmlFor="product-search"
                 className="sr-only"
               >
-                Search the catalog
+                <UiText k={"Search the catalog"} />
               </label>
 
-              <input
+              <FinalUiElement as="input" i18nFields={["placeholder"]}
                 id="product-search"
                 type="search"
                 name="q"
@@ -331,6 +302,13 @@ async function CatalogContent({
                 className="min-w-0 flex-1 rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-[#102A43] outline-none focus:border-blue-500"
               />
 
+              <label className="sr-only" htmlFor="catalog-sort"><UiText k={"Sort products"} /></label>
+              <select id="catalog-sort" name="sort" defaultValue={sort} className="rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm text-[#102A43]">
+                <FinalUiOption value="featured" labelText={"Featured"} /><FinalUiOption value="name" labelText={"Name"} /><FinalUiOption value="newest" labelText={"Newest"} />
+              </select>
+
+              <CatalogFilterDrawer clearHref={catalogUrl({ q, category, preview, sort })} count={Object.entries(filters).filter(([key,value]) => key !== "attributes" && value !== undefined && value !== "").length + (filters.attributes?.length ?? 0)}><div className="grid gap-3">{([["payloadMin","Minimum payload (kg)"],["payloadMax","Maximum payload (kg)"],["reachMin","Minimum reach (mm)"],["reachMax","Maximum reach (mm)"],["repeatabilityMin","Minimum repeatability (mm)"],["repeatabilityMax","Maximum repeatability (mm)"]] as const).map(([key,label])=><label key={key} className="grid gap-1 text-sm">{label}<input className="rounded border p-2" type="number" name={key} min="0.000001" max="1000000" step="0.000001" defaultValue={filters[key]}/></label>)}<label className="grid gap-1 text-sm"><UiText k={"Market country code"} /><input className="rounded border p-2" name="market" maxLength={2} defaultValue={filters.market}/></label><label className="grid gap-1 text-sm"><UiText k={"Application"} /><input className="rounded border p-2" name="application" maxLength={100} defaultValue={filters.application}/></label>{definitions.map(def=>{const selected=filters.attributes?.find(item=>item.id===def.id);const options=Array.isArray(def.options)?def.options.filter((value):value is string=>typeof value==="string"):[];return def.kind==="NUMBER"?<div key={def.id} className="grid gap-2"><label className="grid gap-1 text-sm">{def.label} <UiText k={"minimum"} /> {def.standardUnit && `(${def.standardUnit})`}<input className="rounded border p-2" name={`attr-${def.id}-min`} type="number" step="0.000001" defaultValue={selected?.min}/></label><label className="grid gap-1 text-sm">{def.label} <UiText k={"maximum"} /> {def.standardUnit && `(${def.standardUnit})`}<input className="rounded border p-2" name={`attr-${def.id}-max`} type="number" step="0.000001" defaultValue={selected?.max}/></label></div>:<label key={def.id} className="grid gap-1 text-sm">{def.label}{def.kind==="ENUM"||def.kind==="BOOLEAN"?<select className="rounded border p-2" name={`attr-${def.id}`} defaultValue={selected?.value??""}><FinalUiOption value="" labelText={"Any"} />{(def.kind==="BOOLEAN"?["true","false"]:options).map(value=><option key={value} value={value}>{value}</option>)}</select>:<input className="rounded border p-2" name={`attr-${def.id}`} maxLength={200} defaultValue={selected?.value}/>}</label>})}</div></CatalogFilterDrawer>
+
               <button
                 type="submit"
                 className="rounded-lg bg-blue-600 px-7 py-3 text-sm font-bold transition hover:bg-blue-700"
@@ -338,13 +316,13 @@ async function CatalogContent({
                   color: "#ffffff",
                 }}
               >
-                Search →
+                <UiText k={"Search →"} />
               </button>
             </form>
 
             {/* Product cards */}
             {products.length > 0 ? (
-              <div className="mt-6 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+              <form action="/compare-products" method="get" className="mt-6"><div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
                 {products.map((product) => {
                   const detailUrl =
                     `/products/${encodeURIComponent(
@@ -354,44 +332,46 @@ async function CatalogContent({
                       ? "?preview=1"
                       : "");
 
-                  const specCount =
+                  const specCount = Math.max(product.metricCount ?? 0,
                     Array.isArray(
                       product.specifications
                     )
                       ? product.specifications.length
-                      : 0;
+                      : 0);
 
                   return (
-                    <Link
-                      href={detailUrl}
+                    <article
                       key={product.id}
-                      className="group flex min-w-0 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white transition hover:-translate-y-1 hover:border-blue-200 hover:shadow-xl"
+                      className="group flex min-w-0 flex-col border-b border-slate-200 bg-white transition-colors hover:border-blue-500"
                     >
+                      <Link href={detailUrl} aria-label={`View ${product.name}`}>
                       <ProductArtwork
                         src={product.imageUrl}
                         name={product.name}
                         modelCode={product.modelCode}
                       />
+                      </Link>
 
                       <div className="flex flex-1 flex-col p-5">
+                        {!preview && <label className="flex items-center gap-2 text-sm text-slate-600"><input type="checkbox" name="product" value={product.id} /> <UiText k={"Compare"} /></label>}
                         <div className="flex flex-wrap items-center gap-2">
                           {preview && (
                             <span className="rounded-md bg-slate-100 px-2 py-1 text-[11px] font-bold text-slate-700">
                               {product.isPublished
-                                ? "Published"
-                                : "Draft"}
+                                ? <FinalUiText k={"Published"} />
+                                : <FinalUiText k={"Draft"} />}
                             </span>
                           )}
 
                           {product.isDemo && (
                             <span className="rounded-md bg-amber-100 px-2 py-1 text-[11px] font-bold text-amber-800">
-                              Demo
+                              <UiText k={"Demo"} />
                             </span>
                           )}
 
                           {product.featured && (
                             <span className="rounded-md bg-blue-50 px-2 py-1 text-[11px] font-bold text-blue-700">
-                              Featured
+                              <UiText k={"Featured"} />
                             </span>
                           )}
                         </div>
@@ -403,54 +383,53 @@ async function CatalogContent({
                         </p>
 
                         <h3 className="mt-3 text-lg font-bold leading-7 text-[#102A43]">
-                          {product.name}
+                          <Link href={detailUrl} className="hover:text-blue-700">{product.name}</Link>
                         </h3>
 
                         <p className="mt-2 text-xs font-semibold text-slate-500">
-                          Model: {product.modelCode}
+                          <UiText k={"Model:"} /> {product.modelCode}
                         </p>
+                        {!preview && <div className="mt-3"><AddToInquiry id={product.id} model={product.modelCode} name={product.name} /></div>}
 
                         <p className="mt-4 line-clamp-3 flex-1 text-sm leading-7 text-slate-600">
                           {product.shortDescription ||
-                            "Detailed information is being prepared."}
+                            <FinalUiText k={"Detailed information is being prepared."} />}
                         </p>
 
                         <div className="mt-6 flex items-center justify-between gap-3 border-t border-slate-100 pt-4">
                           <span className="text-xs text-slate-500">
-                            {specCount} specifications
+                            {specCount > 0 ? <FinalUiText k={"Specifications available"} /> : <FinalUiText k={"Specifications not provided"} />}
                           </span>
 
-                          <span className="text-sm font-bold text-blue-700 transition group-hover:translate-x-1">
-                            Details →
-                          </span>
+                          <Link href={`/rfq?product=${encodeURIComponent(product.modelCode)}&productId=${encodeURIComponent(product.id)}`} className="text-sm font-bold text-blue-700 hover:text-blue-900"><UiText k={"Request a quote →"} /></Link>
                         </div>
                       </div>
-                    </Link>
+                    </article>
                   );
                 })}
-              </div>
+              </div>{!preview && <button type="submit" className="mt-6 border border-blue-700 px-5 py-3 text-sm font-semibold text-blue-700 hover:bg-blue-50"><T k="Compare selected" /></button>}</form>
             ) : (
               <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-10 text-center">
 
                 <h3 className="mt-6 text-xl font-bold text-[#102A43]">
                   {q || category
-                    ? "No Matching Products"
+                    ? <FinalUiText k={"No Matching Products"} />
                     : preview
-                      ? "No products yet"
-                      : "No published products"}
+                      ? <FinalUiText k={"No products yet"} />
+                      : <FinalUiText k={"No published products"} />}
                 </h3>
 
-                {(q || category) && <p className="mt-3 text-sm text-slate-600">Try another keyword or clear the filters.</p>}
+                {(q || category) && <p className="mt-3 text-sm text-slate-600"><UiText k={"Try another keyword or clear the filters."} /></p>}
 
                 <div className="mt-7 flex flex-wrap justify-center gap-3">
-                  {(q || category) && (
+                  {(q || category || Object.keys(filters).length > 0) && (
                     <Link
                       href={catalogUrl({
                         preview,
                       })}
                       className="rounded-lg border border-slate-200 bg-white px-5 py-3 text-sm font-bold text-[#102A43] hover:bg-slate-50"
                     >
-                      Clear Filters
+                      <UiText k={"Clear Filters"} />
                     </Link>
                   )}
 
@@ -461,21 +440,18 @@ async function CatalogContent({
                       color: "#ffffff",
                     }}
                   >
-                    Automation solutions →
+                    <UiText k={"Automation solutions →"} />
                   </Link>
                 </div>
               </div>
             )}
 
+            {pageCount > 1 && <FinalUiElement as="nav" i18nFields={["aria-label"]} aria-label="Catalog pages" className="mt-8 flex flex-wrap items-center gap-4 text-sm"><span>{total} <UiText k={"products · Page"} /> {page} <UiText k={"of"} /> {pageCount}</span>{page > 1 && <Link href={catalogUrl({q,category,preview,sort,filters,page:page-1})} className="font-semibold text-blue-700"><UiText k={"Previous"} /></Link>}{page < pageCount && <Link href={catalogUrl({q,category,preview,sort,filters,page:page+1})} className="font-semibold text-blue-700"><UiText k={"Next"} /></Link>}</FinalUiElement>}
+
             {/* Bottom information */}
             <div className="mt-10 border-t border-slate-200 pt-6">
               <p className="text-xs leading-7 text-slate-500">
-                Published product information
-                must be checked against actual
-                supplier documentation.
-                Specifications and availability
-                require confirmation before
-                commercial commitments.
+                <UiText k={"Published product information must be checked against actual supplier documentation. Specifications and availability require confirmation before commercial commitments."} />
               </p>
             </div>
           </div>
@@ -493,9 +469,9 @@ export default function ProductsPage({
       fallback={
         <div
           role="status"
-          className="min-h-[70vh] bg-slate-50 px-6 py-20 text-center text-slate-500"
+          className="min-h-screen bg-slate-50 px-6 py-20 text-center text-slate-500"
         >
-          Loading product catalog...
+          <UiText k={"Loading product catalog..."} />
         </div>
       }
     >

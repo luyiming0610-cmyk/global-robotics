@@ -1,4 +1,6 @@
 
+import { MAX_LINE_QUANTITY } from "./business-limits";
+
 export type ReviewLine = {
   description: string;
   quantity: number;
@@ -143,10 +145,10 @@ export function getQuotationReviewIssues(
     if (
       !Number.isSafeInteger(line.quantity) ||
       line.quantity < 1 ||
-      line.quantity > 10000
+      line.quantity > MAX_LINE_QUANTITY
     ) {
       issues.push(
-        `Item ${item}: quantity must be between 1 and 10,000.`
+        `Item ${item}: quantity must be between 1 and 1,000,000.`
       );
     }
 

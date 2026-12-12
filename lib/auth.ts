@@ -27,7 +27,12 @@ export const auth = betterAuth({
 
   baseURL: baseURL.origin,
   trustedOrigins: [baseURL.origin],
-  advanced: { useSecureCookies: production },
+  advanced: {
+    useSecureCookies: production,
+    // Caddy replaces this header with the socket peer. Never read a client
+    // supplied forwarded chain or enable this in a direct-exposure topology.
+    ipAddress: { ipAddressHeaders: process.env.TRUST_PROXY_REAL_IP === "true" ? ["x-real-ip"] : [] },
+  },
   session: { expiresIn: 8 * 3600, updateAge: 3600, cookieCache: { enabled: false } },
 
   secret,

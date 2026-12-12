@@ -1,19 +1,58 @@
-
+﻿
 "use client";
+import { T, t, useLanguage } from "@/components/i18n/LanguageProvider";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { trackConsentedEvent } from "@/lib/traffic-client";
+
+type Suggestion = { id: string; name: string; modelCode: string; slug: string };
 
 export default function GlobalSearch() {
+  const { locale } = useLanguage();
   const [isOpen, setIsOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
+  const [searchFailed, setSearchFailed] = useState(false);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    const value = query.trim();
+    if (!isOpen || value.length < 2) return;
+    const controller = new AbortController();
+    const timer = setTimeout(async () => {
+      try {
+        const response = await fetch(`/api/products?q=${encodeURIComponent(value)}`, { signal: controller.signal });
+        if (!response.ok) throw new Error("Search unavailable");
+        const data = await response.json();
+        if (!controller.signal.aborted) { setSuggestions(data.products); setSearchFailed(false); }
+      } catch {
+        if (!controller.signal.aborted) { setSuggestions([]); setSearchFailed(true); }
+      }
+    }, 250);
+    return () => { clearTimeout(timer); controller.abort(); };
+  }, [query, isOpen]);
 
   useEffect(() => {
     if (!isOpen) {
       return;
     }
 
+    const trigger = triggerRef.current;
+    inputRef.current?.focus();
+
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") {
         setIsOpen(false);
+      }
+      if (event.key === "Tab") {
+        const elements = dialogRef.current?.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), input:not([disabled])');
+        if (!elements?.length) return;
+        const first = elements[0], last = elements[elements.length - 1];
+        if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+        else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
       }
     }
 
@@ -27,6 +66,7 @@ export default function GlobalSearch() {
         "keydown",
         handleKeyDown
       );
+      trigger?.focus();
     };
   }, [isOpen]);
 
@@ -34,7 +74,8 @@ export default function GlobalSearch() {
     <>
       <button
         type="button"
-        aria-label="Search products"
+        ref={triggerRef}
+        aria-label={t("Search products", locale)}
         aria-expanded={isOpen}
         onClick={() => setIsOpen(true)}
         className="inline-flex size-12 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-[#102A43] transition hover:border-blue-400 hover:text-blue-600"
@@ -58,12 +99,13 @@ export default function GlobalSearch() {
         <div className="fixed inset-0 z-[100] flex items-start justify-center px-4 pt-[12vh]">
           <button
             type="button"
-            aria-label="Close product search"
+            aria-label={t("Close product search", locale)}
             onClick={() => setIsOpen(false)}
             className="absolute inset-0 cursor-default bg-slate-950/60"
           />
 
           <div
+            ref={dialogRef}
             role="dialog"
             aria-modal="true"
             aria-labelledby="global-search-title"
@@ -85,7 +127,7 @@ export default function GlobalSearch() {
 
               <button
                 type="button"
-                aria-label="Close search"
+                aria-label={t("Close search", locale)}
                 onClick={() => setIsOpen(false)}
                 className="inline-flex size-9 items-center justify-center rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-100"
               >
@@ -106,6 +148,7 @@ export default function GlobalSearch() {
             <form
               action="/products"
               method="GET"
+              onSubmit={() => { trackConsentedEvent("search", "/products"); }}
               className="p-6"
             >
               <label
@@ -116,35 +159,31 @@ export default function GlobalSearch() {
               </label>
 
               <input
+                ref={inputRef}
                 id="global-product-query"
                 type="search"
                 name="q"
+                value={query}
+                onChange={(event) => { setQuery(event.target.value); setSuggestions([]); setSearchFailed(false); }}
                 required
                 maxLength={80}
-                placeholder="Product name, model or application..."
+                placeholder={t("Product name, model or application...", locale)}
                 className="w-full rounded-xl border border-slate-300 px-4 py-4 text-sm text-[#102A43] outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
               />
+
+              {query.trim().length >= 2 && (suggestions.length > 0 || searchFailed) && <div aria-live="polite" className="mt-3 border-t border-slate-100">
+                {searchFailed ? <p className="py-3 text-sm text-slate-600"><T k="Suggestions are temporarily unavailable." /></p> : suggestions.map(product => <Link key={product.id} href={`/products/${encodeURIComponent(product.slug)}`} onClick={() => { trackConsentedEvent("search", "/products"); setIsOpen(false); }} className="flex items-center justify-between gap-4 border-b border-slate-100 py-3 text-sm text-slate-800 hover:text-blue-700"><span>{product.name}</span><span className="text-slate-500">{product.modelCode}</span></Link>)}
+              </div>}
 
               <button
                 type="submit"
                 className="mt-4 w-full rounded-xl bg-blue-600 px-6 py-4 text-sm font-bold text-white transition hover:bg-blue-700"
               >
-                Search Products →
+                <T k="Search Products" /> →
               </button>
 
-              <p className="mt-4 text-center text-xs leading-6 text-slate-500">
-                Search the published product catalog.
-                Draft and demonstration products
-                are not displayed in public results.
-              </p>
             </form>
 
-            <div className="border-t border-slate-200 bg-slate-50 px-6 py-4">
-              <p className="text-xs text-slate-500">
-                Press Esc or use the close button
-                to return to the website.
-              </p>
-            </div>
           </div>
         </div>
       )}

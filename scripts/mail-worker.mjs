@@ -1,3 +1,4 @@
+import { utcDatabaseUrl } from "./db-utc.mjs";
 import { Pool } from "pg";
 import { pathToFileURL } from "node:url";
 
@@ -86,7 +87,7 @@ export async function run() {
       ![from,admin].every(v => typeof v === "string" && /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(v))) {
     throw new Error("Mail worker is not configured");
   }
-  const pool = new Pool({ connectionString, max: 1, connectionTimeoutMillis: 5000 });
+  const pool = new Pool({ connectionString: utcDatabaseUrl(connectionString), max: 1, connectionTimeoutMillis: 5000 });
   const abort = new AbortController();
   let stopping = false;
   const stop = () => { stopping = true; abort.abort(); };

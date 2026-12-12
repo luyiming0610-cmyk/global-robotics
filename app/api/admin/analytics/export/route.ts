@@ -3,10 +3,9 @@ import { AnalyticsLimitError, analyticsFilters, getAnalytics, getAnalyticsForeca
 import { csvReport, reportSheets, xlsxReport } from "@/lib/analytics-report";
 
 export async function GET(request: Request) {
-  await requireAnalytics("analytics.view");
+  const session=await requireAnalytics("analytics.view");
   await requireAnalytics("analytics.export");
   await requireAnalytics("analytics.forecast");
-  await requireAnalytics("analytics.financial.view");
   const params = Object.fromEntries(new URL(request.url).searchParams);
   const filters = analyticsFilters(params);
   if (params.days === "custom" && filters.days !== "custom") return new Response("Invalid date range.", { status: 400 });
@@ -15,7 +14,7 @@ export async function GET(request: Request) {
   let data: Awaited<ReturnType<typeof getAnalytics>>;
   let forecast: Awaited<ReturnType<typeof getAnalyticsForecast>>;
   try {
-    [data, forecast] = await Promise.all([getAnalytics(params, { maxOrders: 50000, maxRows: 10000 }), getAnalyticsForecast(params)]);
+    [data, forecast] = await Promise.all([getAnalytics(params, { maxOrders: 50000, maxRows: 10000, viewer:session.user }), getAnalyticsForecast(params,new Date(),session.user)]);
   } catch (error) {
     if (error instanceof AnalyticsLimitError) return new Response("Report exceeds the order or row limit. Narrow the filters.", { status: 413 });
     throw error;

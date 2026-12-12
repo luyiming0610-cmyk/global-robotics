@@ -1,8 +1,12 @@
 
 "use client";
 
+import { LocalizedOption as FinalUiOption, LocalizedElement as FinalUiElement, T as FinalUiText } from "@/components/i18n/LanguageProvider";
+import { T as AdminUiText } from "@/components/i18n/LanguageProvider";
 import { useActionState, useState } from "react";
 import Link from "next/link";
+import { MAX_LINE_QUANTITY } from "@/lib/business-limits";
+import { formatQuotationMoney } from "@/lib/quotation-review";
 
 import {
   saveQuotation,
@@ -11,6 +15,7 @@ import {
 
 type QuoteRow = {
   key: string;
+  inquiryItemId: string;
   modelCode: string;
   description: string;
   quantity: string;
@@ -33,6 +38,7 @@ type Props = {
   quotationNumber: string;
   initialRows: Omit<QuoteRow, "key">[];
   initialQuote: QuoteValues;
+  inquiryItems: {id:string;label:string}[];
 };
 
 const INITIAL_STATE: SaveQuotationState = {
@@ -63,16 +69,7 @@ function formatMoney(
   cents: bigint,
   currency: string
 ): string {
-  const amount = Number(cents) / 100;
-
-  try {
-    return new Intl.NumberFormat("en-US", {
-      style: "currency",
-      currency,
-    }).format(amount);
-  } catch {
-    return `${currency} ${amount.toFixed(2)}`;
-  }
+  return formatQuotationMoney(cents, currency);
 }
 
 export default function QuotationEditor({
@@ -80,6 +77,7 @@ export default function QuotationEditor({
   quotationNumber,
   initialRows,
   initialQuote,
+  inquiryItems,
 }: Props) {
   const [state, formAction, isPending] =
     useActionState(saveQuotation, INITIAL_STATE);
@@ -92,6 +90,7 @@ export default function QuotationEditor({
         ? initialRows
         : [
             {
+              inquiryItemId: "",
               modelCode: "",
               description: "",
               quantity: "1",
@@ -144,6 +143,7 @@ export default function QuotationEditor({
       ...previous,
       {
         key: crypto.randomUUID(),
+        inquiryItemId: "",
         modelCode: "",
         description: "",
         quantity: "1",
@@ -179,7 +179,7 @@ export default function QuotationEditor({
       price === null ||
       !Number.isSafeInteger(quantity) ||
       quantity < 1 ||
-      quantity > 10000
+      quantity > MAX_LINE_QUANTITY
     ) {
       invalidRows++;
       continue;
@@ -210,6 +210,7 @@ export default function QuotationEditor({
         name="lines"
         value={JSON.stringify(
           rows.map((row) => ({
+            inquiryItemId: row.inquiryItemId,
             modelCode: row.modelCode,
             description: row.description,
             quantity: row.quantity,
@@ -223,24 +224,15 @@ export default function QuotationEditor({
           role="status"
           className="rounded-2xl border border-amber-200 bg-amber-50 p-6"
         >
-          <p className="text-base font-bold text-amber-950">
-            This quotation is locked.
-          </p>
+          <p className="text-base font-bold text-amber-950"><AdminUiText k={"This quotation is locked."} /></p>
 
-          <p className="mt-2 text-sm leading-7 text-amber-900">
-            Current status: {initialQuote.status}.
-            To change prices or commercial terms,
-            reopen this quotation as DRAFT in
-            the Review workspace.
-          </p>
+          <p className="mt-2 text-sm leading-7 text-amber-900"><AdminUiText k={"Current status:"} />{" "}{initialQuote.status}<AdminUiText k={". To change prices or commercial terms, reopen this quotation as DRAFT in the Review workspace."} /></p>
 
           <Link
             href={reviewUrl}
             className="mt-4 inline-flex rounded-lg bg-[#102A43] px-5 py-3 text-sm font-bold"
             style={{ color: "#ffffff" }}
-          >
-            Open Review / Reopen Draft
-          </Link>
+          ><AdminUiText k={"Open Review / Reopen Draft"} /></Link>
         </section>
       )}
 
@@ -252,9 +244,7 @@ export default function QuotationEditor({
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
 
-              <h2 className="mt-3 text-2xl font-bold text-[#102A43]">
-                Quotation Details
-              </h2>
+              <h2 className="mt-3 text-2xl font-bold text-[#102A43]"><AdminUiText k={"Quotation Details"} /></h2>
 
               <p className="mt-2 font-mono text-xs text-slate-500">
                 {quotationNumber}
@@ -272,21 +262,14 @@ export default function QuotationEditor({
             </span>
           </div>
 
-          <p className="mt-5 rounded-lg bg-blue-50 p-4 text-sm leading-7 text-blue-900">
-            Drafts may contain unfinished commercial
-            information. Only basic data-format errors
-            prevent saving. The Review workspace
-            checks whether the quotation is ready.
-          </p>
+          <p className="mt-5 rounded-lg bg-blue-50 p-4 text-sm leading-7 text-blue-900"><AdminUiText k={"Drafts may contain unfinished commercial information. Only basic data-format errors prevent saving. The Review workspace checks whether the quotation is ready."} /></p>
 
           <div className="mt-7 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             <div>
               <label
                 htmlFor="quote-currency"
                 className="text-sm font-bold text-[#102A43]"
-              >
-                Currency
-              </label>
+              ><AdminUiText k={"Currency"} /></label>
 
               <select
                 id="quote-currency"
@@ -317,9 +300,7 @@ export default function QuotationEditor({
               <label
                 htmlFor="quote-incoterm"
                 className="text-sm font-bold text-[#102A43]"
-              >
-                Incoterm
-              </label>
+              ><AdminUiText k={"Incoterm"} /></label>
 
               <select
                 id="quote-incoterm"
@@ -333,7 +314,7 @@ export default function QuotationEditor({
                 }
                 className={inputClass}
               >
-                <option value="">Not decided</option>
+                <FinalUiOption value="" labelText={"Not decided"} />
                 <option value="EXW">EXW</option>
                 <option value="FCA">FCA</option>
                 <option value="FOB">FOB</option>
@@ -352,9 +333,7 @@ export default function QuotationEditor({
               <label
                 htmlFor="quote-expiry"
                 className="text-sm font-bold text-[#102A43]"
-              >
-                Valid Until
-              </label>
+              ><AdminUiText k={"Valid Until"} /></label>
 
               <input
                 id="quote-expiry"
@@ -381,11 +360,9 @@ export default function QuotationEditor({
               <label
                 htmlFor="quote-place"
                 className="text-sm font-bold text-[#102A43]"
-              >
-                Named Delivery Place
-              </label>
+              ><AdminUiText k={"Named Delivery Place"} /></label>
 
-              <input
+              <FinalUiElement as="input" i18nFields={["placeholder"]}
                 id="quote-place"
                 name="deliveryPlace"
                 maxLength={120}
@@ -411,11 +388,9 @@ export default function QuotationEditor({
               <label
                 htmlFor="quote-leadtime"
                 className="text-sm font-bold text-[#102A43]"
-              >
-                Lead Time
-              </label>
+              ><AdminUiText k={"Lead Time"} /></label>
 
-              <input
+              <FinalUiElement as="input" i18nFields={["placeholder"]}
                 id="quote-leadtime"
                 name="leadTime"
                 maxLength={120}
@@ -441,11 +416,9 @@ export default function QuotationEditor({
               <label
                 htmlFor="quote-payment"
                 className="text-sm font-bold text-[#102A43]"
-              >
-                Payment Terms
-              </label>
+              ><AdminUiText k={"Payment Terms"} /></label>
 
-              <input
+              <FinalUiElement as="input" i18nFields={["placeholder"]}
                 id="quote-payment"
                 name="paymentTerms"
                 maxLength={240}
@@ -472,17 +445,11 @@ export default function QuotationEditor({
         <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
           <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 p-6 sm:p-8">
             <div>
-              <p className="text-xs font-bold uppercase tracking-widest text-blue-600">
-                PRODUCT PRICING
-              </p>
+              <p className="text-xs font-bold uppercase tracking-widest text-blue-600"><AdminUiText k={"PRODUCT PRICING"} /></p>
 
-              <h2 className="mt-3 text-2xl font-bold text-[#102A43]">
-                Quotation Items
-              </h2>
+              <h2 className="mt-3 text-2xl font-bold text-[#102A43]"><AdminUiText k={"Quotation Items"} /></h2>
 
-              <p className="mt-2 text-sm text-slate-500">
-                Unpriced lines can be saved as drafts.
-              </p>
+              <p className="mt-2 text-sm text-slate-500"><AdminUiText k={"Unpriced lines can be saved as drafts."} /></p>
             </div>
 
             <button
@@ -490,9 +457,7 @@ export default function QuotationEditor({
               onClick={addRow}
               disabled={rows.length >= 12}
               className="rounded-lg border border-blue-200 bg-blue-50 px-5 py-3 text-sm font-bold text-blue-700 disabled:opacity-40"
-            >
-              + Add Item
-            </button>
+            ><AdminUiText k={"+ Add Item"} /></button>
           </div>
 
           <div className="space-y-5 p-5 sm:p-8">
@@ -528,8 +493,7 @@ export default function QuotationEditor({
                   className="rounded-xl border border-slate-200 bg-slate-50 p-5"
                 >
                   <div className="flex items-center justify-between gap-4">
-                    <p className="text-sm font-bold text-[#102A43]">
-                      Item {index + 1}
+                    <p className="text-sm font-bold text-[#102A43]"><AdminUiText k={"Item"} />{" "}{index + 1}
                     </p>
 
                     <button
@@ -537,19 +501,16 @@ export default function QuotationEditor({
                       onClick={() => removeRow(row.key)}
                       disabled={rows.length <= 1}
                       className="text-xs font-bold text-red-700 disabled:opacity-30"
-                    >
-                      Remove Item
-                    </button>
+                    ><AdminUiText k={"Remove Item"} /></button>
                   </div>
 
                   <div className="mt-5 grid gap-4 lg:grid-cols-[1fr_2fr_110px_150px]">
+                    <label className="grid gap-1 text-sm"><AdminUiText k={"Inquiry item"} /><select aria-label={`Inquiry item ${index+1}`} value={row.inquiryItemId} onChange={event=>changeRow(row.key,"inquiryItemId",event.target.value)} className={inputClass}><FinalUiOption value="" labelText={"Not linked"} />{inquiryItems.map(item=><option key={item.id} value={item.id}>{item.label}</option>)}</select></label>
                     <div>
                       <label
                         htmlFor={`model-${row.key}`}
                         className="text-xs font-bold text-slate-600"
-                      >
-                        Model Code
-                      </label>
+                      ><AdminUiText k={"Model Code"} /></label>
 
                       <input
                         id={`model-${row.key}`}
@@ -576,11 +537,9 @@ export default function QuotationEditor({
                       <label
                         htmlFor={`description-${row.key}`}
                         className="text-xs font-bold text-slate-600"
-                      >
-                        Description
-                      </label>
+                      ><AdminUiText k={"Description"} /></label>
 
-                      <input
+                      <FinalUiElement as="input" i18nFields={["placeholder"]}
                         id={`description-${row.key}`}
                         value={row.description}
                         maxLength={240}
@@ -606,15 +565,13 @@ export default function QuotationEditor({
                       <label
                         htmlFor={`quantity-${row.key}`}
                         className="text-xs font-bold text-slate-600"
-                      >
-                        Quantity
-                      </label>
+                      ><AdminUiText k={"Quantity"} /></label>
 
                       <input
                         id={`quantity-${row.key}`}
                         type="number"
                         min={1}
-                        max={10000}
+                        max={MAX_LINE_QUANTITY}
                         step={1}
                         required
                         value={row.quantity}
@@ -639,11 +596,9 @@ export default function QuotationEditor({
                       <label
                         htmlFor={`price-${row.key}`}
                         className="text-xs font-bold text-slate-600"
-                      >
-                        Unit Price
-                      </label>
+                      ><AdminUiText k={"Unit Price"} /></label>
 
-                      <input
+                      <FinalUiElement as="input" i18nFields={["placeholder"]}
                         id={`price-${row.key}`}
                         type="text"
                         inputMode="decimal"
@@ -667,8 +622,7 @@ export default function QuotationEditor({
                     </div>
                   </div>
 
-                  <p className="mt-5 text-right text-sm font-bold text-[#102A43]">
-                    Line Total: {lineTotal}
+                  <p className="mt-5 text-right text-sm font-bold text-[#102A43]"><AdminUiText k={"Line Total:"} />{" "}{lineTotal}
                   </p>
                 </div>
               );
@@ -680,17 +634,11 @@ export default function QuotationEditor({
           <label
             htmlFor="quote-notes"
             className="text-xl font-bold text-[#102A43]"
-          >
-            Internal Commercial Notes
-          </label>
+          ><AdminUiText k={"Internal Commercial Notes"} /></label>
 
-          <p className="mt-2 text-sm leading-7 text-slate-500">
-            Record internal discussions or outstanding
-            questions. These notes must never appear
-            in a buyer-facing document.
-          </p>
+          <p className="mt-2 text-sm leading-7 text-slate-500"><AdminUiText k={"Record internal discussions or outstanding questions. These notes must never appear in a buyer-facing document."} /></p>
 
-          <textarea
+          <FinalUiElement as="textarea" i18nFields={["placeholder"]}
             id="quote-notes"
             name="notes"
             rows={5}
@@ -717,9 +665,7 @@ export default function QuotationEditor({
       <section className="rounded-2xl bg-[#102A43] p-6 text-white sm:p-8">
         <div className="flex flex-wrap items-end justify-between gap-6">
           <div>
-            <p className="text-xs font-bold uppercase tracking-widest text-blue-300">
-              ENTERED PRODUCT AMOUNT
-            </p>
+            <p className="text-xs font-bold uppercase tracking-widest text-blue-300"><AdminUiText k={"ENTERED PRODUCT AMOUNT"} /></p>
 
             <p className="mt-3 text-3xl font-bold">
               {formatMoney(
@@ -730,7 +676,7 @@ export default function QuotationEditor({
 
             <p className="mt-3 max-w-lg text-xs leading-6 text-slate-300">
               {pricesComplete
-                ? "All line prices entered. Product subtotal only; freight, duties and taxes are excluded."
+                ? <FinalUiText k={"All line prices entered. Product subtotal only; freight, duties and taxes are excluded."} />
                 : `${missingPrices} unpriced and ${invalidRows} invalid line(s). This amount is partial, not a final quotation total.`}
             </p>
           </div>
@@ -740,9 +686,7 @@ export default function QuotationEditor({
               href={reviewUrl}
               className="rounded-lg bg-amber-100 px-6 py-4 text-sm font-bold"
               style={{ color: "#78350F" }}
-            >
-              View Locked Quotation
-            </Link>
+            ><AdminUiText k={"View Locked Quotation"} /></Link>
           ) : (
             <button
               type="submit"
@@ -750,8 +694,8 @@ export default function QuotationEditor({
               className="rounded-lg bg-blue-500 px-7 py-4 text-sm font-bold text-white transition hover:bg-blue-400 disabled:opacity-50"
             >
               {isPending
-                ? "Saving..."
-                : "Save Draft"}
+                ? <FinalUiText k={"Saving..."} />
+                : <FinalUiText k={"Save Draft"} />}
             </button>
           )}
         </div>
@@ -771,9 +715,7 @@ export default function QuotationEditor({
 
         {state.ok && state.reviewIssues.length > 0 && (
           <div className="mt-5 rounded-xl border border-white/20 bg-white/10 p-5">
-            <p className="text-sm font-bold">
-              Draft saved, but not ready for review:
-            </p>
+            <p className="text-sm font-bold"><AdminUiText k={"Draft saved, but not ready for review:"} /></p>
 
             <ul className="mt-3 list-disc space-y-2 pl-5 text-xs leading-6 text-slate-200">
               {state.reviewIssues.map((issue, index) => (
@@ -790,23 +732,16 @@ export default function QuotationEditor({
             href={reviewUrl}
             className="font-bold underline underline-offset-4"
             style={{ color: "#BFDBFE" }}
-          >
-            Open Review &amp; PDF
-          </Link>
+          ><AdminUiText k={"Open Review & PDF"} /></Link>
 
           <Link
             href={buyerPreviewUrl}
             className="font-bold underline underline-offset-4"
             style={{ color: "#BFDBFE" }}
-          >
-            Buyer Layout Preview
-          </Link>
+          ><AdminUiText k={"Buyer Layout Preview"} /></Link>
         </div>
 
-        <p className="mt-5 text-xs leading-6 text-slate-300">
-          Saving a draft does not issue a quotation,
-          send an email or change the RFQ status.
-        </p>
+        <p className="mt-5 text-xs leading-6 text-slate-300"><AdminUiText k={"Saving a draft does not issue a quotation, send an email or change the RFQ status."} /></p>
       </section>
     </form>
   );

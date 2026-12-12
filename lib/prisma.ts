@@ -24,8 +24,15 @@ function createPrismaClient(): PrismaClient {
     );
   }
 
+  // Keep PostgreSQL session timestamps independent of the server timezone.
+  const databaseUrl = new URL(connectionString);
+  const startupOptions = databaseUrl.searchParams.get("options");
+  databaseUrl.searchParams.set(
+    "options",
+    [startupOptions, "-c TimeZone=UTC"].filter(Boolean).join(" ")
+  );
   const adapter = new PrismaPg({
-    connectionString,
+    connectionString: databaseUrl.toString(),
   });
 
   return new PrismaClient({

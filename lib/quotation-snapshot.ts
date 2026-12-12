@@ -5,6 +5,7 @@ export type SnapshotLine = {
   description: string;
   quantity: number;
   unitPrice: string | null;
+  requirements: string | null;
 };
 
 export type Snapshot = {
@@ -71,6 +72,7 @@ export function readSnapshot(value: unknown): Snapshot {
           typeof item.unitPrice === "string"
             ? item.unitPrice
             : null,
+        requirements: typeof item.requirements === "string" && item.requirements.length <= 1000 ? item.requirements : null,
       };
     }
   );

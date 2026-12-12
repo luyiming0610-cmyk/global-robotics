@@ -1,0 +1,22 @@
+﻿services:
+  attribution-worker:
+    profiles: ["attribution"]
+    build:
+      context: .
+      args:
+        PUBLIC_SITE_ORIGIN: ""
+    init: true
+    restart: "no"
+    healthcheck:
+      disable: true
+    command: ["node", "scripts/attribution-worker.mjs", "--loop"]
+    environment:
+      DATABASE_URL: ${DATABASE_URL:?Database URL required}
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: ["ALL"]
+    read_only: true
+    logging:
+      options:
+        max-size: "10m"
+        max-file: "3"

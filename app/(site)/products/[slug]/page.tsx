@@ -1,7 +1,11 @@
+﻿import { LocalizedElement as FinalUiElement, T as FinalUiText } from "@/components/i18n/LanguageProvider";
+import { T as UiText } from "@/components/i18n/LanguageProvider";
+import { T } from "@/components/i18n/LanguageProvider";
 
 import type { Metadata } from "next";
 import { privateRobots, publicMetadata, structuredData } from "@/lib/site-seo";
 import { cache, Suspense } from "react";
+import { metricForLabel } from "@/lib/product-selection";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
@@ -9,6 +13,7 @@ import { prisma } from "@/lib/prisma";
 import { requirePermission } from "@/lib/require-admin";
 import { PRODUCT_CATEGORIES } from "@/types/product";
 import ProductGallery from "@/components/products/ProductGallery";
+import AddToInquiry from "@/components/products/AddToInquiry";
 
 type Props = {
   params: Promise<{ slug: string }>;
@@ -83,6 +88,8 @@ const loadProduct = cache((slug: string, preview: boolean) => prisma.product.fin
         },
 
     include: {
+      metrics: true,
+      attributes: { include: { attribute: true } },
       media: {
         orderBy: [
           { sortOrder: "asc" },
@@ -134,6 +141,10 @@ async function ProductContent({
   const attributes = parseSpecs(
     product.technicalAttributes
   );
+  const recordedMetrics=(product.metrics??[]).map(metric=>({label:metric.key==="payloadKg"?"Payload":metric.key==="reachMm"?"Reach":"Repeatability",value:`${metric.value.toString()} ${metric.key==="payloadKg"?"kg":"mm"}`}));
+  const explicitKeys=new Set((product.metrics??[]).map(metric=>metric.key));
+  const dynamicAttributes=(product.attributes??[]).filter(item=>item.attribute.category===product.category).map(item=>({label:item.attribute.label,value:item.numberValue!==null?`${item.numberValue.toString()}${item.attribute.standardUnit?" "+item.attribute.standardUnit:""}`:item.textValue??(item.boolValue===null?"Not specified":item.boolValue?"Yes":"No")}));
+  const allSpecifications=[...specifications,...attributes].filter(item=>{const key=metricForLabel(item.label);return !key||!explicitKeys.has(key)}).concat(recordedMetrics,dynamicAttributes);
 
   const highlights = parseList(
     product.highlights
@@ -186,29 +197,29 @@ async function ProductContent({
       })} />}
       {/* Breadcrumb */}
       <div className="border-b border-slate-200 bg-white">
-        <nav
+        <FinalUiElement as="nav" i18nFields={["aria-label"]}
           aria-label="Breadcrumb"
           className="mx-auto flex max-w-7xl flex-wrap items-center gap-2 px-5 py-5 text-xs text-slate-500 sm:px-6"
         >
-          <Link href="/">Home</Link>
+          <Link href="/"><UiText k={"Home"} /></Link>
           <span>/</span>
-          <Link href={catalogUrl}>Products</Link>
+          <Link href={catalogUrl}><UiText k={"Products"} /></Link>
           <span>/</span>
           <span className="font-bold text-[#102A43]">
             {product.modelCode}
           </span>
-        </nav>
+        </FinalUiElement>
       </div>
+      {canRequest && <div className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 p-3 shadow-lg backdrop-blur sm:hidden"><Link href={`/rfq?product=${encodeURIComponent(product.modelCode)}&productId=${product.id}`} className="block bg-blue-600 px-5 py-3 text-center text-sm font-semibold text-white hover:bg-blue-700"><UiText k={"Request a Quote →"} /></Link></div>}
 
       <div className="mx-auto max-w-7xl px-5 py-10 sm:px-6 lg:py-16">
         {preview && (
           <div className="mb-8 rounded-xl border border-amber-200 bg-amber-50 p-5">
             <p className="font-bold text-amber-900">
-              Administrator Preview
+              <UiText k={"Administrator Preview"} />
             </p>
             <p className="mt-2 text-sm text-amber-800">
-              Draft and demonstration content is visible
-              for internal review only.
+              <UiText k={"Draft and demonstration content is visible for internal review only."} />
             </p>
           </div>
         )}
@@ -230,21 +241,17 @@ async function ProductContent({
               {preview && (
                 <span className="rounded-md bg-slate-200 px-3 py-2 text-xs font-bold text-slate-700">
                   {product.isPublished
-                    ? "Published"
-                    : "Draft"}
+                    ? <FinalUiText k={"Published"} />
+                    : <FinalUiText k={"Draft"} />}
                 </span>
               )}
 
               {product.isDemo && (
-                <span className="rounded-md bg-amber-100 px-3 py-2 text-xs font-bold text-amber-900">
-                  Demo
-                </span>
+                <span className="rounded-md bg-amber-100 px-3 py-2 text-xs font-bold text-amber-900"><T k="Demo" /></span>
               )}
 
               {product.featured && (
-                <span className="rounded-md bg-blue-100 px-3 py-2 text-xs font-bold text-blue-800">
-                  Featured
-                </span>
+                <span className="rounded-md bg-blue-100 px-3 py-2 text-xs font-bold text-blue-800"><T k="Featured" /></span>
               )}
             </div>
 
@@ -257,9 +264,7 @@ async function ProductContent({
             </h1>
 
             <div className="mt-6 flex flex-wrap items-center gap-3">
-              <span className="text-sm text-slate-500">
-                Model Code
-              </span>
+              <span className="text-sm text-slate-500"><T k="Model Code" /></span>
 
               <span className="rounded-lg border border-slate-200 bg-white px-4 py-2 break-all font-mono text-sm font-bold text-[#102A43]">
                 {product.modelCode}
@@ -268,10 +273,11 @@ async function ProductContent({
 
             <p className="mt-7 text-base leading-8 text-slate-600">
               {product.shortDescription ||
-                "Product information is being prepared."}
+                <FinalUiText k={"Product information is being prepared."} />}
             </p>
 
             <div className="mt-8">
+              {canRequest && <div className="mb-4"><AddToInquiry id={product.id} model={product.modelCode} name={product.name} /></div>}
               {canRequest ? (
                 <Link
                   href={`/rfq?product=${encodeURIComponent(
@@ -280,12 +286,11 @@ async function ProductContent({
                   className="flex justify-center rounded-xl bg-blue-600 px-6 py-4 text-sm font-bold hover:bg-blue-700"
                   style={{ color: "#ffffff" }}
                 >
-                  Request a Quote →
+                  <UiText k={"Request a Quote →"} />
                 </Link>
               ) : (
                 <div className="rounded-xl border border-amber-200 bg-amber-50 p-5 text-sm text-amber-900">
-                  This product is not available
-                  for public enquiries.
+                  <UiText k={"This product is not available for public enquiries."} />
                 </div>
               )}
             </div>
@@ -294,7 +299,7 @@ async function ProductContent({
               href={catalogUrl}
               className="mt-7 inline-flex text-sm font-bold text-blue-700 hover:underline"
             >
-              ← Back to Products
+              <UiText k={"← Back to Products"} />
             </Link>
           </div>
         </section>
@@ -303,15 +308,13 @@ async function ProductContent({
         <section className="mt-20 grid gap-10 border-t border-slate-200 pt-12 lg:grid-cols-[260px_1fr]">
           <div>
 
-            <h2 className="mt-4 text-3xl font-bold text-[#102A43]">
-              About This Product
-            </h2>
+            <h2 className="mt-4 text-3xl font-bold text-[#102A43]"><T k="About This Product" /></h2>
           </div>
 
           <div>
             <p className="whitespace-pre-line text-sm leading-9 text-slate-700">
               {product.description ||
-                "Detailed information has not been added."}
+                <FinalUiText k={"Detailed information has not been added."} />}
             </p>
 
             {highlights.length > 0 && (
@@ -336,15 +339,13 @@ async function ProductContent({
         <section className="mt-16 grid gap-10 border-t border-slate-200 pt-12 lg:grid-cols-[260px_1fr]">
           <div>
 
-            <h2 className="mt-4 text-3xl font-bold text-[#102A43]">
-              Specifications
-            </h2>
+            <h2 className="mt-4 text-3xl font-bold text-[#102A43]"><T k="Specifications" /></h2>
           </div>
 
           <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
-            {[...specifications, ...attributes].length > 0 ? (
+            {allSpecifications.length > 0 ? (
               <dl className="divide-y divide-slate-100">
-                {[...specifications, ...attributes].map(
+                {allSpecifications.map(
                   (item, index) => (
                     <div
                       key={`${item.label}-${index}`}
@@ -362,9 +363,7 @@ async function ProductContent({
                 )}
               </dl>
             ) : (
-              <p className="p-7 text-sm text-slate-500">
-                No specifications have been added.
-              </p>
+              <p className="p-7 text-sm text-slate-500"><T k="No specifications have been added." /></p>
             )}
           </div>
         </section>
@@ -372,13 +371,9 @@ async function ProductContent({
         {/* Applications */}
         <section className="mt-16 grid gap-10 border-t border-slate-200 pt-12 lg:grid-cols-[260px_1fr]">
           <div>
-            <p className="text-xs font-bold tracking-widest text-blue-600">
-              APPLICATIONS
-            </p>
+            <p className="text-xs font-bold tracking-widest text-blue-600"><T k="APPLICATIONS" /></p>
 
-            <h2 className="mt-4 text-3xl font-bold text-[#102A43]">
-              Typical Uses
-            </h2>
+            <h2 className="mt-4 text-3xl font-bold text-[#102A43]"><T k="Typical Uses" /></h2>
           </div>
 
           <div>
@@ -394,16 +389,14 @@ async function ProductContent({
             </div>
 
             {applications.length === 0 && (
-              <p className="text-sm text-slate-500">
-                Application details are being prepared.
-              </p>
+              <p className="text-sm text-slate-500"><T k="Application details are being prepared." /></p>
             )}
 
             <Link
               href="/solutions"
               className="mt-7 inline-flex text-sm font-bold text-blue-700 hover:underline"
             >
-              Automation solutions →
+              <UiText k={"Automation solutions →"} />
             </Link>
           </div>
         </section>
@@ -411,13 +404,9 @@ async function ProductContent({
         {/* Datasheets */}
         <section className="mt-16 grid gap-10 border-t border-slate-200 pt-12 lg:grid-cols-[260px_1fr]">
           <div>
-            <p className="text-xs font-bold tracking-widest text-blue-600">
-              TECHNICAL DOCUMENTS
-            </p>
+            <p className="text-xs font-bold tracking-widest text-blue-600"><T k="TECHNICAL DOCUMENTS" /></p>
 
-            <h2 className="mt-4 text-3xl font-bold text-[#102A43]">
-              Downloads
-            </h2>
+            <h2 className="mt-4 text-3xl font-bold text-[#102A43]"><T k="Downloads" /></h2>
 
 
           </div>
@@ -438,11 +427,11 @@ async function ProductContent({
                     <div className="min-w-0">
                       <p className="break-words text-sm font-bold text-[#102A43]">
                         {item.originalName ||
-                          `Technical Datasheet ${index + 1}`}
+                          <><FinalUiText k={"Technical Datasheet "} />{String(index + 1)}</>}
                       </p>
 
                       <p className="mt-2 text-xs text-slate-500">
-                        PDF · Download technical document
+                        <UiText k={"PDF · Download technical document"} />
                       </p>
                     </div>
 
@@ -453,9 +442,7 @@ async function ProductContent({
                 ))}
               </div>
             ) : (
-              <p className="rounded-xl border border-dashed border-slate-300 p-7 text-sm text-slate-500">
-                No downloadable technical documents yet.
-              </p>
+              <p className="rounded-xl border border-dashed border-slate-300 p-7 text-sm text-slate-500"><T k="No downloadable technical documents yet." /></p>
             )}
           </div>
         </section>
@@ -465,15 +452,15 @@ async function ProductContent({
             href={catalogUrl}
             className="rounded-lg border border-slate-300 bg-white px-6 py-3 text-sm font-bold text-[#102A43]"
           >
-            ← All Products
+            <UiText k={"← All Products"} />
           </Link>
 
           {preview && (
             <Link
               href="/admin/products"
-              className="rounded-lg bg-[#102A43] px-6 py-3 text-sm font-bold text-white"
+              className="rounded-xl bg-blue-600 px-6 py-3 text-sm font-bold text-white"
             >
-              Manage Products →
+              <UiText k={"Manage Products →"} />
             </Link>
           )}
         </div>
@@ -492,7 +479,7 @@ export default function ProductDetailPage(
           role="status"
           className="min-h-[70vh] bg-slate-50 px-6 py-20 text-center text-slate-500"
         >
-          Loading product information...
+          <UiText k={"Loading product information..."} />
         </div>
       }
     >

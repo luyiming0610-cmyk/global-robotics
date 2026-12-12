@@ -1,7 +1,8 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
+import { LocalizedElement as FinalUiElement } from "@/components/i18n/LanguageProvider";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 
 import ProductArtwork from "@/components/products/ProductArtwork";
@@ -24,6 +25,9 @@ export default function ProductGallery({
 }: Props) {
   const [active, setActive] = useState(0);
   const [zoomed, setZoomed] = useState(false);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
 
   const safeImages = images.filter((image) =>
     /^\/product-images\/[a-zA-Z0-9_.-]+\.(jpg|jpeg|png|webp|avif)$/i.test(
@@ -37,21 +41,31 @@ export default function ProductGallery({
   useEffect(() => {
     if (!zoomed) return;
 
+    const trigger = triggerRef.current;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    closeRef.current?.focus();
     function onKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") {
-        setZoomed(false);
+      if (event.key === "Escape") setZoomed(false);
+      if (event.key === "Tab") {
+        const buttons = dialogRef.current?.querySelectorAll<HTMLButtonElement>("button:not(:disabled)");
+        if (!buttons?.length) return;
+        const first = buttons[0], last = buttons[buttons.length - 1];
+        if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+        else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
       }
+      if (event.key === "ArrowLeft" && safeImages.length > 1) setActive(value => (value - 1 + safeImages.length) % safeImages.length);
+      if (event.key === "ArrowRight" && safeImages.length > 1) setActive(value => (value + 1) % safeImages.length);
     }
 
     document.addEventListener("keydown", onKeyDown);
 
     return () => {
-      document.removeEventListener(
-        "keydown",
-        onKeyDown
-      );
+      document.removeEventListener("keydown", onKeyDown);
+      document.body.style.overflow = previousOverflow;
+      trigger?.focus();
     };
-  }, [zoomed]);
+  }, [zoomed, safeImages.length]);
 
   function previous() {
     setActive((current) =>
@@ -89,8 +103,9 @@ export default function ProductGallery({
           className="object-contain p-6 sm:p-9"
         />
 
-        <button
+        <FinalUiElement as="button" i18nFields={["aria-label"]}
           type="button"
+          ref={triggerRef}
           aria-label="Enlarge product image"
           onClick={() => setZoomed(true)}
           className="absolute inset-0 cursor-zoom-in"
@@ -102,23 +117,23 @@ export default function ProductGallery({
 
         {safeImages.length > 1 && (
           <div className="absolute bottom-4 right-4 flex gap-2">
-            <button
+            <FinalUiElement as="button" i18nFields={["aria-label"]}
               type="button"
               onClick={previous}
               aria-label="Previous image"
               className="rounded-full bg-white px-4 py-2 font-bold text-[#102A43] shadow"
             >
               ←
-            </button>
+            </FinalUiElement>
 
-            <button
+            <FinalUiElement as="button" i18nFields={["aria-label"]}
               type="button"
               onClick={next}
               aria-label="Next image"
               className="rounded-full bg-white px-4 py-2 font-bold text-[#102A43] shadow"
             >
               →
-            </button>
+            </FinalUiElement>
           </div>
         )}
       </div>
@@ -151,7 +166,8 @@ export default function ProductGallery({
       )}
 
       {zoomed && (
-        <div
+        <FinalUiElement as="div" i18nFields={["aria-label"]}
+          ref={dialogRef}
           role="dialog"
           aria-modal="true"
           aria-label="Enlarged product image"
@@ -160,6 +176,7 @@ export default function ProductGallery({
           <button
             type="button"
             onClick={() => setZoomed(false)}
+            ref={closeRef}
             className="absolute right-5 top-5 z-20 rounded-full bg-white px-5 py-3 text-sm font-bold text-[#102A43]"
           >
             Close ✕
@@ -177,24 +194,26 @@ export default function ProductGallery({
 
           {safeImages.length > 1 && (
             <div className="absolute bottom-6 left-1/2 flex -translate-x-1/2 gap-3">
-              <button
+              <FinalUiElement as="button" i18nFields={["aria-label"]}
                 type="button"
                 onClick={previous}
+                aria-label="Previous image"
                 className="rounded-full bg-white px-5 py-3 font-bold text-[#102A43]"
               >
                 ←
-              </button>
+              </FinalUiElement>
 
-              <button
+              <FinalUiElement as="button" i18nFields={["aria-label"]}
                 type="button"
                 onClick={next}
+                aria-label="Next image"
                 className="rounded-full bg-white px-5 py-3 font-bold text-[#102A43]"
               >
                 →
-              </button>
+              </FinalUiElement>
             </div>
           )}
-        </div>
+        </FinalUiElement>
       )}
     </div>
   );

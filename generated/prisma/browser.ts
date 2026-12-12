@@ -23,10 +23,65 @@ export * from './enums';
  */
 export type Product = Prisma.ProductModel
 /**
+ * Model ProductAttributeDefinition
+ * 
+ */
+export type ProductAttributeDefinition = Prisma.ProductAttributeDefinitionModel
+/**
+ * Model ProductAttributeValue
+ * 
+ */
+export type ProductAttributeValue = Prisma.ProductAttributeValueModel
+/**
+ * Model ProductMetricValue
+ * 
+ */
+export type ProductMetricValue = Prisma.ProductMetricValueModel
+/**
+ * Model ProductMarket
+ * 
+ */
+export type ProductMarket = Prisma.ProductMarketModel
+/**
  * Model ProductMedia
  * 
  */
 export type ProductMedia = Prisma.ProductMediaModel
+/**
+ * Model MarketingCampaign
+ * 
+ */
+export type MarketingCampaign = Prisma.MarketingCampaignModel
+/**
+ * Model TrafficVisitor
+ * 
+ */
+export type TrafficVisitor = Prisma.TrafficVisitorModel
+/**
+ * Model MarketingKeyword
+ * 
+ */
+export type MarketingKeyword = Prisma.MarketingKeywordModel
+/**
+ * Model ResourceArticle
+ * 
+ */
+export type ResourceArticle = Prisma.ResourceArticleModel
+/**
+ * Model TrafficEvent
+ * 
+ */
+export type TrafficEvent = Prisma.TrafficEventModel
+/**
+ * Model TrafficConversion
+ * 
+ */
+export type TrafficConversion = Prisma.TrafficConversionModel
+/**
+ * Model TrafficAttributionJob
+ * 
+ */
+export type TrafficAttributionJob = Prisma.TrafficAttributionJobModel
 /**
  * Model Company
  * 
@@ -127,3 +182,38 @@ export type MailEvent = Prisma.MailEventModel
  * 
  */
 export type AdminRoleAudit = Prisma.AdminRoleAuditModel
+/**
+ * Model SalesTeamMember
+ * 
+ */
+export type SalesTeamMember = Prisma.SalesTeamMemberModel
+/**
+ * Model CompanyOwnershipAudit
+ * 
+ */
+export type CompanyOwnershipAudit = Prisma.CompanyOwnershipAuditModel
+/**
+ * Model SalesTeam
+ * 
+ */
+export type SalesTeam = Prisma.SalesTeamModel
+/**
+ * Model CompanyAccessGrant
+ * 
+ */
+export type CompanyAccessGrant = Prisma.CompanyAccessGrantModel
+/**
+ * Model WorkerHeartbeat
+ * 
+ */
+export type WorkerHeartbeat = Prisma.WorkerHeartbeatModel
+/**
+ * Model OperationalAlert
+ * 
+ */
+export type OperationalAlert = Prisma.OperationalAlertModel
+/**
+ * Model BackupRecord
+ * 
+ */
+export type BackupRecord = Prisma.BackupRecordModel

@@ -40,6 +40,7 @@ export const siteConfig = {
       label: "Industries",
       href: "/industries",
     },
+    { label: "Resources", href: "/resources" },
     {
       label: "About",
       href: "/about",

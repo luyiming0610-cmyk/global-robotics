@@ -1,0 +1,30 @@
+# Optional TLS-terminating reverse proxy in front of the loopback web service.
+# Requires a valid domain (SITE_DOMAIN) and ACME/TLS volume or operator-mounted certificates.
+services:
+  https-proxy:
+    image: caddy:2.9-alpine
+    profiles: ["https"]
+    restart: unless-stopped
+    ports:
+      - "443:443"
+      - "80:80"
+    environment:
+      SITE_DOMAIN: ${SITE_DOMAIN:?Set public HTTPS hostname}
+    volumes:
+      - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    networks:
+      - frontend
+    depends_on:
+      - web
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  caddy-data:
+  caddy-config:

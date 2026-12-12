@@ -28,6 +28,7 @@ export type ContactMinAggregateOutputType = {
   id: string | null
   companyId: string | null
   fullName: string | null
+  position: string | null
   email: string | null
   phone: string | null
   createdAt: Date | null
@@ -38,6 +39,7 @@ export type ContactMaxAggregateOutputType = {
   id: string | null
   companyId: string | null
   fullName: string | null
+  position: string | null
   email: string | null
   phone: string | null
   createdAt: Date | null
@@ -48,6 +50,7 @@ export type ContactCountAggregateOutputType = {
   id: number
   companyId: number
   fullName: number
+  position: number
   email: number
   phone: number
   createdAt: number
@@ -60,6 +63,7 @@ export type ContactMinAggregateInputType = {
   id?: true
   companyId?: true
   fullName?: true
+  position?: true
   email?: true
   phone?: true
   createdAt?: true
@@ -70,6 +74,7 @@ export type ContactMaxAggregateInputType = {
   id?: true
   companyId?: true
   fullName?: true
+  position?: true
   email?: true
   phone?: true
   createdAt?: true
@@ -80,6 +85,7 @@ export type ContactCountAggregateInputType = {
   id?: true
   companyId?: true
   fullName?: true
+  position?: true
   email?: true
   phone?: true
   createdAt?: true
@@ -163,6 +169,7 @@ export type ContactGroupByOutputType = {
   id: string
   companyId: string
   fullName: string
+  position: string | null
   email: string
   phone: string | null
   createdAt: Date
@@ -194,6 +201,7 @@ export type ContactWhereInput = {
   id?: Prisma.UuidFilter<"Contact"> | string
   companyId?: Prisma.UuidFilter<"Contact"> | string
   fullName?: Prisma.StringFilter<"Contact"> | string
+  position?: Prisma.StringNullableFilter<"Contact"> | string | null
   email?: Prisma.StringFilter<"Contact"> | string
   phone?: Prisma.StringNullableFilter<"Contact"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Contact"> | Date | string
@@ -206,6 +214,7 @@ export type ContactOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   companyId?: Prisma.SortOrder
   fullName?: Prisma.SortOrder
+  position?: Prisma.SortOrderInput | Prisma.SortOrder
   email?: Prisma.SortOrder
   phone?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -221,6 +230,7 @@ export type ContactWhereUniqueInput = Prisma.AtLeast<{
   NOT?: Prisma.ContactWhereInput | Prisma.ContactWhereInput[]
   companyId?: Prisma.UuidFilter<"Contact"> | string
   fullName?: Prisma.StringFilter<"Contact"> | string
+  position?: Prisma.StringNullableFilter<"Contact"> | string | null
   email?: Prisma.StringFilter<"Contact"> | string
   phone?: Prisma.StringNullableFilter<"Contact"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Contact"> | Date | string
@@ -233,6 +243,7 @@ export type ContactOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   companyId?: Prisma.SortOrder
   fullName?: Prisma.SortOrder
+  position?: Prisma.SortOrderInput | Prisma.SortOrder
   email?: Prisma.SortOrder
   phone?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -249,6 +260,7 @@ export type ContactScalarWhereWithAggregatesInput = {
   id?: Prisma.UuidWithAggregatesFilter<"Contact"> | string
   companyId?: Prisma.UuidWithAggregatesFilter<"Contact"> | string
   fullName?: Prisma.StringWithAggregatesFilter<"Contact"> | string
+  position?: Prisma.StringNullableWithAggregatesFilter<"Contact"> | string | null
   email?: Prisma.StringWithAggregatesFilter<"Contact"> | string
   phone?: Prisma.StringNullableWithAggregatesFilter<"Contact"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Contact"> | Date | string
@@ -258,6 +270,7 @@ export type ContactScalarWhereWithAggregatesInput = {
 export type ContactCreateInput = {
   id?: string
   fullName: string
+  position?: string | null
   email: string
   phone?: string | null
   createdAt?: Date | string
@@ -270,6 +283,7 @@ export type ContactUncheckedCreateInput = {
   id?: string
   companyId: string
   fullName: string
+  position?: string | null
   email: string
   phone?: string | null
   createdAt?: Date | string
@@ -280,6 +294,7 @@ export type ContactUncheckedCreateInput = {
 export type ContactUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
+  position?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -292,6 +307,7 @@ export type ContactUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   companyId?: Prisma.StringFieldUpdateOperationsInput | string
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
+  position?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -303,6 +319,7 @@ export type ContactCreateManyInput = {
   id?: string
   companyId: string
   fullName: string
+  position?: string | null
   email: string
   phone?: string | null
   createdAt?: Date | string
@@ -312,6 +329,7 @@ export type ContactCreateManyInput = {
 export type ContactUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
+  position?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -322,6 +340,7 @@ export type ContactUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   companyId?: Prisma.StringFieldUpdateOperationsInput | string
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
+  position?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -342,6 +361,7 @@ export type ContactCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   companyId?: Prisma.SortOrder
   fullName?: Prisma.SortOrder
+  position?: Prisma.SortOrder
   email?: Prisma.SortOrder
   phone?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -352,6 +372,7 @@ export type ContactMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   companyId?: Prisma.SortOrder
   fullName?: Prisma.SortOrder
+  position?: Prisma.SortOrder
   email?: Prisma.SortOrder
   phone?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -362,6 +383,7 @@ export type ContactMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   companyId?: Prisma.SortOrder
   fullName?: Prisma.SortOrder
+  position?: Prisma.SortOrder
   email?: Prisma.SortOrder
   phone?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -432,6 +454,7 @@ export type ContactUpdateOneRequiredWithoutInquiriesNestedInput = {
 export type ContactCreateWithoutCompanyInput = {
   id?: string
   fullName: string
+  position?: string | null
   email: string
   phone?: string | null
   createdAt?: Date | string
@@ -442,6 +465,7 @@ export type ContactCreateWithoutCompanyInput = {
 export type ContactUncheckedCreateWithoutCompanyInput = {
   id?: string
   fullName: string
+  position?: string | null
   email: string
   phone?: string | null
   createdAt?: Date | string
@@ -482,6 +506,7 @@ export type ContactScalarWhereInput = {
   id?: Prisma.UuidFilter<"Contact"> | string
   companyId?: Prisma.UuidFilter<"Contact"> | string
   fullName?: Prisma.StringFilter<"Contact"> | string
+  position?: Prisma.StringNullableFilter<"Contact"> | string | null
   email?: Prisma.StringFilter<"Contact"> | string
   phone?: Prisma.StringNullableFilter<"Contact"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Contact"> | Date | string
@@ -491,6 +516,7 @@ export type ContactScalarWhereInput = {
 export type ContactCreateWithoutInquiriesInput = {
   id?: string
   fullName: string
+  position?: string | null
   email: string
   phone?: string | null
   createdAt?: Date | string
@@ -502,6 +528,7 @@ export type ContactUncheckedCreateWithoutInquiriesInput = {
   id?: string
   companyId: string
   fullName: string
+  position?: string | null
   email: string
   phone?: string | null
   createdAt?: Date | string
@@ -527,6 +554,7 @@ export type ContactUpdateToOneWithWhereWithoutInquiriesInput = {
 export type ContactUpdateWithoutInquiriesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
+  position?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -538,6 +566,7 @@ export type ContactUncheckedUpdateWithoutInquiriesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   companyId?: Prisma.StringFieldUpdateOperationsInput | string
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
+  position?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -547,6 +576,7 @@ export type ContactUncheckedUpdateWithoutInquiriesInput = {
 export type ContactCreateManyCompanyInput = {
   id?: string
   fullName: string
+  position?: string | null
   email: string
   phone?: string | null
   createdAt?: Date | string
@@ -556,6 +586,7 @@ export type ContactCreateManyCompanyInput = {
 export type ContactUpdateWithoutCompanyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
+  position?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -566,6 +597,7 @@ export type ContactUpdateWithoutCompanyInput = {
 export type ContactUncheckedUpdateWithoutCompanyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
+  position?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -576,6 +608,7 @@ export type ContactUncheckedUpdateWithoutCompanyInput = {
 export type ContactUncheckedUpdateManyWithoutCompanyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
+  position?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -617,6 +650,7 @@ export type ContactSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   id?: boolean
   companyId?: boolean
   fullName?: boolean
+  position?: boolean
   email?: boolean
   phone?: boolean
   createdAt?: boolean
@@ -630,6 +664,7 @@ export type ContactSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   id?: boolean
   companyId?: boolean
   fullName?: boolean
+  position?: boolean
   email?: boolean
   phone?: boolean
   createdAt?: boolean
@@ -641,6 +676,7 @@ export type ContactSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   id?: boolean
   companyId?: boolean
   fullName?: boolean
+  position?: boolean
   email?: boolean
   phone?: boolean
   createdAt?: boolean
@@ -652,13 +688,14 @@ export type ContactSelectScalar = {
   id?: boolean
   companyId?: boolean
   fullName?: boolean
+  position?: boolean
   email?: boolean
   phone?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type ContactOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "companyId" | "fullName" | "email" | "phone" | "createdAt" | "updatedAt", ExtArgs["result"]["contact"]>
+export type ContactOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "companyId" | "fullName" | "position" | "email" | "phone" | "createdAt" | "updatedAt", ExtArgs["result"]["contact"]>
 export type ContactInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   company?: boolean | Prisma.CompanyDefaultArgs<ExtArgs>
   inquiries?: boolean | Prisma.Contact$inquiriesArgs<ExtArgs>
@@ -681,6 +718,7 @@ export type $ContactPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     id: string
     companyId: string
     fullName: string
+    position: string | null
     email: string
     phone: string | null
     createdAt: Date
@@ -1113,6 +1151,7 @@ export interface ContactFieldRefs {
   readonly id: Prisma.FieldRef<"Contact", 'String'>
   readonly companyId: Prisma.FieldRef<"Contact", 'String'>
   readonly fullName: Prisma.FieldRef<"Contact", 'String'>
+  readonly position: Prisma.FieldRef<"Contact", 'String'>
   readonly email: Prisma.FieldRef<"Contact", 'String'>
   readonly phone: Prisma.FieldRef<"Contact", 'String'>
   readonly createdAt: Prisma.FieldRef<"Contact", 'DateTime'>

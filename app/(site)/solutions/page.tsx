@@ -1,3 +1,5 @@
+﻿import { T as UiText } from "@/components/i18n/LanguageProvider";
+import { T, Label } from "@/components/i18n/LanguageProvider";
 
 import { publicMetadata } from "@/lib/site-seo";
 import Link from "next/link";
@@ -184,7 +186,7 @@ export default function SolutionsPage() {
     <main className="min-h-screen bg-white">
       <header className="bg-brand-navy text-white">
         <div className="mx-auto max-w-7xl px-5 py-14 sm:px-6">
-          <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">Automation Solutions</h1>
+          <h1 className="text-4xl font-bold tracking-tight sm:text-5xl"><T k="Automation Solutions" /></h1>
         </div>
       </header>
 
@@ -195,9 +197,7 @@ export default function SolutionsPage() {
       >
         <div className="mx-auto max-w-7xl px-5 sm:px-6">
 
-          <h2 className="mt-3 text-3xl font-bold text-[#102A43] sm:text-4xl">
-            Choose a Production Challenge
-          </h2>
+          <h2 className="mt-3 text-3xl font-bold text-[#102A43] sm:text-4xl"><T k="Choose a Production Challenge" /></h2>
 
           <div className="mt-8 grid gap-4 md:grid-cols-2">
             {solutions.map((solution) => (
@@ -208,15 +208,15 @@ export default function SolutionsPage() {
               >
                 <div>
                   <p className="text-xs font-bold text-blue-600">
-                    {solution.category}
+                    <Label value={solution.category} />
                   </p>
 
                   <h3 className="mt-3 text-lg font-bold text-[#102A43]">
-                    {solution.title}
+                    <Label value={solution.title} />
                   </h3>
 
                   <p className="mt-3 text-sm leading-6 text-slate-600">
-                    {solution.problem}
+                    <Label value={solution.problem} />
                   </p>
                 </div>
 
@@ -244,40 +244,34 @@ export default function SolutionsPage() {
             <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_330px]">
               <div className="min-w-0">
                 <p className="text-xs font-bold uppercase tracking-[0.18em] text-blue-600">
-                  SOLUTION {solution.number} / {solution.category}
+                  <UiText k={"SOLUTION"} /> {solution.number} / <Label value={solution.category} />
                 </p>
 
                 <h2 className="mt-4 text-3xl font-bold leading-tight text-[#102A43] sm:text-4xl">
-                  {solution.title}
+                  <Label value={solution.title} />
                 </h2>
 
                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
                   <div className="rounded-xl border border-slate-200 bg-white p-6">
-                    <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                      The Problem
-                    </p>
+                    <p className="text-xs font-bold uppercase tracking-wider text-slate-500"><T k="The Problem" /></p>
 
                     <p className="mt-3 text-sm leading-7 text-[#102A43]">
-                      {solution.problem}
+                      <Label value={solution.problem} />
                     </p>
                   </div>
 
                   <div className="rounded-xl border border-blue-200 bg-blue-50 p-6">
-                    <p className="text-xs font-bold uppercase tracking-wider text-blue-700">
-                      Evaluation Goal
-                    </p>
+                    <p className="text-xs font-bold uppercase tracking-wider text-blue-700"><T k="Evaluation Goal" /></p>
 
                     <p className="mt-3 text-sm leading-7 text-[#102A43]">
-                      {solution.goal}
+                      <Label value={solution.goal} />
                     </p>
                   </div>
                 </div>
 
                 {/* Different from product cards: system flow */}
                 <div className="mt-8 rounded-2xl bg-[#102A43] p-6 sm:p-8">
-                  <p className="text-xs font-bold uppercase tracking-[0.15em] text-blue-300">
-                    CONCEPTUAL SYSTEM FLOW
-                  </p>
+                  <p className="text-xs font-bold uppercase tracking-[0.15em] text-blue-300"><T k="CONCEPTUAL SYSTEM FLOW" /></p>
 
                   <div className="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
                     {solution.flow.map((step, stepIndex) => (
@@ -290,27 +284,23 @@ export default function SolutionsPage() {
                         </span>
 
                         <h3 className="mt-4 text-sm font-bold text-white">
-                          {step.name}
+                          <Label value={step.name} />
                         </h3>
 
                         <p className="mt-2 text-xs leading-6 text-slate-300">
-                          {step.description}
+                          <Label value={step.description} />
                         </p>
                       </div>
                     ))}
                   </div>
 
                   <p className="mt-5 text-xs leading-6 text-slate-300">
-                    Illustration only. Real equipment
-                    selection and safety design require
-                    technical verification.
+                    <T k="Illustration only. Real equipment selection and safety design require technical verification." />
                   </p>
                 </div>
 
                 <div className="mt-8">
-                  <h3 className="text-lg font-bold text-[#102A43]">
-                    Possible System Elements
-                  </h3>
+                  <h3 className="text-lg font-bold text-[#102A43]"><T k="Possible System Elements" /></h3>
 
                   <div className="mt-5 grid gap-3 sm:grid-cols-2">
                     {solution.components.map((component) => (
@@ -321,7 +311,7 @@ export default function SolutionsPage() {
                         <span className="font-bold text-blue-600">
                           +
                         </span>
-                        {component}
+                        <Label value={component} />
                       </div>
                     ))}
                   </div>
@@ -331,9 +321,7 @@ export default function SolutionsPage() {
               {/* Compact engineering brief sidebar */}
               <aside className="self-start rounded-2xl border border-slate-200 bg-white p-7 shadow-sm lg:sticky lg:top-28">
 
-                <h3 className="mt-4 text-xl font-bold text-[#102A43]">
-                  Project requirements
-                </h3>
+                <h3 className="mt-4 text-xl font-bold text-[#102A43]"><T k="Project requirements" /></h3>
 
                 <ol className="mt-6 space-y-5">
                   {solution.questions.map((question, questionIndex) => (
@@ -345,7 +333,7 @@ export default function SolutionsPage() {
                         {String(questionIndex + 1).padStart(2, "0")}
                       </span>
 
-                      <span>{question}</span>
+                      <span><Label value={question} /></span>
                     </li>
                   ))}
                 </ol>
@@ -355,7 +343,7 @@ export default function SolutionsPage() {
                     href={solution.relatedIndustry.href}
                     className="inline-flex text-sm font-bold text-blue-700 hover:text-blue-900"
                   >
-                    {solution.relatedIndustry.label} →
+                    <Label value={solution.relatedIndustry.label} /> →
                   </Link>
                 </div>
               </aside>
@@ -368,23 +356,19 @@ export default function SolutionsPage() {
         <div className="mx-auto grid max-w-7xl gap-10 px-5 sm:px-6 lg:grid-cols-2 lg:items-center">
           <div>
 
-            <h2 className="mt-4 text-3xl font-bold leading-tight sm:text-4xl">
-              Project enquiry
-            </h2>
+            <h2 className="mt-4 text-3xl font-bold leading-tight sm:text-4xl"><T k="Project enquiry" /></h2>
 
             <Link
               href="/rfq"
               className="mt-8 inline-flex rounded-xl bg-blue-600 px-7 py-4 text-sm font-bold hover:bg-blue-700"
               style={{ color: "#ffffff" }}
             >
-              Prepare an Enquiry →
+              <T k="Prepare an Enquiry" /> →
             </Link>
           </div>
 
           <div className="rounded-2xl border border-blue-300/20 bg-white/5 p-8">
-            <h3 className="text-lg font-bold text-white">
-              Project requirements
-            </h3>
+            <h3 className="text-lg font-bold text-white"><T k="Project requirements" /></h3>
 
             <ul className="mt-6 space-y-4">
               {[
@@ -401,7 +385,7 @@ export default function SolutionsPage() {
                   <span className="font-bold text-blue-400">
                     ✓
                   </span>
-                  {item}
+                  <Label value={item} />
                 </li>
               ))}
             </ul>

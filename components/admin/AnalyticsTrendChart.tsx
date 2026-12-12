@@ -1,4 +1,7 @@
 
+import { LocalizedElement as FinalUiElement } from "@/components/i18n/LanguageProvider";
+import { T as AdminUiText } from "@/components/i18n/LanguageProvider";
+
 type TrendPoint = {
   label: string;
   inquiries: number;
@@ -78,9 +81,7 @@ export default function AnalyticsTrendChart({
 
   if (data.length === 0) {
     return (
-      <div className="rounded-xl bg-slate-50 p-8 text-center text-sm text-slate-500">
-        No historical data available.
-      </div>
+      <div className="rounded-xl bg-slate-50 p-8 text-center text-sm text-slate-500"><AdminUiText k={"No historical data available."} /></div>
     );
   }
 
@@ -88,25 +89,19 @@ export default function AnalyticsTrendChart({
     <div className="w-full">
       <div className="mb-5 flex flex-wrap gap-5 text-xs font-semibold text-slate-600">
         <span className="flex items-center gap-2">
-          <span className="h-3 w-3 rounded-full bg-blue-600" />
-          RFQ Inquiries
-        </span>
+          <span className="h-3 w-3 rounded-full bg-blue-600" /><AdminUiText k={"RFQ Inquiries"} /></span>
 
         <span className="flex items-center gap-2">
-          <span className="h-3 w-3 rounded-full bg-emerald-500" />
-          Quotation Versions
-        </span>
+          <span className="h-3 w-3 rounded-full bg-emerald-500" /><AdminUiText k={"Quotation Versions"} /></span>
 
         {forecast.length > 0 && (
           <span className="flex items-center gap-2">
-            <span className="h-1 w-5 border-t-2 border-dashed border-amber-500" />
-            Experimental Forecast
-          </span>
+            <span className="h-1 w-5 border-t-2 border-dashed border-amber-500" /><AdminUiText k={"Experimental Forecast"} /></span>
         )}
       </div>
 
       <div className="overflow-x-auto">
-        <svg
+        <FinalUiElement as="svg" i18nFields={["aria-label"]}
           viewBox={`0 0 ${width} ${height}`}
           className="min-w-[520px] w-full"
           role="img"
@@ -116,12 +111,7 @@ export default function AnalyticsTrendChart({
             Business activity trend chart
           </title>
 
-          <desc>
-            Blue line represents daily RFQ inquiries.
-            Green line represents quotation revisions.
-            Dashed amber line, when present, represents
-            an experimental inquiry forecast.
-          </desc>
+          <desc><AdminUiText k={"Blue line represents daily RFQ inquiries. Green line represents quotation revisions. Dashed amber line, when present, represents an experimental inquiry forecast."} /></desc>
 
           {forecast.length > 0 && (
             <rect
@@ -248,7 +238,7 @@ export default function AnalyticsTrendChart({
               />
             </>
           )}
-        </svg>
+        </FinalUiElement>
       </div>
     </div>
   );

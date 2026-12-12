@@ -1,14 +1,15 @@
-
+﻿
 import Link from "next/link";
 import { siteConfig } from "@/config/site";
+import { T, type TranslationKey } from "@/components/i18n/LanguageProvider";
 
 export default function Footer() {
   return (
-    <footer className="bg-brand-navy text-white">
+    <footer className="border-t border-slate-200 bg-white text-slate-700">
       <div className="mx-auto max-w-[var(--container-width)] px-5 pb-8 pt-16 sm:px-8 lg:px-10">
 
         {/* Main Footer */}
-        <div className="grid gap-12 border-b border-white/15 pb-12 md:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-12 border-b border-slate-200 pb-12 md:grid-cols-2 lg:grid-cols-4">
 
           {/* Brand */}
           <div className="lg:col-span-2">
@@ -16,7 +17,7 @@ export default function Footer() {
               href="/"
               className="inline-flex items-center gap-3"
             >
-              <span className="flex size-11 items-center justify-center rounded-lg border border-white/20 bg-white/10">
+              <span className="flex size-11 items-center justify-center rounded-lg border border-slate-200 bg-blue-50">
                 <svg
                   viewBox="0 0 40 40"
                   fill="none"
@@ -41,15 +42,15 @@ export default function Footer() {
               </span>
             </Link>
 
-            <p className="mt-6 max-w-md text-sm leading-7 text-slate-300">
-              {siteConfig.footer.description}
+            <p className="mt-6 max-w-md text-sm leading-7 text-slate-600">
+              <T k="Product availability and specifications are subject to supplier confirmation." />
             </p>
 
             <Link
               href={siteConfig.primaryCta.href}
               className="mt-6 inline-flex items-center gap-2 rounded-md bg-brand-blue px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-blue-700"
             >
-              {siteConfig.primaryCta.label}
+              <T k="Request a Quote" />
               <span aria-hidden="true">→</span>
             </Link>
           </div>
@@ -65,9 +66,9 @@ export default function Footer() {
                 <li key={item.label}>
                   <Link
                     href={item.href}
-                    className="text-sm text-slate-300 transition-colors hover:text-white"
+                    className="text-sm text-slate-600 transition-colors hover:text-blue-700"
                   >
-                    {item.label}
+                    <T k={item.label as TranslationKey} />
                   </Link>
                 </li>
               ))}
@@ -85,9 +86,9 @@ export default function Footer() {
                 <li key={item.label}>
                   <Link
                     href={item.href}
-                    className="text-sm text-slate-300 transition-colors hover:text-white"
+                    className="text-sm text-slate-600 transition-colors hover:text-blue-700"
                   >
-                    {item.label}
+                    <T k={item.label as TranslationKey} />
                   </Link>
                 </li>
               ))}
@@ -96,10 +97,10 @@ export default function Footer() {
         </div>
 
         {/* Bottom Footer */}
-        <div className="flex flex-col gap-3 pt-8 text-xs text-slate-400 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-3 pt-8 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between">
           <p>
             © 2026 {siteConfig.footer.copyright}.
-            All rights reserved.
+            <T k="All rights reserved." />
           </p>
         </div>
       </div>

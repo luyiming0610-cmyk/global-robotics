@@ -38,6 +38,7 @@ export type InquiryMinAggregateOutputType = {
   id: string | null
   submissionKey: string | null
   submissionHash: string | null
+  attributionStatus: string | null
   referenceSeq: number | null
   companyId: string | null
   contactId: string | null
@@ -55,6 +56,7 @@ export type InquiryMaxAggregateOutputType = {
   id: string | null
   submissionKey: string | null
   submissionHash: string | null
+  attributionStatus: string | null
   referenceSeq: number | null
   companyId: string | null
   contactId: string | null
@@ -72,6 +74,7 @@ export type InquiryCountAggregateOutputType = {
   id: number
   submissionKey: number
   submissionHash: number
+  attributionStatus: number
   referenceSeq: number
   companyId: number
   contactId: number
@@ -99,6 +102,7 @@ export type InquiryMinAggregateInputType = {
   id?: true
   submissionKey?: true
   submissionHash?: true
+  attributionStatus?: true
   referenceSeq?: true
   companyId?: true
   contactId?: true
@@ -116,6 +120,7 @@ export type InquiryMaxAggregateInputType = {
   id?: true
   submissionKey?: true
   submissionHash?: true
+  attributionStatus?: true
   referenceSeq?: true
   companyId?: true
   contactId?: true
@@ -133,6 +138,7 @@ export type InquiryCountAggregateInputType = {
   id?: true
   submissionKey?: true
   submissionHash?: true
+  attributionStatus?: true
   referenceSeq?: true
   companyId?: true
   contactId?: true
@@ -237,6 +243,7 @@ export type InquiryGroupByOutputType = {
   id: string
   submissionKey: string | null
   submissionHash: string | null
+  attributionStatus: string
   referenceSeq: number
   companyId: string
   contactId: string
@@ -277,6 +284,7 @@ export type InquiryWhereInput = {
   id?: Prisma.UuidFilter<"Inquiry"> | string
   submissionKey?: Prisma.UuidNullableFilter<"Inquiry"> | string | null
   submissionHash?: Prisma.StringNullableFilter<"Inquiry"> | string | null
+  attributionStatus?: Prisma.StringFilter<"Inquiry"> | string
   referenceSeq?: Prisma.IntFilter<"Inquiry"> | number
   companyId?: Prisma.UuidFilter<"Inquiry"> | string
   contactId?: Prisma.UuidFilter<"Inquiry"> | string
@@ -293,12 +301,15 @@ export type InquiryWhereInput = {
   items?: Prisma.InquiryItemListRelationFilter
   followUps?: Prisma.InquiryFollowUpListRelationFilter
   quotation?: Prisma.XOR<Prisma.QuotationNullableScalarRelationFilter, Prisma.QuotationWhereInput> | null
+  trafficConversion?: Prisma.XOR<Prisma.TrafficConversionNullableScalarRelationFilter, Prisma.TrafficConversionWhereInput> | null
+  trafficAttributionJob?: Prisma.XOR<Prisma.TrafficAttributionJobNullableScalarRelationFilter, Prisma.TrafficAttributionJobWhereInput> | null
 }
 
 export type InquiryOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   submissionKey?: Prisma.SortOrderInput | Prisma.SortOrder
   submissionHash?: Prisma.SortOrderInput | Prisma.SortOrder
+  attributionStatus?: Prisma.SortOrder
   referenceSeq?: Prisma.SortOrder
   companyId?: Prisma.SortOrder
   contactId?: Prisma.SortOrder
@@ -315,6 +326,8 @@ export type InquiryOrderByWithRelationInput = {
   items?: Prisma.InquiryItemOrderByRelationAggregateInput
   followUps?: Prisma.InquiryFollowUpOrderByRelationAggregateInput
   quotation?: Prisma.QuotationOrderByWithRelationInput
+  trafficConversion?: Prisma.TrafficConversionOrderByWithRelationInput
+  trafficAttributionJob?: Prisma.TrafficAttributionJobOrderByWithRelationInput
 }
 
 export type InquiryWhereUniqueInput = Prisma.AtLeast<{
@@ -325,6 +338,7 @@ export type InquiryWhereUniqueInput = Prisma.AtLeast<{
   OR?: Prisma.InquiryWhereInput[]
   NOT?: Prisma.InquiryWhereInput | Prisma.InquiryWhereInput[]
   submissionHash?: Prisma.StringNullableFilter<"Inquiry"> | string | null
+  attributionStatus?: Prisma.StringFilter<"Inquiry"> | string
   companyId?: Prisma.UuidFilter<"Inquiry"> | string
   contactId?: Prisma.UuidFilter<"Inquiry"> | string
   status?: Prisma.EnumInquiryStatusFilter<"Inquiry"> | $Enums.InquiryStatus
@@ -340,12 +354,15 @@ export type InquiryWhereUniqueInput = Prisma.AtLeast<{
   items?: Prisma.InquiryItemListRelationFilter
   followUps?: Prisma.InquiryFollowUpListRelationFilter
   quotation?: Prisma.XOR<Prisma.QuotationNullableScalarRelationFilter, Prisma.QuotationWhereInput> | null
+  trafficConversion?: Prisma.XOR<Prisma.TrafficConversionNullableScalarRelationFilter, Prisma.TrafficConversionWhereInput> | null
+  trafficAttributionJob?: Prisma.XOR<Prisma.TrafficAttributionJobNullableScalarRelationFilter, Prisma.TrafficAttributionJobWhereInput> | null
 }, "id" | "submissionKey" | "referenceSeq">
 
 export type InquiryOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   submissionKey?: Prisma.SortOrderInput | Prisma.SortOrder
   submissionHash?: Prisma.SortOrderInput | Prisma.SortOrder
+  attributionStatus?: Prisma.SortOrder
   referenceSeq?: Prisma.SortOrder
   companyId?: Prisma.SortOrder
   contactId?: Prisma.SortOrder
@@ -371,6 +388,7 @@ export type InquiryScalarWhereWithAggregatesInput = {
   id?: Prisma.UuidWithAggregatesFilter<"Inquiry"> | string
   submissionKey?: Prisma.UuidNullableWithAggregatesFilter<"Inquiry"> | string | null
   submissionHash?: Prisma.StringNullableWithAggregatesFilter<"Inquiry"> | string | null
+  attributionStatus?: Prisma.StringWithAggregatesFilter<"Inquiry"> | string
   referenceSeq?: Prisma.IntWithAggregatesFilter<"Inquiry"> | number
   companyId?: Prisma.UuidWithAggregatesFilter<"Inquiry"> | string
   contactId?: Prisma.UuidWithAggregatesFilter<"Inquiry"> | string
@@ -388,6 +406,7 @@ export type InquiryCreateInput = {
   id?: string
   submissionKey?: string | null
   submissionHash?: string | null
+  attributionStatus?: string
   referenceSeq?: number
   status?: $Enums.InquiryStatus
   industry?: string | null
@@ -402,12 +421,15 @@ export type InquiryCreateInput = {
   items?: Prisma.InquiryItemCreateNestedManyWithoutInquiryInput
   followUps?: Prisma.InquiryFollowUpCreateNestedManyWithoutInquiryInput
   quotation?: Prisma.QuotationCreateNestedOneWithoutInquiryInput
+  trafficConversion?: Prisma.TrafficConversionCreateNestedOneWithoutInquiryInput
+  trafficAttributionJob?: Prisma.TrafficAttributionJobCreateNestedOneWithoutInquiryInput
 }
 
 export type InquiryUncheckedCreateInput = {
   id?: string
   submissionKey?: string | null
   submissionHash?: string | null
+  attributionStatus?: string
   referenceSeq?: number
   companyId: string
   contactId: string
@@ -422,12 +444,15 @@ export type InquiryUncheckedCreateInput = {
   items?: Prisma.InquiryItemUncheckedCreateNestedManyWithoutInquiryInput
   followUps?: Prisma.InquiryFollowUpUncheckedCreateNestedManyWithoutInquiryInput
   quotation?: Prisma.QuotationUncheckedCreateNestedOneWithoutInquiryInput
+  trafficConversion?: Prisma.TrafficConversionUncheckedCreateNestedOneWithoutInquiryInput
+  trafficAttributionJob?: Prisma.TrafficAttributionJobUncheckedCreateNestedOneWithoutInquiryInput
 }
 
 export type InquiryUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   submissionKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   submissionHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attributionStatus?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumInquiryStatusFieldUpdateOperationsInput | $Enums.InquiryStatus
   industry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   purchaseTimeline?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -441,12 +466,15 @@ export type InquiryUpdateInput = {
   items?: Prisma.InquiryItemUpdateManyWithoutInquiryNestedInput
   followUps?: Prisma.InquiryFollowUpUpdateManyWithoutInquiryNestedInput
   quotation?: Prisma.QuotationUpdateOneWithoutInquiryNestedInput
+  trafficConversion?: Prisma.TrafficConversionUpdateOneWithoutInquiryNestedInput
+  trafficAttributionJob?: Prisma.TrafficAttributionJobUpdateOneWithoutInquiryNestedInput
 }
 
 export type InquiryUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   submissionKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   submissionHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attributionStatus?: Prisma.StringFieldUpdateOperationsInput | string
   referenceSeq?: Prisma.IntFieldUpdateOperationsInput | number
   companyId?: Prisma.StringFieldUpdateOperationsInput | string
   contactId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -461,12 +489,15 @@ export type InquiryUncheckedUpdateInput = {
   items?: Prisma.InquiryItemUncheckedUpdateManyWithoutInquiryNestedInput
   followUps?: Prisma.InquiryFollowUpUncheckedUpdateManyWithoutInquiryNestedInput
   quotation?: Prisma.QuotationUncheckedUpdateOneWithoutInquiryNestedInput
+  trafficConversion?: Prisma.TrafficConversionUncheckedUpdateOneWithoutInquiryNestedInput
+  trafficAttributionJob?: Prisma.TrafficAttributionJobUncheckedUpdateOneWithoutInquiryNestedInput
 }
 
 export type InquiryCreateManyInput = {
   id?: string
   submissionKey?: string | null
   submissionHash?: string | null
+  attributionStatus?: string
   referenceSeq?: number
   companyId: string
   contactId: string
@@ -484,6 +515,7 @@ export type InquiryUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   submissionKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   submissionHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attributionStatus?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumInquiryStatusFieldUpdateOperationsInput | $Enums.InquiryStatus
   industry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   purchaseTimeline?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -498,6 +530,7 @@ export type InquiryUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   submissionKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   submissionHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attributionStatus?: Prisma.StringFieldUpdateOperationsInput | string
   referenceSeq?: Prisma.IntFieldUpdateOperationsInput | number
   companyId?: Prisma.StringFieldUpdateOperationsInput | string
   contactId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -509,6 +542,11 @@ export type InquiryUncheckedUpdateManyInput = {
   source?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type InquiryScalarRelationFilter = {
+  is?: Prisma.InquiryWhereInput
+  isNot?: Prisma.InquiryWhereInput
 }
 
 export type InquiryListRelationFilter = {
@@ -525,6 +563,7 @@ export type InquiryCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   submissionKey?: Prisma.SortOrder
   submissionHash?: Prisma.SortOrder
+  attributionStatus?: Prisma.SortOrder
   referenceSeq?: Prisma.SortOrder
   companyId?: Prisma.SortOrder
   contactId?: Prisma.SortOrder
@@ -546,6 +585,7 @@ export type InquiryMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   submissionKey?: Prisma.SortOrder
   submissionHash?: Prisma.SortOrder
+  attributionStatus?: Prisma.SortOrder
   referenceSeq?: Prisma.SortOrder
   companyId?: Prisma.SortOrder
   contactId?: Prisma.SortOrder
@@ -563,6 +603,7 @@ export type InquiryMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   submissionKey?: Prisma.SortOrder
   submissionHash?: Prisma.SortOrder
+  attributionStatus?: Prisma.SortOrder
   referenceSeq?: Prisma.SortOrder
   companyId?: Prisma.SortOrder
   contactId?: Prisma.SortOrder
@@ -580,9 +621,32 @@ export type InquirySumOrderByAggregateInput = {
   referenceSeq?: Prisma.SortOrder
 }
 
-export type InquiryScalarRelationFilter = {
-  is?: Prisma.InquiryWhereInput
-  isNot?: Prisma.InquiryWhereInput
+export type InquiryCreateNestedOneWithoutTrafficConversionInput = {
+  create?: Prisma.XOR<Prisma.InquiryCreateWithoutTrafficConversionInput, Prisma.InquiryUncheckedCreateWithoutTrafficConversionInput>
+  connectOrCreate?: Prisma.InquiryCreateOrConnectWithoutTrafficConversionInput
+  connect?: Prisma.InquiryWhereUniqueInput
+}
+
+export type InquiryUpdateOneRequiredWithoutTrafficConversionNestedInput = {
+  create?: Prisma.XOR<Prisma.InquiryCreateWithoutTrafficConversionInput, Prisma.InquiryUncheckedCreateWithoutTrafficConversionInput>
+  connectOrCreate?: Prisma.InquiryCreateOrConnectWithoutTrafficConversionInput
+  upsert?: Prisma.InquiryUpsertWithoutTrafficConversionInput
+  connect?: Prisma.InquiryWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.InquiryUpdateToOneWithWhereWithoutTrafficConversionInput, Prisma.InquiryUpdateWithoutTrafficConversionInput>, Prisma.InquiryUncheckedUpdateWithoutTrafficConversionInput>
+}
+
+export type InquiryCreateNestedOneWithoutTrafficAttributionJobInput = {
+  create?: Prisma.XOR<Prisma.InquiryCreateWithoutTrafficAttributionJobInput, Prisma.InquiryUncheckedCreateWithoutTrafficAttributionJobInput>
+  connectOrCreate?: Prisma.InquiryCreateOrConnectWithoutTrafficAttributionJobInput
+  connect?: Prisma.InquiryWhereUniqueInput
+}
+
+export type InquiryUpdateOneRequiredWithoutTrafficAttributionJobNestedInput = {
+  create?: Prisma.XOR<Prisma.InquiryCreateWithoutTrafficAttributionJobInput, Prisma.InquiryUncheckedCreateWithoutTrafficAttributionJobInput>
+  connectOrCreate?: Prisma.InquiryCreateOrConnectWithoutTrafficAttributionJobInput
+  upsert?: Prisma.InquiryUpsertWithoutTrafficAttributionJobInput
+  connect?: Prisma.InquiryWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.InquiryUpdateToOneWithWhereWithoutTrafficAttributionJobInput, Prisma.InquiryUpdateWithoutTrafficAttributionJobInput>, Prisma.InquiryUncheckedUpdateWithoutTrafficAttributionJobInput>
 }
 
 export type InquiryCreateNestedManyWithoutCompanyInput = {
@@ -715,10 +779,217 @@ export type InquiryUpdateOneRequiredWithoutQuotationNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.InquiryUpdateToOneWithWhereWithoutQuotationInput, Prisma.InquiryUpdateWithoutQuotationInput>, Prisma.InquiryUncheckedUpdateWithoutQuotationInput>
 }
 
+export type InquiryCreateWithoutTrafficConversionInput = {
+  id?: string
+  submissionKey?: string | null
+  submissionHash?: string | null
+  attributionStatus?: string
+  referenceSeq?: number
+  status?: $Enums.InquiryStatus
+  industry?: string | null
+  purchaseTimeline?: string | null
+  application: string
+  message?: string | null
+  source?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  company: Prisma.CompanyCreateNestedOneWithoutInquiriesInput
+  contact: Prisma.ContactCreateNestedOneWithoutInquiriesInput
+  items?: Prisma.InquiryItemCreateNestedManyWithoutInquiryInput
+  followUps?: Prisma.InquiryFollowUpCreateNestedManyWithoutInquiryInput
+  quotation?: Prisma.QuotationCreateNestedOneWithoutInquiryInput
+  trafficAttributionJob?: Prisma.TrafficAttributionJobCreateNestedOneWithoutInquiryInput
+}
+
+export type InquiryUncheckedCreateWithoutTrafficConversionInput = {
+  id?: string
+  submissionKey?: string | null
+  submissionHash?: string | null
+  attributionStatus?: string
+  referenceSeq?: number
+  companyId: string
+  contactId: string
+  status?: $Enums.InquiryStatus
+  industry?: string | null
+  purchaseTimeline?: string | null
+  application: string
+  message?: string | null
+  source?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  items?: Prisma.InquiryItemUncheckedCreateNestedManyWithoutInquiryInput
+  followUps?: Prisma.InquiryFollowUpUncheckedCreateNestedManyWithoutInquiryInput
+  quotation?: Prisma.QuotationUncheckedCreateNestedOneWithoutInquiryInput
+  trafficAttributionJob?: Prisma.TrafficAttributionJobUncheckedCreateNestedOneWithoutInquiryInput
+}
+
+export type InquiryCreateOrConnectWithoutTrafficConversionInput = {
+  where: Prisma.InquiryWhereUniqueInput
+  create: Prisma.XOR<Prisma.InquiryCreateWithoutTrafficConversionInput, Prisma.InquiryUncheckedCreateWithoutTrafficConversionInput>
+}
+
+export type InquiryUpsertWithoutTrafficConversionInput = {
+  update: Prisma.XOR<Prisma.InquiryUpdateWithoutTrafficConversionInput, Prisma.InquiryUncheckedUpdateWithoutTrafficConversionInput>
+  create: Prisma.XOR<Prisma.InquiryCreateWithoutTrafficConversionInput, Prisma.InquiryUncheckedCreateWithoutTrafficConversionInput>
+  where?: Prisma.InquiryWhereInput
+}
+
+export type InquiryUpdateToOneWithWhereWithoutTrafficConversionInput = {
+  where?: Prisma.InquiryWhereInput
+  data: Prisma.XOR<Prisma.InquiryUpdateWithoutTrafficConversionInput, Prisma.InquiryUncheckedUpdateWithoutTrafficConversionInput>
+}
+
+export type InquiryUpdateWithoutTrafficConversionInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  submissionKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submissionHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attributionStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumInquiryStatusFieldUpdateOperationsInput | $Enums.InquiryStatus
+  industry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  purchaseTimeline?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  application?: Prisma.StringFieldUpdateOperationsInput | string
+  message?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  source?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  company?: Prisma.CompanyUpdateOneRequiredWithoutInquiriesNestedInput
+  contact?: Prisma.ContactUpdateOneRequiredWithoutInquiriesNestedInput
+  items?: Prisma.InquiryItemUpdateManyWithoutInquiryNestedInput
+  followUps?: Prisma.InquiryFollowUpUpdateManyWithoutInquiryNestedInput
+  quotation?: Prisma.QuotationUpdateOneWithoutInquiryNestedInput
+  trafficAttributionJob?: Prisma.TrafficAttributionJobUpdateOneWithoutInquiryNestedInput
+}
+
+export type InquiryUncheckedUpdateWithoutTrafficConversionInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  submissionKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submissionHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attributionStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  referenceSeq?: Prisma.IntFieldUpdateOperationsInput | number
+  companyId?: Prisma.StringFieldUpdateOperationsInput | string
+  contactId?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumInquiryStatusFieldUpdateOperationsInput | $Enums.InquiryStatus
+  industry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  purchaseTimeline?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  application?: Prisma.StringFieldUpdateOperationsInput | string
+  message?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  source?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  items?: Prisma.InquiryItemUncheckedUpdateManyWithoutInquiryNestedInput
+  followUps?: Prisma.InquiryFollowUpUncheckedUpdateManyWithoutInquiryNestedInput
+  quotation?: Prisma.QuotationUncheckedUpdateOneWithoutInquiryNestedInput
+  trafficAttributionJob?: Prisma.TrafficAttributionJobUncheckedUpdateOneWithoutInquiryNestedInput
+}
+
+export type InquiryCreateWithoutTrafficAttributionJobInput = {
+  id?: string
+  submissionKey?: string | null
+  submissionHash?: string | null
+  attributionStatus?: string
+  referenceSeq?: number
+  status?: $Enums.InquiryStatus
+  industry?: string | null
+  purchaseTimeline?: string | null
+  application: string
+  message?: string | null
+  source?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  company: Prisma.CompanyCreateNestedOneWithoutInquiriesInput
+  contact: Prisma.ContactCreateNestedOneWithoutInquiriesInput
+  items?: Prisma.InquiryItemCreateNestedManyWithoutInquiryInput
+  followUps?: Prisma.InquiryFollowUpCreateNestedManyWithoutInquiryInput
+  quotation?: Prisma.QuotationCreateNestedOneWithoutInquiryInput
+  trafficConversion?: Prisma.TrafficConversionCreateNestedOneWithoutInquiryInput
+}
+
+export type InquiryUncheckedCreateWithoutTrafficAttributionJobInput = {
+  id?: string
+  submissionKey?: string | null
+  submissionHash?: string | null
+  attributionStatus?: string
+  referenceSeq?: number
+  companyId: string
+  contactId: string
+  status?: $Enums.InquiryStatus
+  industry?: string | null
+  purchaseTimeline?: string | null
+  application: string
+  message?: string | null
+  source?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  items?: Prisma.InquiryItemUncheckedCreateNestedManyWithoutInquiryInput
+  followUps?: Prisma.InquiryFollowUpUncheckedCreateNestedManyWithoutInquiryInput
+  quotation?: Prisma.QuotationUncheckedCreateNestedOneWithoutInquiryInput
+  trafficConversion?: Prisma.TrafficConversionUncheckedCreateNestedOneWithoutInquiryInput
+}
+
+export type InquiryCreateOrConnectWithoutTrafficAttributionJobInput = {
+  where: Prisma.InquiryWhereUniqueInput
+  create: Prisma.XOR<Prisma.InquiryCreateWithoutTrafficAttributionJobInput, Prisma.InquiryUncheckedCreateWithoutTrafficAttributionJobInput>
+}
+
+export type InquiryUpsertWithoutTrafficAttributionJobInput = {
+  update: Prisma.XOR<Prisma.InquiryUpdateWithoutTrafficAttributionJobInput, Prisma.InquiryUncheckedUpdateWithoutTrafficAttributionJobInput>
+  create: Prisma.XOR<Prisma.InquiryCreateWithoutTrafficAttributionJobInput, Prisma.InquiryUncheckedCreateWithoutTrafficAttributionJobInput>
+  where?: Prisma.InquiryWhereInput
+}
+
+export type InquiryUpdateToOneWithWhereWithoutTrafficAttributionJobInput = {
+  where?: Prisma.InquiryWhereInput
+  data: Prisma.XOR<Prisma.InquiryUpdateWithoutTrafficAttributionJobInput, Prisma.InquiryUncheckedUpdateWithoutTrafficAttributionJobInput>
+}
+
+export type InquiryUpdateWithoutTrafficAttributionJobInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  submissionKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submissionHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attributionStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumInquiryStatusFieldUpdateOperationsInput | $Enums.InquiryStatus
+  industry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  purchaseTimeline?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  application?: Prisma.StringFieldUpdateOperationsInput | string
+  message?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  source?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  company?: Prisma.CompanyUpdateOneRequiredWithoutInquiriesNestedInput
+  contact?: Prisma.ContactUpdateOneRequiredWithoutInquiriesNestedInput
+  items?: Prisma.InquiryItemUpdateManyWithoutInquiryNestedInput
+  followUps?: Prisma.InquiryFollowUpUpdateManyWithoutInquiryNestedInput
+  quotation?: Prisma.QuotationUpdateOneWithoutInquiryNestedInput
+  trafficConversion?: Prisma.TrafficConversionUpdateOneWithoutInquiryNestedInput
+}
+
+export type InquiryUncheckedUpdateWithoutTrafficAttributionJobInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  submissionKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submissionHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attributionStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  referenceSeq?: Prisma.IntFieldUpdateOperationsInput | number
+  companyId?: Prisma.StringFieldUpdateOperationsInput | string
+  contactId?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumInquiryStatusFieldUpdateOperationsInput | $Enums.InquiryStatus
+  industry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  purchaseTimeline?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  application?: Prisma.StringFieldUpdateOperationsInput | string
+  message?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  source?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  items?: Prisma.InquiryItemUncheckedUpdateManyWithoutInquiryNestedInput
+  followUps?: Prisma.InquiryFollowUpUncheckedUpdateManyWithoutInquiryNestedInput
+  quotation?: Prisma.QuotationUncheckedUpdateOneWithoutInquiryNestedInput
+  trafficConversion?: Prisma.TrafficConversionUncheckedUpdateOneWithoutInquiryNestedInput
+}
+
 export type InquiryCreateWithoutCompanyInput = {
   id?: string
   submissionKey?: string | null
   submissionHash?: string | null
+  attributionStatus?: string
   referenceSeq?: number
   status?: $Enums.InquiryStatus
   industry?: string | null
@@ -732,12 +1003,15 @@ export type InquiryCreateWithoutCompanyInput = {
   items?: Prisma.InquiryItemCreateNestedManyWithoutInquiryInput
   followUps?: Prisma.InquiryFollowUpCreateNestedManyWithoutInquiryInput
   quotation?: Prisma.QuotationCreateNestedOneWithoutInquiryInput
+  trafficConversion?: Prisma.TrafficConversionCreateNestedOneWithoutInquiryInput
+  trafficAttributionJob?: Prisma.TrafficAttributionJobCreateNestedOneWithoutInquiryInput
 }
 
 export type InquiryUncheckedCreateWithoutCompanyInput = {
   id?: string
   submissionKey?: string | null
   submissionHash?: string | null
+  attributionStatus?: string
   referenceSeq?: number
   contactId: string
   status?: $Enums.InquiryStatus
@@ -751,6 +1025,8 @@ export type InquiryUncheckedCreateWithoutCompanyInput = {
   items?: Prisma.InquiryItemUncheckedCreateNestedManyWithoutInquiryInput
   followUps?: Prisma.InquiryFollowUpUncheckedCreateNestedManyWithoutInquiryInput
   quotation?: Prisma.QuotationUncheckedCreateNestedOneWithoutInquiryInput
+  trafficConversion?: Prisma.TrafficConversionUncheckedCreateNestedOneWithoutInquiryInput
+  trafficAttributionJob?: Prisma.TrafficAttributionJobUncheckedCreateNestedOneWithoutInquiryInput
 }
 
 export type InquiryCreateOrConnectWithoutCompanyInput = {
@@ -786,6 +1062,7 @@ export type InquiryScalarWhereInput = {
   id?: Prisma.UuidFilter<"Inquiry"> | string
   submissionKey?: Prisma.UuidNullableFilter<"Inquiry"> | string | null
   submissionHash?: Prisma.StringNullableFilter<"Inquiry"> | string | null
+  attributionStatus?: Prisma.StringFilter<"Inquiry"> | string
   referenceSeq?: Prisma.IntFilter<"Inquiry"> | number
   companyId?: Prisma.UuidFilter<"Inquiry"> | string
   contactId?: Prisma.UuidFilter<"Inquiry"> | string
@@ -803,6 +1080,7 @@ export type InquiryCreateWithoutContactInput = {
   id?: string
   submissionKey?: string | null
   submissionHash?: string | null
+  attributionStatus?: string
   referenceSeq?: number
   status?: $Enums.InquiryStatus
   industry?: string | null
@@ -816,12 +1094,15 @@ export type InquiryCreateWithoutContactInput = {
   items?: Prisma.InquiryItemCreateNestedManyWithoutInquiryInput
   followUps?: Prisma.InquiryFollowUpCreateNestedManyWithoutInquiryInput
   quotation?: Prisma.QuotationCreateNestedOneWithoutInquiryInput
+  trafficConversion?: Prisma.TrafficConversionCreateNestedOneWithoutInquiryInput
+  trafficAttributionJob?: Prisma.TrafficAttributionJobCreateNestedOneWithoutInquiryInput
 }
 
 export type InquiryUncheckedCreateWithoutContactInput = {
   id?: string
   submissionKey?: string | null
   submissionHash?: string | null
+  attributionStatus?: string
   referenceSeq?: number
   companyId: string
   status?: $Enums.InquiryStatus
@@ -835,6 +1116,8 @@ export type InquiryUncheckedCreateWithoutContactInput = {
   items?: Prisma.InquiryItemUncheckedCreateNestedManyWithoutInquiryInput
   followUps?: Prisma.InquiryFollowUpUncheckedCreateNestedManyWithoutInquiryInput
   quotation?: Prisma.QuotationUncheckedCreateNestedOneWithoutInquiryInput
+  trafficConversion?: Prisma.TrafficConversionUncheckedCreateNestedOneWithoutInquiryInput
+  trafficAttributionJob?: Prisma.TrafficAttributionJobUncheckedCreateNestedOneWithoutInquiryInput
 }
 
 export type InquiryCreateOrConnectWithoutContactInput = {
@@ -867,6 +1150,7 @@ export type InquiryCreateWithoutItemsInput = {
   id?: string
   submissionKey?: string | null
   submissionHash?: string | null
+  attributionStatus?: string
   referenceSeq?: number
   status?: $Enums.InquiryStatus
   industry?: string | null
@@ -880,12 +1164,15 @@ export type InquiryCreateWithoutItemsInput = {
   contact: Prisma.ContactCreateNestedOneWithoutInquiriesInput
   followUps?: Prisma.InquiryFollowUpCreateNestedManyWithoutInquiryInput
   quotation?: Prisma.QuotationCreateNestedOneWithoutInquiryInput
+  trafficConversion?: Prisma.TrafficConversionCreateNestedOneWithoutInquiryInput
+  trafficAttributionJob?: Prisma.TrafficAttributionJobCreateNestedOneWithoutInquiryInput
 }
 
 export type InquiryUncheckedCreateWithoutItemsInput = {
   id?: string
   submissionKey?: string | null
   submissionHash?: string | null
+  attributionStatus?: string
   referenceSeq?: number
   companyId: string
   contactId: string
@@ -899,6 +1186,8 @@ export type InquiryUncheckedCreateWithoutItemsInput = {
   updatedAt?: Date | string
   followUps?: Prisma.InquiryFollowUpUncheckedCreateNestedManyWithoutInquiryInput
   quotation?: Prisma.QuotationUncheckedCreateNestedOneWithoutInquiryInput
+  trafficConversion?: Prisma.TrafficConversionUncheckedCreateNestedOneWithoutInquiryInput
+  trafficAttributionJob?: Prisma.TrafficAttributionJobUncheckedCreateNestedOneWithoutInquiryInput
 }
 
 export type InquiryCreateOrConnectWithoutItemsInput = {
@@ -921,6 +1210,7 @@ export type InquiryUpdateWithoutItemsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   submissionKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   submissionHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attributionStatus?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumInquiryStatusFieldUpdateOperationsInput | $Enums.InquiryStatus
   industry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   purchaseTimeline?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -933,12 +1223,15 @@ export type InquiryUpdateWithoutItemsInput = {
   contact?: Prisma.ContactUpdateOneRequiredWithoutInquiriesNestedInput
   followUps?: Prisma.InquiryFollowUpUpdateManyWithoutInquiryNestedInput
   quotation?: Prisma.QuotationUpdateOneWithoutInquiryNestedInput
+  trafficConversion?: Prisma.TrafficConversionUpdateOneWithoutInquiryNestedInput
+  trafficAttributionJob?: Prisma.TrafficAttributionJobUpdateOneWithoutInquiryNestedInput
 }
 
 export type InquiryUncheckedUpdateWithoutItemsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   submissionKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   submissionHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attributionStatus?: Prisma.StringFieldUpdateOperationsInput | string
   referenceSeq?: Prisma.IntFieldUpdateOperationsInput | number
   companyId?: Prisma.StringFieldUpdateOperationsInput | string
   contactId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -952,12 +1245,15 @@ export type InquiryUncheckedUpdateWithoutItemsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   followUps?: Prisma.InquiryFollowUpUncheckedUpdateManyWithoutInquiryNestedInput
   quotation?: Prisma.QuotationUncheckedUpdateOneWithoutInquiryNestedInput
+  trafficConversion?: Prisma.TrafficConversionUncheckedUpdateOneWithoutInquiryNestedInput
+  trafficAttributionJob?: Prisma.TrafficAttributionJobUncheckedUpdateOneWithoutInquiryNestedInput
 }
 
 export type InquiryCreateWithoutFollowUpsInput = {
   id?: string
   submissionKey?: string | null
   submissionHash?: string | null
+  attributionStatus?: string
   referenceSeq?: number
   status?: $Enums.InquiryStatus
   industry?: string | null
@@ -971,12 +1267,15 @@ export type InquiryCreateWithoutFollowUpsInput = {
   contact: Prisma.ContactCreateNestedOneWithoutInquiriesInput
   items?: Prisma.InquiryItemCreateNestedManyWithoutInquiryInput
   quotation?: Prisma.QuotationCreateNestedOneWithoutInquiryInput
+  trafficConversion?: Prisma.TrafficConversionCreateNestedOneWithoutInquiryInput
+  trafficAttributionJob?: Prisma.TrafficAttributionJobCreateNestedOneWithoutInquiryInput
 }
 
 export type InquiryUncheckedCreateWithoutFollowUpsInput = {
   id?: string
   submissionKey?: string | null
   submissionHash?: string | null
+  attributionStatus?: string
   referenceSeq?: number
   companyId: string
   contactId: string
@@ -990,6 +1289,8 @@ export type InquiryUncheckedCreateWithoutFollowUpsInput = {
   updatedAt?: Date | string
   items?: Prisma.InquiryItemUncheckedCreateNestedManyWithoutInquiryInput
   quotation?: Prisma.QuotationUncheckedCreateNestedOneWithoutInquiryInput
+  trafficConversion?: Prisma.TrafficConversionUncheckedCreateNestedOneWithoutInquiryInput
+  trafficAttributionJob?: Prisma.TrafficAttributionJobUncheckedCreateNestedOneWithoutInquiryInput
 }
 
 export type InquiryCreateOrConnectWithoutFollowUpsInput = {
@@ -1012,6 +1313,7 @@ export type InquiryUpdateWithoutFollowUpsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   submissionKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   submissionHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attributionStatus?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumInquiryStatusFieldUpdateOperationsInput | $Enums.InquiryStatus
   industry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   purchaseTimeline?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1024,12 +1326,15 @@ export type InquiryUpdateWithoutFollowUpsInput = {
   contact?: Prisma.ContactUpdateOneRequiredWithoutInquiriesNestedInput
   items?: Prisma.InquiryItemUpdateManyWithoutInquiryNestedInput
   quotation?: Prisma.QuotationUpdateOneWithoutInquiryNestedInput
+  trafficConversion?: Prisma.TrafficConversionUpdateOneWithoutInquiryNestedInput
+  trafficAttributionJob?: Prisma.TrafficAttributionJobUpdateOneWithoutInquiryNestedInput
 }
 
 export type InquiryUncheckedUpdateWithoutFollowUpsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   submissionKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   submissionHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attributionStatus?: Prisma.StringFieldUpdateOperationsInput | string
   referenceSeq?: Prisma.IntFieldUpdateOperationsInput | number
   companyId?: Prisma.StringFieldUpdateOperationsInput | string
   contactId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1043,12 +1348,15 @@ export type InquiryUncheckedUpdateWithoutFollowUpsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   items?: Prisma.InquiryItemUncheckedUpdateManyWithoutInquiryNestedInput
   quotation?: Prisma.QuotationUncheckedUpdateOneWithoutInquiryNestedInput
+  trafficConversion?: Prisma.TrafficConversionUncheckedUpdateOneWithoutInquiryNestedInput
+  trafficAttributionJob?: Prisma.TrafficAttributionJobUncheckedUpdateOneWithoutInquiryNestedInput
 }
 
 export type InquiryCreateWithoutQuotationInput = {
   id?: string
   submissionKey?: string | null
   submissionHash?: string | null
+  attributionStatus?: string
   referenceSeq?: number
   status?: $Enums.InquiryStatus
   industry?: string | null
@@ -1062,12 +1370,15 @@ export type InquiryCreateWithoutQuotationInput = {
   contact: Prisma.ContactCreateNestedOneWithoutInquiriesInput
   items?: Prisma.InquiryItemCreateNestedManyWithoutInquiryInput
   followUps?: Prisma.InquiryFollowUpCreateNestedManyWithoutInquiryInput
+  trafficConversion?: Prisma.TrafficConversionCreateNestedOneWithoutInquiryInput
+  trafficAttributionJob?: Prisma.TrafficAttributionJobCreateNestedOneWithoutInquiryInput
 }
 
 export type InquiryUncheckedCreateWithoutQuotationInput = {
   id?: string
   submissionKey?: string | null
   submissionHash?: string | null
+  attributionStatus?: string
   referenceSeq?: number
   companyId: string
   contactId: string
@@ -1081,6 +1392,8 @@ export type InquiryUncheckedCreateWithoutQuotationInput = {
   updatedAt?: Date | string
   items?: Prisma.InquiryItemUncheckedCreateNestedManyWithoutInquiryInput
   followUps?: Prisma.InquiryFollowUpUncheckedCreateNestedManyWithoutInquiryInput
+  trafficConversion?: Prisma.TrafficConversionUncheckedCreateNestedOneWithoutInquiryInput
+  trafficAttributionJob?: Prisma.TrafficAttributionJobUncheckedCreateNestedOneWithoutInquiryInput
 }
 
 export type InquiryCreateOrConnectWithoutQuotationInput = {
@@ -1103,6 +1416,7 @@ export type InquiryUpdateWithoutQuotationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   submissionKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   submissionHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attributionStatus?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumInquiryStatusFieldUpdateOperationsInput | $Enums.InquiryStatus
   industry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   purchaseTimeline?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1115,12 +1429,15 @@ export type InquiryUpdateWithoutQuotationInput = {
   contact?: Prisma.ContactUpdateOneRequiredWithoutInquiriesNestedInput
   items?: Prisma.InquiryItemUpdateManyWithoutInquiryNestedInput
   followUps?: Prisma.InquiryFollowUpUpdateManyWithoutInquiryNestedInput
+  trafficConversion?: Prisma.TrafficConversionUpdateOneWithoutInquiryNestedInput
+  trafficAttributionJob?: Prisma.TrafficAttributionJobUpdateOneWithoutInquiryNestedInput
 }
 
 export type InquiryUncheckedUpdateWithoutQuotationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   submissionKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   submissionHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attributionStatus?: Prisma.StringFieldUpdateOperationsInput | string
   referenceSeq?: Prisma.IntFieldUpdateOperationsInput | number
   companyId?: Prisma.StringFieldUpdateOperationsInput | string
   contactId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1134,12 +1451,15 @@ export type InquiryUncheckedUpdateWithoutQuotationInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   items?: Prisma.InquiryItemUncheckedUpdateManyWithoutInquiryNestedInput
   followUps?: Prisma.InquiryFollowUpUncheckedUpdateManyWithoutInquiryNestedInput
+  trafficConversion?: Prisma.TrafficConversionUncheckedUpdateOneWithoutInquiryNestedInput
+  trafficAttributionJob?: Prisma.TrafficAttributionJobUncheckedUpdateOneWithoutInquiryNestedInput
 }
 
 export type InquiryCreateManyCompanyInput = {
   id?: string
   submissionKey?: string | null
   submissionHash?: string | null
+  attributionStatus?: string
   referenceSeq?: number
   contactId: string
   status?: $Enums.InquiryStatus
@@ -1156,6 +1476,7 @@ export type InquiryUpdateWithoutCompanyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   submissionKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   submissionHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attributionStatus?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumInquiryStatusFieldUpdateOperationsInput | $Enums.InquiryStatus
   industry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   purchaseTimeline?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1168,12 +1489,15 @@ export type InquiryUpdateWithoutCompanyInput = {
   items?: Prisma.InquiryItemUpdateManyWithoutInquiryNestedInput
   followUps?: Prisma.InquiryFollowUpUpdateManyWithoutInquiryNestedInput
   quotation?: Prisma.QuotationUpdateOneWithoutInquiryNestedInput
+  trafficConversion?: Prisma.TrafficConversionUpdateOneWithoutInquiryNestedInput
+  trafficAttributionJob?: Prisma.TrafficAttributionJobUpdateOneWithoutInquiryNestedInput
 }
 
 export type InquiryUncheckedUpdateWithoutCompanyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   submissionKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   submissionHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attributionStatus?: Prisma.StringFieldUpdateOperationsInput | string
   referenceSeq?: Prisma.IntFieldUpdateOperationsInput | number
   contactId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumInquiryStatusFieldUpdateOperationsInput | $Enums.InquiryStatus
@@ -1187,12 +1511,15 @@ export type InquiryUncheckedUpdateWithoutCompanyInput = {
   items?: Prisma.InquiryItemUncheckedUpdateManyWithoutInquiryNestedInput
   followUps?: Prisma.InquiryFollowUpUncheckedUpdateManyWithoutInquiryNestedInput
   quotation?: Prisma.QuotationUncheckedUpdateOneWithoutInquiryNestedInput
+  trafficConversion?: Prisma.TrafficConversionUncheckedUpdateOneWithoutInquiryNestedInput
+  trafficAttributionJob?: Prisma.TrafficAttributionJobUncheckedUpdateOneWithoutInquiryNestedInput
 }
 
 export type InquiryUncheckedUpdateManyWithoutCompanyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   submissionKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   submissionHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attributionStatus?: Prisma.StringFieldUpdateOperationsInput | string
   referenceSeq?: Prisma.IntFieldUpdateOperationsInput | number
   contactId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumInquiryStatusFieldUpdateOperationsInput | $Enums.InquiryStatus
@@ -1209,6 +1536,7 @@ export type InquiryCreateManyContactInput = {
   id?: string
   submissionKey?: string | null
   submissionHash?: string | null
+  attributionStatus?: string
   referenceSeq?: number
   companyId: string
   status?: $Enums.InquiryStatus
@@ -1225,6 +1553,7 @@ export type InquiryUpdateWithoutContactInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   submissionKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   submissionHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attributionStatus?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumInquiryStatusFieldUpdateOperationsInput | $Enums.InquiryStatus
   industry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   purchaseTimeline?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1237,12 +1566,15 @@ export type InquiryUpdateWithoutContactInput = {
   items?: Prisma.InquiryItemUpdateManyWithoutInquiryNestedInput
   followUps?: Prisma.InquiryFollowUpUpdateManyWithoutInquiryNestedInput
   quotation?: Prisma.QuotationUpdateOneWithoutInquiryNestedInput
+  trafficConversion?: Prisma.TrafficConversionUpdateOneWithoutInquiryNestedInput
+  trafficAttributionJob?: Prisma.TrafficAttributionJobUpdateOneWithoutInquiryNestedInput
 }
 
 export type InquiryUncheckedUpdateWithoutContactInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   submissionKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   submissionHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attributionStatus?: Prisma.StringFieldUpdateOperationsInput | string
   referenceSeq?: Prisma.IntFieldUpdateOperationsInput | number
   companyId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumInquiryStatusFieldUpdateOperationsInput | $Enums.InquiryStatus
@@ -1256,12 +1588,15 @@ export type InquiryUncheckedUpdateWithoutContactInput = {
   items?: Prisma.InquiryItemUncheckedUpdateManyWithoutInquiryNestedInput
   followUps?: Prisma.InquiryFollowUpUncheckedUpdateManyWithoutInquiryNestedInput
   quotation?: Prisma.QuotationUncheckedUpdateOneWithoutInquiryNestedInput
+  trafficConversion?: Prisma.TrafficConversionUncheckedUpdateOneWithoutInquiryNestedInput
+  trafficAttributionJob?: Prisma.TrafficAttributionJobUncheckedUpdateOneWithoutInquiryNestedInput
 }
 
 export type InquiryUncheckedUpdateManyWithoutContactInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   submissionKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   submissionHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attributionStatus?: Prisma.StringFieldUpdateOperationsInput | string
   referenceSeq?: Prisma.IntFieldUpdateOperationsInput | number
   companyId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumInquiryStatusFieldUpdateOperationsInput | $Enums.InquiryStatus
@@ -1318,6 +1653,7 @@ export type InquirySelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   id?: boolean
   submissionKey?: boolean
   submissionHash?: boolean
+  attributionStatus?: boolean
   referenceSeq?: boolean
   companyId?: boolean
   contactId?: boolean
@@ -1334,6 +1670,8 @@ export type InquirySelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   items?: boolean | Prisma.Inquiry$itemsArgs<ExtArgs>
   followUps?: boolean | Prisma.Inquiry$followUpsArgs<ExtArgs>
   quotation?: boolean | Prisma.Inquiry$quotationArgs<ExtArgs>
+  trafficConversion?: boolean | Prisma.Inquiry$trafficConversionArgs<ExtArgs>
+  trafficAttributionJob?: boolean | Prisma.Inquiry$trafficAttributionJobArgs<ExtArgs>
   _count?: boolean | Prisma.InquiryCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["inquiry"]>
 
@@ -1341,6 +1679,7 @@ export type InquirySelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   id?: boolean
   submissionKey?: boolean
   submissionHash?: boolean
+  attributionStatus?: boolean
   referenceSeq?: boolean
   companyId?: boolean
   contactId?: boolean
@@ -1360,6 +1699,7 @@ export type InquirySelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   id?: boolean
   submissionKey?: boolean
   submissionHash?: boolean
+  attributionStatus?: boolean
   referenceSeq?: boolean
   companyId?: boolean
   contactId?: boolean
@@ -1379,6 +1719,7 @@ export type InquirySelectScalar = {
   id?: boolean
   submissionKey?: boolean
   submissionHash?: boolean
+  attributionStatus?: boolean
   referenceSeq?: boolean
   companyId?: boolean
   contactId?: boolean
@@ -1392,13 +1733,15 @@ export type InquirySelectScalar = {
   updatedAt?: boolean
 }
 
-export type InquiryOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "submissionKey" | "submissionHash" | "referenceSeq" | "companyId" | "contactId" | "status" | "industry" | "purchaseTimeline" | "application" | "message" | "source" | "createdAt" | "updatedAt", ExtArgs["result"]["inquiry"]>
+export type InquiryOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "submissionKey" | "submissionHash" | "attributionStatus" | "referenceSeq" | "companyId" | "contactId" | "status" | "industry" | "purchaseTimeline" | "application" | "message" | "source" | "createdAt" | "updatedAt", ExtArgs["result"]["inquiry"]>
 export type InquiryInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   company?: boolean | Prisma.CompanyDefaultArgs<ExtArgs>
   contact?: boolean | Prisma.ContactDefaultArgs<ExtArgs>
   items?: boolean | Prisma.Inquiry$itemsArgs<ExtArgs>
   followUps?: boolean | Prisma.Inquiry$followUpsArgs<ExtArgs>
   quotation?: boolean | Prisma.Inquiry$quotationArgs<ExtArgs>
+  trafficConversion?: boolean | Prisma.Inquiry$trafficConversionArgs<ExtArgs>
+  trafficAttributionJob?: boolean | Prisma.Inquiry$trafficAttributionJobArgs<ExtArgs>
   _count?: boolean | Prisma.InquiryCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type InquiryIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1418,11 +1761,14 @@ export type $InquiryPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     items: Prisma.$InquiryItemPayload<ExtArgs>[]
     followUps: Prisma.$InquiryFollowUpPayload<ExtArgs>[]
     quotation: Prisma.$QuotationPayload<ExtArgs> | null
+    trafficConversion: Prisma.$TrafficConversionPayload<ExtArgs> | null
+    trafficAttributionJob: Prisma.$TrafficAttributionJobPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     submissionKey: string | null
     submissionHash: string | null
+    attributionStatus: string
     referenceSeq: number
     companyId: string
     contactId: string
@@ -1833,6 +2179,8 @@ export interface Prisma__InquiryClient<T, Null = never, ExtArgs extends runtime.
   items<T extends Prisma.Inquiry$itemsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Inquiry$itemsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InquiryItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   followUps<T extends Prisma.Inquiry$followUpsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Inquiry$followUpsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InquiryFollowUpPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   quotation<T extends Prisma.Inquiry$quotationArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Inquiry$quotationArgs<ExtArgs>>): Prisma.Prisma__QuotationClient<runtime.Types.Result.GetResult<Prisma.$QuotationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  trafficConversion<T extends Prisma.Inquiry$trafficConversionArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Inquiry$trafficConversionArgs<ExtArgs>>): Prisma.Prisma__TrafficConversionClient<runtime.Types.Result.GetResult<Prisma.$TrafficConversionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  trafficAttributionJob<T extends Prisma.Inquiry$trafficAttributionJobArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Inquiry$trafficAttributionJobArgs<ExtArgs>>): Prisma.Prisma__TrafficAttributionJobClient<runtime.Types.Result.GetResult<Prisma.$TrafficAttributionJobPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1865,6 +2213,7 @@ export interface InquiryFieldRefs {
   readonly id: Prisma.FieldRef<"Inquiry", 'String'>
   readonly submissionKey: Prisma.FieldRef<"Inquiry", 'String'>
   readonly submissionHash: Prisma.FieldRef<"Inquiry", 'String'>
+  readonly attributionStatus: Prisma.FieldRef<"Inquiry", 'String'>
   readonly referenceSeq: Prisma.FieldRef<"Inquiry", 'Int'>
   readonly companyId: Prisma.FieldRef<"Inquiry", 'String'>
   readonly contactId: Prisma.FieldRef<"Inquiry", 'String'>
@@ -2341,6 +2690,44 @@ export type Inquiry$quotationArgs<ExtArgs extends runtime.Types.Extensions.Inter
    */
   include?: Prisma.QuotationInclude<ExtArgs> | null
   where?: Prisma.QuotationWhereInput
+}
+
+/**
+ * Inquiry.trafficConversion
+ */
+export type Inquiry$trafficConversionArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the TrafficConversion
+   */
+  select?: Prisma.TrafficConversionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the TrafficConversion
+   */
+  omit?: Prisma.TrafficConversionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.TrafficConversionInclude<ExtArgs> | null
+  where?: Prisma.TrafficConversionWhereInput
+}
+
+/**
+ * Inquiry.trafficAttributionJob
+ */
+export type Inquiry$trafficAttributionJobArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the TrafficAttributionJob
+   */
+  select?: Prisma.TrafficAttributionJobSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the TrafficAttributionJob
+   */
+  omit?: Prisma.TrafficAttributionJobOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.TrafficAttributionJobInclude<ExtArgs> | null
+  where?: Prisma.TrafficAttributionJobWhereInput
 }
 
 /**

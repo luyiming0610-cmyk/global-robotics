@@ -20,6 +20,8 @@
 !scripts/check-runtime.mjs
 !scripts/mail-worker.mjs
 !scripts/mail-loop.mjs
+!scripts/attribution-worker.mjs
+!scripts/traffic-cleanup.mjs
 !next.config.ts
 !tsconfig.json
 !package.json
@@ -27,3 +29,10 @@
 !prisma.config.ts
 **/*.bak
 public/product-images/gr-*.webp
+
+!scripts/scheduler.mjs
+!scripts/ops-monitor.mjs
+!scripts/backup-postgres.mjs
+!scripts/restore-drill.mjs
+!scripts/init-first-admin.mjs
+!scripts/db-utc.mjs

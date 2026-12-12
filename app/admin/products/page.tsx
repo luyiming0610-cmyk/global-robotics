@@ -1,10 +1,13 @@
+﻿import { LocalizedElement as FinalUiElement, LocalizedOption as FinalUiOption, T as FinalUiText } from "@/components/i18n/LanguageProvider";
+import { T as AdminUiText } from "@/components/i18n/LanguageProvider";
+import { T } from "@/components/i18n/LanguageProvider";
 
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { getPublicationIssues, isValidProductImagePath } from "@/lib/admin-product-input";
-import { createProduct, updateProduct, changeProductPublication } from "./actions";
+import { createProduct, updateProduct, changeProductPublication, updateProductFilters } from "./actions";
 
 import { prisma } from "@/lib/prisma";
 import { requirePermission } from "@/lib/require-admin";
@@ -132,20 +135,16 @@ function ProductFields({
 
       {/* Basic Information */}
       <section>
-        <h3 className="mb-5 text-base font-bold text-[#102A43]">
-          01. Basic Information
-        </h3>
+        <h3 className="mb-5 text-base font-bold text-[#102A43]"><T k="01. Basic Information" /></h3>
 
         <div className="grid gap-5 sm:grid-cols-2">
           <div>
             <label
               htmlFor={`${prefix}-name`}
               className={labelClass}
-            >
-              Product Name *
-            </label>
+            ><T k="Product Name *" /></label>
 
-            <input
+            <FinalUiElement as="input" i18nFields={["placeholder"]}
               id={`${prefix}-name`}
               name="name"
               required
@@ -161,9 +160,7 @@ function ProductFields({
             <label
               htmlFor={`${prefix}-model`}
               className={labelClass}
-            >
-              Model Code *
-            </label>
+            ><T k="Model Code *" /></label>
 
             <input
               id={`${prefix}-model`}
@@ -184,9 +181,7 @@ function ProductFields({
             <label
               htmlFor={`${prefix}-slug`}
               className={labelClass}
-            >
-              URL Slug *
-            </label>
+            ><T k="URL Slug *" /></label>
 
             <input
               id={`${prefix}-slug`}
@@ -205,9 +200,7 @@ function ProductFields({
             <label
               htmlFor={`${prefix}-category`}
               className={labelClass}
-            >
-              Category *
-            </label>
+            ><T k="Category *" /></label>
 
             <select
               id={`${prefix}-category`}
@@ -218,9 +211,7 @@ function ProductFields({
               }
               className={inputClass}
             >
-              <option value="" disabled>
-                Select a category
-              </option>
+              <FinalUiOption value="" disabled labelText={"Select a category"} />
 
               {PRODUCT_CATEGORIES.map(
                 (category) => (
@@ -239,20 +230,16 @@ function ProductFields({
 
       {/* Descriptions */}
       <section className="border-t border-slate-200 pt-7">
-        <h3 className="mb-5 text-base font-bold text-[#102A43]">
-          02. Product Description
-        </h3>
+        <h3 className="mb-5 text-base font-bold text-[#102A43]"><AdminUiText k={"02. Product Description"} /></h3>
 
         <div className="space-y-5">
           <div>
             <label
               htmlFor={`${prefix}-short`}
               className={labelClass}
-            >
-              Short Description
-            </label>
+            ><AdminUiText k={"Short Description"} /></label>
 
-            <textarea
+            <FinalUiElement as="textarea" i18nFields={["placeholder"]}
               id={`${prefix}-short`}
               name="shortDescription"
               rows={3}
@@ -269,11 +256,9 @@ function ProductFields({
             <label
               htmlFor={`${prefix}-description`}
               className={labelClass}
-            >
-              Full Description
-            </label>
+            ><AdminUiText k={"Full Description"} /></label>
 
-            <textarea
+            <FinalUiElement as="textarea" i18nFields={["placeholder"]}
               id={`${prefix}-description`}
               name="description"
               rows={6}
@@ -290,18 +275,14 @@ function ProductFields({
 
       {/* Applications */}
       <section className="border-t border-slate-200 pt-7">
-        <h3 className="mb-5 text-base font-bold text-[#102A43]">
-          03. Applications & Highlights
-        </h3>
+        <h3 className="mb-5 text-base font-bold text-[#102A43]"><AdminUiText k={"03. Applications & Highlights"} /></h3>
 
         <div className="grid gap-5 md:grid-cols-2">
           <div>
             <label
               htmlFor={`${prefix}-applications`}
               className={labelClass}
-            >
-              Applications
-            </label>
+            ><AdminUiText k={"Applications"} /></label>
 
             <textarea
               id={`${prefix}-applications`}
@@ -316,18 +297,14 @@ function ProductFields({
               className={inputClass}
             />
 
-            <p className="mt-2 text-xs text-slate-500">
-              One application per line.
-            </p>
+            <p className="mt-2 text-xs text-slate-500"><AdminUiText k={"One application per line."} /></p>
           </div>
 
           <div>
             <label
               htmlFor={`${prefix}-highlights`}
               className={labelClass}
-            >
-              Product Highlights
-            </label>
+            ><AdminUiText k={"Product Highlights"} /></label>
 
             <textarea
               id={`${prefix}-highlights`}
@@ -342,25 +319,19 @@ function ProductFields({
               className={inputClass}
             />
 
-            <p className="mt-2 text-xs text-slate-500">
-              One highlight per line.
-            </p>
+            <p className="mt-2 text-xs text-slate-500"><AdminUiText k={"One highlight per line."} /></p>
           </div>
         </div>
       </section>
 
       {/* Technical Specifications */}
       <section className="border-t border-slate-200 pt-7">
-        <h3 className="mb-5 text-base font-bold text-[#102A43]">
-          04. Technical Specifications
-        </h3>
+        <h3 className="mb-5 text-base font-bold text-[#102A43]"><AdminUiText k={"04. Technical Specifications"} /></h3>
 
         <label
           htmlFor={`${prefix}-specifications`}
           className={labelClass}
-        >
-          Specifications
-        </label>
+        ><AdminUiText k={"Specifications"} /></label>
 
         <textarea
           id={`${prefix}-specifications`}
@@ -375,24 +346,17 @@ function ProductFields({
           className={`${inputClass} font-mono leading-7`}
         />
 
-        <p className="mt-2 text-xs leading-6 text-slate-500">
-          One specification per line.
-          Format: Name | Value.
-        </p>
+        <p className="mt-2 text-xs leading-6 text-slate-500"><AdminUiText k={"One specification per line. Format: Name | Value."} /></p>
       </section>
 
       {/* Main Product Photo */}
       <section className="border-t border-slate-200 pt-7">
-        <h3 className="mb-5 text-base font-bold text-[#102A43]">
-          05. Primary Product Image
-        </h3>
+        <h3 className="mb-5 text-base font-bold text-[#102A43]"><AdminUiText k={"05. Primary Product Image"} /></h3>
 
         <label
           htmlFor={`${prefix}-image`}
           className={labelClass}
-        >
-          Image Path
-        </label>
+        ><AdminUiText k={"Image Path"} /></label>
 
         <input
           id={`${prefix}-image`}
@@ -406,9 +370,7 @@ function ProductFields({
           autoComplete="off"
         />
 
-        <p className="mt-3 text-xs leading-6 text-slate-600">
-          Choose an uploaded photo or enter an existing /product-images/ path.
-        </p>
+        <p className="mt-3 text-xs leading-6 text-slate-600"><AdminUiText k={"Choose an uploaded photo or enter an existing /product-images/ path."} /></p>
 
         {defaults?.imageUrl && isValidProductImagePath(defaults.imageUrl) && (
           <div className="mt-5 inline-flex flex-col gap-2 rounded-xl border border-slate-200 bg-white p-3">
@@ -419,8 +381,7 @@ function ProductFields({
               alt={`${defaults.name} product image`}
               className="h-40 w-60 object-contain"
             />
-            <span className="break-all text-xs text-slate-500">
-              Current saved photo: {defaults.imageUrl}
+            <span className="break-all text-xs text-slate-500"><AdminUiText k={"Current saved photo:"} />{" "}{defaults.imageUrl}
             </span>
           </div>
         )}
@@ -439,14 +400,9 @@ function ProductFields({
           />
 
           <span>
-            <span className="block text-sm font-bold text-[#102A43]">
-              Featured Product
-            </span>
+            <span className="block text-sm font-bold text-[#102A43]"><AdminUiText k={"Featured Product"} /></span>
 
-            <span className="mt-1 block text-xs leading-6 text-slate-500">
-              Prioritize this product in the catalog.
-              This does not publish it.
-            </span>
+            <span className="mt-1 block text-xs leading-6 text-slate-500"><AdminUiText k={"Prioritize this product in the catalog. This does not publish it."} /></span>
           </span>
         </label>
       </section>
@@ -646,6 +602,7 @@ async function ProductManagementContent({
 
   const products = await prisma.product.findMany({
     where,
+    include: { metrics: true, markets: true },
     take: pageSize,
     skip: (page - 1) * pageSize,
     orderBy: [
@@ -671,19 +628,16 @@ async function ProductManagementContent({
       <div className="mx-auto max-w-7xl px-5 py-10 sm:px-6 lg:py-14">
 
         {/* Header */}
+        <Link href="/admin/products/attributes" className="text-sm font-semibold text-blue-700"><AdminUiText k={"Category Attributes"} /></Link>
         <div className="flex flex-col gap-5 border-b border-slate-200 pb-8 sm:flex-row sm:items-start sm:justify-between">
           <div>
             <Link
               href="/admin"
               className="text-sm font-semibold text-blue-600 hover:text-blue-800"
-            >
-              ← Back to Dashboard
-            </Link>
+            ><AdminUiText k={"← Back to Dashboard"} /></Link>
 
 
-            <h1 className="mt-3 text-3xl font-bold text-[#102A43] sm:text-4xl">
-              Product Management
-            </h1>
+            <h1 className="mt-3 text-3xl font-bold text-[#102A43] sm:text-4xl"><T k="Product Management" /></h1>
 
           </div>
 
@@ -698,17 +652,11 @@ async function ProductManagementContent({
             <summary className="cursor-pointer list-none p-6 marker:hidden sm:p-8">
               <div className="flex items-center justify-between gap-4">
                 <div>
-                  <p className="text-xs font-bold uppercase tracking-widest text-blue-600">
-                    CATALOG / NEW RECORD
-                  </p>
+                  <p className="text-xs font-bold uppercase tracking-widest text-blue-600"><AdminUiText k={"CATALOG / NEW RECORD"} /></p>
 
-                  <h2 className="mt-3 text-2xl font-bold text-[#102A43]">
-                    Add a Product
-                  </h2>
+                  <h2 className="mt-3 text-2xl font-bold text-[#102A43]"><AdminUiText k={"Add a Product"} /></h2>
 
-                  <p className="mt-2 text-sm text-slate-500">
-                    Create a new unpublished product.
-                  </p>
+                  <p className="mt-2 text-sm text-slate-500"><AdminUiText k={"Create a new unpublished product."} /></p>
                 </div>
 
                 <span className="text-2xl font-bold text-blue-600 transition-transform group-open:rotate-45">
@@ -725,9 +673,7 @@ async function ProductManagementContent({
                   <button
                     type="submit"
                     className="rounded-lg bg-blue-600 px-7 py-3 text-sm font-bold text-white transition hover:bg-blue-700"
-                  >
-                    Save Product as Draft →
-                  </button>
+                  ><AdminUiText k={"Save Product as Draft →"} /></button>
                 </div>
               </form>
             </div>
@@ -740,19 +686,11 @@ async function ProductManagementContent({
           className="mt-9 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm"
         >
           <div className="border-b border-slate-200 p-6">
-            <p className="text-xs font-bold uppercase tracking-widest text-blue-600">
-              DATABASE CATALOG
-            </p>
+            <p className="text-xs font-bold uppercase tracking-widest text-blue-600"><AdminUiText k={"DATABASE CATALOG"} /></p>
 
-            <h2 className="mt-3 text-xl font-bold text-[#102A43]">
-              Product Records
-            </h2>
+            <h2 className="mt-3 text-xl font-bold text-[#102A43]"><AdminUiText k={"Product Records"} /></h2>
 
-            <p className="mt-2 text-sm leading-6 text-slate-500">
-              Showing {matchedCount} matching products
-              from {totalCount} total records.
-              Open a row to edit or manage publication.
-            </p>
+            <p className="mt-2 text-sm leading-6 text-slate-500"><AdminUiText k={"Showing"} />{" "}{matchedCount}{" "}<AdminUiText k={"matching products from"} />{" "}{totalCount}{" "}<AdminUiText k={"total records. Open a row to edit or manage publication."} /></p>
           </div>
 
           <form
@@ -761,9 +699,7 @@ async function ProductManagementContent({
             method="get"
             className="grid gap-3 border-b border-slate-100 bg-slate-50 p-5 sm:grid-cols-2 lg:grid-cols-[minmax(0,2fr)_1fr_1fr_auto]"
           >
-            <label className="text-xs font-bold text-slate-600">
-              PRODUCT / MODEL
-              <input
+            <label className="text-xs font-bold text-slate-600"><AdminUiText k={"PRODUCT / MODEL"} /><FinalUiElement as="input" i18nFields={["placeholder"]}
                 name="q"
                 type="search"
                 defaultValue={q}
@@ -773,14 +709,12 @@ async function ProductManagementContent({
               />
             </label>
 
-            <label className="text-xs font-bold text-slate-600">
-              CATEGORY
-              <select
+            <label className="text-xs font-bold text-slate-600"><AdminUiText k={"CATEGORY"} /><select
                 name="category"
                 defaultValue={category}
                 className="mt-2 w-full rounded-lg border border-slate-300 bg-white px-3 py-3 text-sm text-slate-900"
               >
-                <option value="">All Categories</option>
+                <FinalUiOption value="" labelText={"All Categories"} />
                 {PRODUCT_CATEGORIES.map((item) => (
                   <option
                     key={item.slug}
@@ -792,20 +726,16 @@ async function ProductManagementContent({
               </select>
             </label>
 
-            <label className="text-xs font-bold text-slate-600">
-              RECORD STATE
-              <select
+            <label className="text-xs font-bold text-slate-600"><AdminUiText k={"RECORD STATE"} /><select
                 name="state"
                 defaultValue={state}
                 className="mt-2 w-full rounded-lg border border-slate-300 bg-white px-3 py-3 text-sm text-slate-900"
               >
-                <option value="all">All Products</option>
-                <option value="draft">Draft</option>
-                <option value="published">Published</option>
-                <option value="live">
-                  Public (non-demo)
-                </option>
-                <option value="demo">Demo Only</option>
+                <FinalUiOption value="all" labelText={"All Products"} />
+                <FinalUiOption value="draft" labelText={"Draft"} />
+                <FinalUiOption value="published" labelText={"Published"} />
+                <FinalUiOption value="live" labelText={"Public (non-demo)"} />
+                <FinalUiOption value="demo" labelText={"Demo Only"} />
               </select>
             </label>
 
@@ -813,23 +743,17 @@ async function ProductManagementContent({
               <button
                 type="submit"
                 className="rounded-lg bg-blue-600 px-4 py-3 text-sm font-bold text-white hover:bg-blue-700"
-              >
-                Search
-              </button>
+              ><T k="Search" /></button>
 
               <Link
                 href="/admin/products#product-records"
                 className="rounded-lg border border-slate-300 bg-white px-4 py-3 text-sm font-semibold text-slate-700"
-              >
-                Reset
-              </Link>
+              ><T k="Reset" /></Link>
             </div>
           </form>
 
           {products.length === 0 ? (
-            <div className="p-8 text-sm text-slate-600">
-              No products have been created yet.
-            </div>
+            <div className="p-8 text-sm text-slate-600"><T k="No products have been created yet." /></div>
           ) : (
             <div className="space-y-5 p-5 sm:p-6">
               {products.map((product) => {
@@ -871,9 +795,7 @@ async function ProductManagementContent({
                               />
                             )
                             : (
-                              <span className="text-[10px] text-slate-400">
-                                No photo
-                              </span>
+                              <span className="text-[10px] text-slate-400"><T k="No photo" /></span>
                             )}
                         </div>
 
@@ -896,29 +818,21 @@ async function ProductManagementContent({
                               : "rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-600"
                           }>
                             {product.isPublished
-                              ? "Published"
-                              : "Draft"}
+                              ? <FinalUiText k={"Published"} />
+                              : <FinalUiText k={"Draft"} />}
                           </span>
 
                           {product.isDemo && (
-                            <span className="rounded-full bg-amber-50 px-3 py-1 text-xs font-bold text-amber-800">
-                              Demo
-                            </span>
+                            <span className="rounded-full bg-amber-50 px-3 py-1 text-xs font-bold text-amber-800"><AdminUiText k={"Demo"} /></span>
                           )}
 
                           {!product.isPublished && !isReady && (
-                            <span className="rounded-full bg-red-50 px-3 py-1 text-xs font-bold text-red-700">
-                              Not ready
-                            </span>
+                            <span className="rounded-full bg-red-50 px-3 py-1 text-xs font-bold text-red-700"><AdminUiText k={"Not ready"} /></span>
                           )}
 
-                          <span className="text-xs font-semibold text-blue-700 group-open:hidden">
-                            Expand ↓
-                          </span>
+                          <span className="text-xs font-semibold text-blue-700 group-open:hidden"><AdminUiText k={"Expand ↓"} /></span>
 
-                          <span className="hidden text-xs font-semibold text-blue-700 group-open:inline">
-                            Collapse ↑
-                          </span>
+                          <span className="hidden text-xs font-semibold text-blue-700 group-open:inline"><AdminUiText k={"Collapse ↑"} /></span>
                         </div>
                       </div>
                     </summary>
@@ -938,9 +852,7 @@ async function ProductManagementContent({
                             className="h-full w-full object-contain p-3"
                           />
                         ) : (
-                          <p className="px-4 text-center text-xs leading-6 text-slate-500">
-                            No verified product photo configured
-                          </p>
+                          <p className="px-4 text-center text-xs leading-6 text-slate-500"><T k="No verified product photo configured" /></p>
                         )}
                       </div>
 
@@ -957,20 +869,16 @@ async function ProductManagementContent({
                           }
                         >
                           {product.isPublished
-                            ? "Published"
-                            : "Draft"}
+                            ? <FinalUiText k={"Published"} />
+                            : <FinalUiText k={"Draft"} />}
                         </span>
 
                         {product.isDemo && (
-                          <span className="rounded-full bg-amber-100 px-3 py-1 text-xs font-bold text-amber-800">
-                            Demo
-                          </span>
+                          <span className="rounded-full bg-amber-100 px-3 py-1 text-xs font-bold text-amber-800"><AdminUiText k={"Demo"} /></span>
                         )}
 
                         {product.featured && (
-                          <span className="rounded-full bg-blue-100 px-3 py-1 text-xs font-bold text-blue-700">
-                            Featured
-                          </span>
+                          <span className="rounded-full bg-blue-100 px-3 py-1 text-xs font-bold text-blue-700"><AdminUiText k={"Featured"} /></span>
                         )}
                       </div>
 
@@ -984,73 +892,55 @@ async function ProductManagementContent({
                         )}
                       </p>
 
-                      <p className="mt-1 break-all text-xs text-slate-500">
-                        Slug: {product.slug}
+                      <p className="mt-1 break-all text-xs text-slate-500"><AdminUiText k={"Slug:"} />{" "}{product.slug}
                       </p>
 
                       <p className="mt-4 text-sm leading-7 text-slate-600">
                         {product.shortDescription ||
-                          "No short description."}
+                          <FinalUiText k={"No short description."} />}
                       </p>
 
                       <div className="mt-5 flex flex-wrap gap-3 text-xs text-slate-500">
                         <span>
-                          {specCount} specifications
-                        </span>
+                          {specCount}{" "}<AdminUiText k={"specifications"} /></span>
 
                         <span>
-                          {attributeCount} structured attributes
-                        </span>
+                          {attributeCount}{" "}<AdminUiText k={"structured attributes"} /></span>
 
-                        <span>
-                          Updated:{" "}
+                        <span><AdminUiText k={"Updated:"} />{" "}
                           {formatDate(product.updatedAt)}
                         </span>
                       </div>
 
                       <div className="mt-5 flex flex-wrap gap-4 text-sm font-semibold">
+                        <Link href={`/admin/products/${product.id}/attributes`} className="text-blue-700"><AdminUiText k={"Attributes →"} /></Link>
                         <Link
                           href={`/products/${encodeURIComponent(product.slug)}?preview=1`}
                           className="text-blue-700 transition hover:text-blue-900"
-                        >
-                          Preview as Admin →
-                        </Link>
+                        ><AdminUiText k={"Preview as Admin →"} /></Link>
                         {product.isPublished && !product.isDemo && (
                           <Link
                             href={`/products/${encodeURIComponent(product.slug)}`}
                             className="text-emerald-700 transition hover:text-emerald-900"
-                          >
-                            View Public Page →
-                          </Link>
+                          ><AdminUiText k={"View Public Page →"} /></Link>
                         )}
                       </div>
                     </div>
 
                     {/* Edit Section */}
                     <details className="group border-t border-slate-200">
-                      <summary className="cursor-pointer px-5 py-4 text-sm font-bold text-blue-700 transition hover:bg-blue-50">
-                        Edit Product
-                        <span className="ml-2 inline-block transition-transform group-open:rotate-90">
+                      <summary className="cursor-pointer px-5 py-4 text-sm font-bold text-blue-700 transition hover:bg-blue-50"><AdminUiText k={"Edit Product"} /><span className="ml-2 inline-block transition-transform group-open:rotate-90">
                           →
                         </span>
                       </summary>
 
                       <div className="border-t border-slate-200 bg-slate-50 p-5 sm:p-7">
                         {product.isPublished ? (
-                          <p className="rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm leading-6 text-amber-900">
-                            This product is currently
-                            published. Unpublish it before
-                            editing its information.
-                          </p>
+                          <p className="rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm leading-6 text-amber-900"><AdminUiText k={"This product is currently published. Unpublish it before editing its information."} /></p>
                         ) : (
                           <>
                             {product.isDemo && (
-                              <p className="mb-6 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm leading-6 text-amber-900">
-                                Demonstration product.
-                                Technical information is
-                                illustrative and must not
-                                be presented as verified.
-                              </p>
+                              <p className="mb-6 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm leading-6 text-amber-900"><AdminUiText k={"Demonstration product. Technical information is illustrative and must not be presented as verified."} /></p>
                             )}
 
                             <form action={updateProduct}>
@@ -1090,9 +980,7 @@ async function ProductManagementContent({
                                 <button
                                   type="submit"
                                   className="rounded-lg bg-blue-600 px-7 py-3 text-sm font-bold text-white transition hover:bg-blue-700"
-                                >
-                                  Save Product Changes →
-                                </button>
+                                ><AdminUiText k={"Save Product Changes →"} /></button>
                               </div>
                             </form>
                           </>
@@ -1100,20 +988,15 @@ async function ProductManagementContent({
                       </div>
                     </details>
 
+                    {!product.isPublished && !product.isDemo && <details className="border-t border-slate-200"><summary className="cursor-pointer px-5 py-4 text-sm font-bold text-blue-700"><T k="Filter attributes" /></summary><form action={updateProductFilters} className="grid gap-4 border-t bg-slate-50 p-5 sm:grid-cols-2"><input type="hidden" name="id" value={product.id}/>{([["payloadKg","Payload (kg)"],["reachMm","Reach (mm)"],["repeatabilityMm","Repeatability (mm)"]] as const).map(([key,label])=><label key={key} className="grid gap-1 text-sm">{label}<input className="rounded border p-2" type="number" name={key} min="0.000001" max="1000000" step="0.000001" defaultValue={product.metrics.find(metric=>metric.key===key)?.value.toString()??""}/></label>)}<label className="grid gap-1 text-sm"><AdminUiText k={"Markets (country codes)"} /><input className="rounded border p-2" name="markets" maxLength={200} defaultValue={product.markets.map(market=>market.country).join(", ")}/></label><button className="rounded bg-blue-700 px-4 py-2 text-white"><T k="Save attributes" /></button></form></details>}
+
                     {/* Publication Section */}
                     <div className="border-t border-slate-200 bg-slate-50 px-5 py-5">
                       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                         <div>
-                          <h4 className="text-sm font-bold text-[#102A43]">
-                            Publication Control
-                          </h4>
+                          <h4 className="text-sm font-bold text-[#102A43]"><AdminUiText k={"Publication Control"} /></h4>
 
-                          <p className="mt-2 max-w-xl text-xs leading-6 text-slate-600">
-                            Publishing a verified, non-demo product
-                            makes it available in the public catalog,
-                            product API and RFQ selector.
-                            Unpublishing removes it from those views.
-                          </p>
+                          <p className="mt-2 max-w-xl text-xs leading-6 text-slate-600"><AdminUiText k={"Publishing a verified, non-demo product makes it available in the public catalog, product API and RFQ selector. Unpublishing removes it from those views."} /></p>
                         </div>
 
                         {product.isPublished ? (
@@ -1135,18 +1018,12 @@ async function ProductManagementContent({
                             <button
                               type="submit"
                               className="rounded-lg border border-amber-300 bg-white px-5 py-3 text-sm font-bold text-amber-800 transition hover:bg-amber-50"
-                            >
-                              Unpublish Product
-                            </button>
+                            ><AdminUiText k={"Unpublish Product"} /></button>
                           </form>
                         ) : !isReady ? (
-                          <span className="self-start rounded-full bg-amber-100 px-3 py-2 text-xs font-bold text-amber-800">
-                            Not Ready
-                          </span>
+                          <span className="self-start rounded-full bg-amber-100 px-3 py-2 text-xs font-bold text-amber-800"><AdminUiText k={"Not Ready"} /></span>
                         ) : (
-                          <span className="self-start rounded-full bg-blue-100 px-3 py-2 text-xs font-bold text-blue-800">
-                            Ready for Review
-                          </span>
+                          <span className="self-start rounded-full bg-blue-100 px-3 py-2 text-xs font-bold text-blue-800"><AdminUiText k={"Ready for Review"} /></span>
                         )}
                       </div>
 
@@ -1154,9 +1031,7 @@ async function ProductManagementContent({
                         <div className="mt-5">
                           {issues.length > 0 ? (
                             <div className="rounded-lg border border-amber-200 bg-amber-50 p-4">
-                              <p className="text-sm font-bold text-amber-900">
-                                Publication Checklist
-                              </p>
+                              <p className="text-sm font-bold text-amber-900"><AdminUiText k={"Publication Checklist"} /></p>
 
                               <ul className="mt-3 list-disc space-y-2 pl-5 text-xs leading-6 text-amber-900">
                                 {issues.map((issue) => (
@@ -1168,9 +1043,7 @@ async function ProductManagementContent({
                             </div>
                           ) : (
                             <details className="rounded-xl border border-blue-200 bg-blue-50">
-                              <summary className="cursor-pointer p-4 text-sm font-bold text-blue-800">
-                                Review and Publish →
-                              </summary>
+                              <summary className="cursor-pointer p-4 text-sm font-bold text-blue-800"><AdminUiText k={"Review and Publish →"} /></summary>
 
                               <form
                                 action={changeProductPublication}
@@ -1188,13 +1061,7 @@ async function ProductManagementContent({
                                   value="publish"
                                 />
 
-                                <p className="text-sm leading-7 text-slate-700">
-                                  Confirm that the product
-                                  description and technical
-                                  information have been
-                                  checked against reliable
-                                  manufacturer materials.
-                                </p>
+                                <p className="text-sm leading-7 text-slate-700"><AdminUiText k={"Confirm that the product description and technical information have been checked against reliable manufacturer materials."} /></p>
 
                                 <label className="flex cursor-pointer items-start gap-3 text-sm leading-6 text-slate-700">
                                   <input
@@ -1205,21 +1072,13 @@ async function ProductManagementContent({
                                     className="mt-1 size-4 accent-blue-600"
                                   />
 
-                                  <span>
-                                    I confirm that this is
-                                    not a demonstration
-                                    product and that its
-                                    commercial information
-                                    has been verified.
-                                  </span>
+                                  <span><AdminUiText k={"I confirm that this is not a demonstration product and that its commercial information has been verified."} /></span>
                                 </label>
 
                                 <button
                                   type="submit"
                                   className="rounded-lg bg-emerald-700 px-6 py-3 text-sm font-bold text-white transition hover:bg-emerald-800"
-                                >
-                                  Confirm Publication →
-                                </button>
+                                ><AdminUiText k={"Confirm Publication →"} /></button>
                               </form>
                             </details>
                           )}
@@ -1236,11 +1095,11 @@ async function ProductManagementContent({
           <div className="flex flex-wrap items-center justify-between gap-4 border-t border-slate-100 p-5 text-sm text-slate-600">
             <span>
               {matchedCount === 0
-                ? "No matches"
-                : `Showing ${(page - 1) * pageSize + 1}–${Math.min(page * pageSize, matchedCount)} of ${matchedCount}`}
+                ? <FinalUiText k={"No matches"} />
+                : <><FinalUiText k={"Showing "} />{String((page - 1) * pageSize + 1)}{"–"}{String(Math.min(page * pageSize, matchedCount))}<FinalUiText k={" of "} />{String(matchedCount)}</>}
             </span>
 
-            <nav
+            <FinalUiElement as="nav" i18nFields={["aria-label"]}
               className="flex items-center gap-2"
               aria-label="Product list pages"
             >
@@ -1248,30 +1107,22 @@ async function ProductManagementContent({
                 <Link
                   href={listUrl(page - 1)}
                   className="rounded-lg border border-slate-200 px-4 py-2 font-semibold text-blue-700"
-                >
-                  ← Previous
-                </Link>
+                ><AdminUiText k={"← Previous"} /></Link>
               ) : (
-                <span className="rounded-lg border border-slate-100 px-4 py-2 text-slate-300">
-                  ← Previous
-                </span>
+                <span className="rounded-lg border border-slate-100 px-4 py-2 text-slate-300"><AdminUiText k={"← Previous"} /></span>
               )}
 
-              <span>Page {page} / {totalPages}</span>
+              <span><AdminUiText k={"Page"} />{" "}{page} / {totalPages}</span>
 
               {page < totalPages ? (
                 <Link
                   href={listUrl(page + 1)}
                   className="rounded-lg bg-blue-600 px-4 py-2 font-semibold text-white"
-                >
-                  Next →
-                </Link>
+                ><AdminUiText k={"Next →"} /></Link>
               ) : (
-                <span className="rounded-lg border border-slate-100 px-4 py-2 text-slate-300">
-                  Next →
-                </span>
+                <span className="rounded-lg border border-slate-100 px-4 py-2 text-slate-300"><AdminUiText k={"Next →"} /></span>
               )}
-            </nav>
+            </FinalUiElement>
           </div>
         </section>
 
@@ -1289,9 +1140,7 @@ export default function AdminProductsPage({
         <div
           role="status"
           className="min-h-[70vh] bg-slate-50 px-6 py-20 text-center text-sm text-slate-500"
-        >
-          Loading product management...
-        </div>
+        ><T k="Loading product management..." /></div>
       }
     >
       <ProductManagementContent

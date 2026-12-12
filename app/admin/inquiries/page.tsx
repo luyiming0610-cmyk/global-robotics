@@ -1,9 +1,13 @@
+﻿import { T as FinalUiText } from "@/components/i18n/LanguageProvider";
+import { T as AdminUiText } from "@/components/i18n/LanguageProvider";
+import { T, Label } from "@/components/i18n/LanguageProvider";
 
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
 
 import { prisma } from "@/lib/prisma";
+import { companyScope } from "@/lib/company-scope";
 import { requirePermission } from "@/lib/require-admin";
 import { formatRfqReference } from "@/lib/rfq-reference";
 import SignOutButton from "@/components/admin/SignOutButton";
@@ -43,12 +47,14 @@ function getStatusStyle(status: string): string {
 }
 
 async function InquiryListContent() {
-  await requirePermission("crm.manage");
+  const session = await requirePermission("inquiries.manage");
+  const where = {company: {is: companyScope(session.user)}};
 
   const [totalCount, inquiries] = await Promise.all([
-    prisma.inquiry.count(),
+    prisma.inquiry.count({where}),
 
     prisma.inquiry.findMany({
+      where,
       take: 50,
       orderBy: {
         createdAt: "desc",
@@ -71,14 +77,10 @@ async function InquiryListContent() {
             <Link
               href="/admin"
               className="text-sm font-semibold text-blue-600 hover:text-blue-800"
-            >
-              ← Back to Dashboard
-            </Link>
+            ><AdminUiText k={"← Back to Dashboard"} /></Link>
 
 
-            <h1 className="mt-3 text-3xl font-bold text-[#102A43] sm:text-4xl">
-              Inquiry Management
-            </h1>
+            <h1 className="mt-3 text-3xl font-bold text-[#102A43] sm:text-4xl"><T k="Inquiry Management" /></h1>
           </div>
 
           <SignOutButton />
@@ -88,84 +90,54 @@ async function InquiryListContent() {
         <section className="mt-8 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <p className="text-xs font-bold uppercase tracking-widest text-blue-600">
-                Total Inquiry Records
-              </p>
+              <p className="text-xs font-bold uppercase tracking-widest text-blue-600"><AdminUiText k={"Total Inquiry Records"} /></p>
 
               <p className="mt-3 text-4xl font-bold text-[#102A43]">
                 {totalCount}
               </p>
 
-              <p className="mt-2 text-xs text-slate-500">
-                Showing {inquiries.length} recent
-                records (maximum 50).
-              </p>
+              <p className="mt-2 text-xs text-slate-500"><AdminUiText k={"Showing"} />{" "}{inquiries.length}{" "}<AdminUiText k={"recent records (maximum 50)."} /></p>
             </div>
 
             <Link
               href="/rfq"
               className="inline-flex items-center justify-center rounded-lg border border-slate-300 px-4 py-3 text-sm font-semibold text-[#102A43] transition hover:bg-slate-50"
-            >
-              View RFQ Form →
-            </Link>
+            ><AdminUiText k={"View RFQ Form →"} /></Link>
           </div>
         </section>
 
         {/* Inquiry Table */}
         <section className="mt-7 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
           <div className="border-b border-slate-200 px-6 py-5">
-            <h2 className="text-lg font-bold text-[#102A43]">
-              Customer Inquiries
-            </h2>
+            <h2 className="text-lg font-bold text-[#102A43]"><T k="Customer Inquiries" /></h2>
 
-            <p className="mt-2 text-sm text-slate-500">
-              Each inquiry has a unique business
-              reference for sales communication.
-            </p>
+            <p className="mt-2 text-sm text-slate-500"><AdminUiText k={"Each inquiry has a unique business reference for sales communication."} /></p>
           </div>
 
           {inquiries.length === 0 ? (
             <div className="p-10 text-center">
-              <p className="font-bold text-[#102A43]">
-                No inquiries yet
-              </p>
+              <p className="font-bold text-[#102A43]"><T k="No inquiries yet" /></p>
 
-              <p className="mt-3 text-sm text-slate-500">
-                Submitted RFQs will appear here.
-              </p>
+              <p className="mt-3 text-sm text-slate-500"><T k="Submitted RFQs will appear here." /></p>
             </div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full min-w-[1100px] text-left text-sm">
                 <thead className="bg-slate-50 text-slate-500">
                   <tr>
-                    <th className="px-5 py-4 font-semibold">
-                      RFQ Reference
-                    </th>
+                    <th className="px-5 py-4 font-semibold"><T k="RFQ Reference" /></th>
 
-                    <th className="px-5 py-4 font-semibold">
-                      Company
-                    </th>
+                    <th className="px-5 py-4 font-semibold"><T k="Company" /></th>
 
-                    <th className="px-5 py-4 font-semibold">
-                      Contact
-                    </th>
+                    <th className="px-5 py-4 font-semibold"><T k="Contact" /></th>
 
-                    <th className="px-5 py-4 font-semibold">
-                      Products
-                    </th>
+                    <th className="px-5 py-4 font-semibold"><T k="Products" /></th>
 
-                    <th className="px-5 py-4 font-semibold">
-                      Status
-                    </th>
+                    <th className="px-5 py-4 font-semibold"><T k="Status" /></th>
 
-                    <th className="px-5 py-4 font-semibold">
-                      Submitted
-                    </th>
+                    <th className="px-5 py-4 font-semibold"><T k="Submitted" /></th>
 
-                    <th className="px-5 py-4 text-right font-semibold">
-                      Actions
-                    </th>
+                    <th className="px-5 py-4 text-right font-semibold"><T k="Actions" /></th>
                   </tr>
                 </thead>
 
@@ -223,16 +195,14 @@ async function InquiryListContent() {
                                   className="text-xs font-semibold text-slate-700"
                                 >
                                   {item.modelSnapshot ??
-                                    "Unspecified"}
+                                    <FinalUiText k={"Unspecified"} />}
                                   {" × "}
                                   {item.quantity}
                                 </li>
                               ))}
                             </ul>
                           ) : (
-                            <span className="text-xs text-slate-400">
-                              Not specified
-                            </span>
+                            <span className="text-xs text-slate-400"><AdminUiText k={"Not specified"} /></span>
                           )}
                         </td>
 
@@ -243,7 +213,7 @@ async function InquiryListContent() {
                               inquiry.status
                             )}`}
                           >
-                            {inquiry.status}
+                            <Label value={inquiry.status} />
                           </span>
                         </td>
 
@@ -257,9 +227,7 @@ async function InquiryListContent() {
                           <Link
                             href={`/admin/inquiries/${inquiry.id}`}
                             className="inline-flex items-center justify-center whitespace-nowrap rounded-lg border border-blue-200 bg-blue-50 px-4 py-2 text-xs font-bold text-blue-700 transition hover:border-blue-400 hover:bg-blue-100"
-                          >
-                            View Details →
-                          </Link>
+                          ><AdminUiText k={"View Details →"} /></Link>
                         </td>
                       </tr>
                     );
@@ -270,11 +238,7 @@ async function InquiryListContent() {
           )}
         </section>
 
-        <p className="mt-7 text-xs leading-6 text-slate-500">
-          RFQ references identify inquiries only.
-          They do not represent confirmed orders,
-          accepted quotations or payment records.
-        </p>
+        <p className="mt-7 text-xs leading-6 text-slate-500"><AdminUiText k={"RFQ references identify inquiries only. They do not represent confirmed orders, accepted quotations or payment records."} /></p>
       </div>
     </main>
   );
@@ -287,10 +251,7 @@ export default function AdminInquiriesPage() {
         <div
           role="status"
           className="min-h-[70vh] bg-slate-50 px-6 py-20 text-center text-sm text-slate-500"
-        >
-          Verifying administrator access
-          and loading inquiries...
-        </div>
+        ><AdminUiText k={"Verifying administrator access and loading inquiries..."} /></div>
       }
     >
       <InquiryListContent />

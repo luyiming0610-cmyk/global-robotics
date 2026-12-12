@@ -28,6 +28,8 @@ export type CompanyMinAggregateOutputType = {
   id: string | null
   name: string | null
   country: string | null
+  status: $Enums.CompanyStatus | null
+  ownerId: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -36,6 +38,8 @@ export type CompanyMaxAggregateOutputType = {
   id: string | null
   name: string | null
   country: string | null
+  status: $Enums.CompanyStatus | null
+  ownerId: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -44,6 +48,8 @@ export type CompanyCountAggregateOutputType = {
   id: number
   name: number
   country: number
+  status: number
+  ownerId: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -54,6 +60,8 @@ export type CompanyMinAggregateInputType = {
   id?: true
   name?: true
   country?: true
+  status?: true
+  ownerId?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -62,6 +70,8 @@ export type CompanyMaxAggregateInputType = {
   id?: true
   name?: true
   country?: true
+  status?: true
+  ownerId?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -70,6 +80,8 @@ export type CompanyCountAggregateInputType = {
   id?: true
   name?: true
   country?: true
+  status?: true
+  ownerId?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -151,6 +163,8 @@ export type CompanyGroupByOutputType = {
   id: string
   name: string
   country: string
+  status: $Enums.CompanyStatus
+  ownerId: string | null
   createdAt: Date
   updatedAt: Date
   _count: CompanyCountAggregateOutputType | null
@@ -180,8 +194,13 @@ export type CompanyWhereInput = {
   id?: Prisma.UuidFilter<"Company"> | string
   name?: Prisma.StringFilter<"Company"> | string
   country?: Prisma.StringFilter<"Company"> | string
+  status?: Prisma.EnumCompanyStatusFilter<"Company"> | $Enums.CompanyStatus
+  ownerId?: Prisma.StringNullableFilter<"Company"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Company"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Company"> | Date | string
+  owner?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
+  ownershipHistory?: Prisma.CompanyOwnershipAuditListRelationFilter
+  accessGrants?: Prisma.CompanyAccessGrantListRelationFilter
   contacts?: Prisma.ContactListRelationFilter
   inquiries?: Prisma.InquiryListRelationFilter
 }
@@ -190,8 +209,13 @@ export type CompanyOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   country?: Prisma.SortOrder
+  status?: Prisma.SortOrder
+  ownerId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  owner?: Prisma.UserOrderByWithRelationInput
+  ownershipHistory?: Prisma.CompanyOwnershipAuditOrderByRelationAggregateInput
+  accessGrants?: Prisma.CompanyAccessGrantOrderByRelationAggregateInput
   contacts?: Prisma.ContactOrderByRelationAggregateInput
   inquiries?: Prisma.InquiryOrderByRelationAggregateInput
 }
@@ -203,8 +227,13 @@ export type CompanyWhereUniqueInput = Prisma.AtLeast<{
   NOT?: Prisma.CompanyWhereInput | Prisma.CompanyWhereInput[]
   name?: Prisma.StringFilter<"Company"> | string
   country?: Prisma.StringFilter<"Company"> | string
+  status?: Prisma.EnumCompanyStatusFilter<"Company"> | $Enums.CompanyStatus
+  ownerId?: Prisma.StringNullableFilter<"Company"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Company"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Company"> | Date | string
+  owner?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
+  ownershipHistory?: Prisma.CompanyOwnershipAuditListRelationFilter
+  accessGrants?: Prisma.CompanyAccessGrantListRelationFilter
   contacts?: Prisma.ContactListRelationFilter
   inquiries?: Prisma.InquiryListRelationFilter
 }, "id">
@@ -213,6 +242,8 @@ export type CompanyOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   country?: Prisma.SortOrder
+  status?: Prisma.SortOrder
+  ownerId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.CompanyCountOrderByAggregateInput
@@ -227,6 +258,8 @@ export type CompanyScalarWhereWithAggregatesInput = {
   id?: Prisma.UuidWithAggregatesFilter<"Company"> | string
   name?: Prisma.StringWithAggregatesFilter<"Company"> | string
   country?: Prisma.StringWithAggregatesFilter<"Company"> | string
+  status?: Prisma.EnumCompanyStatusWithAggregatesFilter<"Company"> | $Enums.CompanyStatus
+  ownerId?: Prisma.StringNullableWithAggregatesFilter<"Company"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Company"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Company"> | Date | string
 }
@@ -235,8 +268,12 @@ export type CompanyCreateInput = {
   id?: string
   name: string
   country: string
+  status?: $Enums.CompanyStatus
   createdAt?: Date | string
   updatedAt?: Date | string
+  owner?: Prisma.UserCreateNestedOneWithoutOwnedCompaniesInput
+  ownershipHistory?: Prisma.CompanyOwnershipAuditCreateNestedManyWithoutCompanyInput
+  accessGrants?: Prisma.CompanyAccessGrantCreateNestedManyWithoutCompanyInput
   contacts?: Prisma.ContactCreateNestedManyWithoutCompanyInput
   inquiries?: Prisma.InquiryCreateNestedManyWithoutCompanyInput
 }
@@ -245,8 +282,12 @@ export type CompanyUncheckedCreateInput = {
   id?: string
   name: string
   country: string
+  status?: $Enums.CompanyStatus
+  ownerId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  ownershipHistory?: Prisma.CompanyOwnershipAuditUncheckedCreateNestedManyWithoutCompanyInput
+  accessGrants?: Prisma.CompanyAccessGrantUncheckedCreateNestedManyWithoutCompanyInput
   contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutCompanyInput
   inquiries?: Prisma.InquiryUncheckedCreateNestedManyWithoutCompanyInput
 }
@@ -255,8 +296,12 @@ export type CompanyUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   country?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumCompanyStatusFieldUpdateOperationsInput | $Enums.CompanyStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  owner?: Prisma.UserUpdateOneWithoutOwnedCompaniesNestedInput
+  ownershipHistory?: Prisma.CompanyOwnershipAuditUpdateManyWithoutCompanyNestedInput
+  accessGrants?: Prisma.CompanyAccessGrantUpdateManyWithoutCompanyNestedInput
   contacts?: Prisma.ContactUpdateManyWithoutCompanyNestedInput
   inquiries?: Prisma.InquiryUpdateManyWithoutCompanyNestedInput
 }
@@ -265,8 +310,12 @@ export type CompanyUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   country?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumCompanyStatusFieldUpdateOperationsInput | $Enums.CompanyStatus
+  ownerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  ownershipHistory?: Prisma.CompanyOwnershipAuditUncheckedUpdateManyWithoutCompanyNestedInput
+  accessGrants?: Prisma.CompanyAccessGrantUncheckedUpdateManyWithoutCompanyNestedInput
   contacts?: Prisma.ContactUncheckedUpdateManyWithoutCompanyNestedInput
   inquiries?: Prisma.InquiryUncheckedUpdateManyWithoutCompanyNestedInput
 }
@@ -275,6 +324,8 @@ export type CompanyCreateManyInput = {
   id?: string
   name: string
   country: string
+  status?: $Enums.CompanyStatus
+  ownerId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -283,6 +334,7 @@ export type CompanyUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   country?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumCompanyStatusFieldUpdateOperationsInput | $Enums.CompanyStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -291,6 +343,8 @@ export type CompanyUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   country?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumCompanyStatusFieldUpdateOperationsInput | $Enums.CompanyStatus
+  ownerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -299,6 +353,8 @@ export type CompanyCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   country?: Prisma.SortOrder
+  status?: Prisma.SortOrder
+  ownerId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -307,6 +363,8 @@ export type CompanyMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   country?: Prisma.SortOrder
+  status?: Prisma.SortOrder
+  ownerId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -315,6 +373,8 @@ export type CompanyMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   country?: Prisma.SortOrder
+  status?: Prisma.SortOrder
+  ownerId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -322,6 +382,20 @@ export type CompanyMinOrderByAggregateInput = {
 export type CompanyScalarRelationFilter = {
   is?: Prisma.CompanyWhereInput
   isNot?: Prisma.CompanyWhereInput
+}
+
+export type CompanyListRelationFilter = {
+  every?: Prisma.CompanyWhereInput
+  some?: Prisma.CompanyWhereInput
+  none?: Prisma.CompanyWhereInput
+}
+
+export type CompanyOrderByRelationAggregateInput = {
+  _count?: Prisma.SortOrder
+}
+
+export type EnumCompanyStatusFieldUpdateOperationsInput = {
+  set?: $Enums.CompanyStatus
 }
 
 export type CompanyCreateNestedOneWithoutContactsInput = {
@@ -352,12 +426,86 @@ export type CompanyUpdateOneRequiredWithoutInquiriesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.CompanyUpdateToOneWithWhereWithoutInquiriesInput, Prisma.CompanyUpdateWithoutInquiriesInput>, Prisma.CompanyUncheckedUpdateWithoutInquiriesInput>
 }
 
+export type CompanyCreateNestedManyWithoutOwnerInput = {
+  create?: Prisma.XOR<Prisma.CompanyCreateWithoutOwnerInput, Prisma.CompanyUncheckedCreateWithoutOwnerInput> | Prisma.CompanyCreateWithoutOwnerInput[] | Prisma.CompanyUncheckedCreateWithoutOwnerInput[]
+  connectOrCreate?: Prisma.CompanyCreateOrConnectWithoutOwnerInput | Prisma.CompanyCreateOrConnectWithoutOwnerInput[]
+  createMany?: Prisma.CompanyCreateManyOwnerInputEnvelope
+  connect?: Prisma.CompanyWhereUniqueInput | Prisma.CompanyWhereUniqueInput[]
+}
+
+export type CompanyUncheckedCreateNestedManyWithoutOwnerInput = {
+  create?: Prisma.XOR<Prisma.CompanyCreateWithoutOwnerInput, Prisma.CompanyUncheckedCreateWithoutOwnerInput> | Prisma.CompanyCreateWithoutOwnerInput[] | Prisma.CompanyUncheckedCreateWithoutOwnerInput[]
+  connectOrCreate?: Prisma.CompanyCreateOrConnectWithoutOwnerInput | Prisma.CompanyCreateOrConnectWithoutOwnerInput[]
+  createMany?: Prisma.CompanyCreateManyOwnerInputEnvelope
+  connect?: Prisma.CompanyWhereUniqueInput | Prisma.CompanyWhereUniqueInput[]
+}
+
+export type CompanyUpdateManyWithoutOwnerNestedInput = {
+  create?: Prisma.XOR<Prisma.CompanyCreateWithoutOwnerInput, Prisma.CompanyUncheckedCreateWithoutOwnerInput> | Prisma.CompanyCreateWithoutOwnerInput[] | Prisma.CompanyUncheckedCreateWithoutOwnerInput[]
+  connectOrCreate?: Prisma.CompanyCreateOrConnectWithoutOwnerInput | Prisma.CompanyCreateOrConnectWithoutOwnerInput[]
+  upsert?: Prisma.CompanyUpsertWithWhereUniqueWithoutOwnerInput | Prisma.CompanyUpsertWithWhereUniqueWithoutOwnerInput[]
+  createMany?: Prisma.CompanyCreateManyOwnerInputEnvelope
+  set?: Prisma.CompanyWhereUniqueInput | Prisma.CompanyWhereUniqueInput[]
+  disconnect?: Prisma.CompanyWhereUniqueInput | Prisma.CompanyWhereUniqueInput[]
+  delete?: Prisma.CompanyWhereUniqueInput | Prisma.CompanyWhereUniqueInput[]
+  connect?: Prisma.CompanyWhereUniqueInput | Prisma.CompanyWhereUniqueInput[]
+  update?: Prisma.CompanyUpdateWithWhereUniqueWithoutOwnerInput | Prisma.CompanyUpdateWithWhereUniqueWithoutOwnerInput[]
+  updateMany?: Prisma.CompanyUpdateManyWithWhereWithoutOwnerInput | Prisma.CompanyUpdateManyWithWhereWithoutOwnerInput[]
+  deleteMany?: Prisma.CompanyScalarWhereInput | Prisma.CompanyScalarWhereInput[]
+}
+
+export type CompanyUncheckedUpdateManyWithoutOwnerNestedInput = {
+  create?: Prisma.XOR<Prisma.CompanyCreateWithoutOwnerInput, Prisma.CompanyUncheckedCreateWithoutOwnerInput> | Prisma.CompanyCreateWithoutOwnerInput[] | Prisma.CompanyUncheckedCreateWithoutOwnerInput[]
+  connectOrCreate?: Prisma.CompanyCreateOrConnectWithoutOwnerInput | Prisma.CompanyCreateOrConnectWithoutOwnerInput[]
+  upsert?: Prisma.CompanyUpsertWithWhereUniqueWithoutOwnerInput | Prisma.CompanyUpsertWithWhereUniqueWithoutOwnerInput[]
+  createMany?: Prisma.CompanyCreateManyOwnerInputEnvelope
+  set?: Prisma.CompanyWhereUniqueInput | Prisma.CompanyWhereUniqueInput[]
+  disconnect?: Prisma.CompanyWhereUniqueInput | Prisma.CompanyWhereUniqueInput[]
+  delete?: Prisma.CompanyWhereUniqueInput | Prisma.CompanyWhereUniqueInput[]
+  connect?: Prisma.CompanyWhereUniqueInput | Prisma.CompanyWhereUniqueInput[]
+  update?: Prisma.CompanyUpdateWithWhereUniqueWithoutOwnerInput | Prisma.CompanyUpdateWithWhereUniqueWithoutOwnerInput[]
+  updateMany?: Prisma.CompanyUpdateManyWithWhereWithoutOwnerInput | Prisma.CompanyUpdateManyWithWhereWithoutOwnerInput[]
+  deleteMany?: Prisma.CompanyScalarWhereInput | Prisma.CompanyScalarWhereInput[]
+}
+
+export type CompanyCreateNestedOneWithoutOwnershipHistoryInput = {
+  create?: Prisma.XOR<Prisma.CompanyCreateWithoutOwnershipHistoryInput, Prisma.CompanyUncheckedCreateWithoutOwnershipHistoryInput>
+  connectOrCreate?: Prisma.CompanyCreateOrConnectWithoutOwnershipHistoryInput
+  connect?: Prisma.CompanyWhereUniqueInput
+}
+
+export type CompanyUpdateOneRequiredWithoutOwnershipHistoryNestedInput = {
+  create?: Prisma.XOR<Prisma.CompanyCreateWithoutOwnershipHistoryInput, Prisma.CompanyUncheckedCreateWithoutOwnershipHistoryInput>
+  connectOrCreate?: Prisma.CompanyCreateOrConnectWithoutOwnershipHistoryInput
+  upsert?: Prisma.CompanyUpsertWithoutOwnershipHistoryInput
+  connect?: Prisma.CompanyWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.CompanyUpdateToOneWithWhereWithoutOwnershipHistoryInput, Prisma.CompanyUpdateWithoutOwnershipHistoryInput>, Prisma.CompanyUncheckedUpdateWithoutOwnershipHistoryInput>
+}
+
+export type CompanyCreateNestedOneWithoutAccessGrantsInput = {
+  create?: Prisma.XOR<Prisma.CompanyCreateWithoutAccessGrantsInput, Prisma.CompanyUncheckedCreateWithoutAccessGrantsInput>
+  connectOrCreate?: Prisma.CompanyCreateOrConnectWithoutAccessGrantsInput
+  connect?: Prisma.CompanyWhereUniqueInput
+}
+
+export type CompanyUpdateOneRequiredWithoutAccessGrantsNestedInput = {
+  create?: Prisma.XOR<Prisma.CompanyCreateWithoutAccessGrantsInput, Prisma.CompanyUncheckedCreateWithoutAccessGrantsInput>
+  connectOrCreate?: Prisma.CompanyCreateOrConnectWithoutAccessGrantsInput
+  upsert?: Prisma.CompanyUpsertWithoutAccessGrantsInput
+  connect?: Prisma.CompanyWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.CompanyUpdateToOneWithWhereWithoutAccessGrantsInput, Prisma.CompanyUpdateWithoutAccessGrantsInput>, Prisma.CompanyUncheckedUpdateWithoutAccessGrantsInput>
+}
+
 export type CompanyCreateWithoutContactsInput = {
   id?: string
   name: string
   country: string
+  status?: $Enums.CompanyStatus
   createdAt?: Date | string
   updatedAt?: Date | string
+  owner?: Prisma.UserCreateNestedOneWithoutOwnedCompaniesInput
+  ownershipHistory?: Prisma.CompanyOwnershipAuditCreateNestedManyWithoutCompanyInput
+  accessGrants?: Prisma.CompanyAccessGrantCreateNestedManyWithoutCompanyInput
   inquiries?: Prisma.InquiryCreateNestedManyWithoutCompanyInput
 }
 
@@ -365,8 +513,12 @@ export type CompanyUncheckedCreateWithoutContactsInput = {
   id?: string
   name: string
   country: string
+  status?: $Enums.CompanyStatus
+  ownerId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  ownershipHistory?: Prisma.CompanyOwnershipAuditUncheckedCreateNestedManyWithoutCompanyInput
+  accessGrants?: Prisma.CompanyAccessGrantUncheckedCreateNestedManyWithoutCompanyInput
   inquiries?: Prisma.InquiryUncheckedCreateNestedManyWithoutCompanyInput
 }
 
@@ -390,8 +542,12 @@ export type CompanyUpdateWithoutContactsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   country?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumCompanyStatusFieldUpdateOperationsInput | $Enums.CompanyStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  owner?: Prisma.UserUpdateOneWithoutOwnedCompaniesNestedInput
+  ownershipHistory?: Prisma.CompanyOwnershipAuditUpdateManyWithoutCompanyNestedInput
+  accessGrants?: Prisma.CompanyAccessGrantUpdateManyWithoutCompanyNestedInput
   inquiries?: Prisma.InquiryUpdateManyWithoutCompanyNestedInput
 }
 
@@ -399,8 +555,12 @@ export type CompanyUncheckedUpdateWithoutContactsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   country?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumCompanyStatusFieldUpdateOperationsInput | $Enums.CompanyStatus
+  ownerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  ownershipHistory?: Prisma.CompanyOwnershipAuditUncheckedUpdateManyWithoutCompanyNestedInput
+  accessGrants?: Prisma.CompanyAccessGrantUncheckedUpdateManyWithoutCompanyNestedInput
   inquiries?: Prisma.InquiryUncheckedUpdateManyWithoutCompanyNestedInput
 }
 
@@ -408,8 +568,12 @@ export type CompanyCreateWithoutInquiriesInput = {
   id?: string
   name: string
   country: string
+  status?: $Enums.CompanyStatus
   createdAt?: Date | string
   updatedAt?: Date | string
+  owner?: Prisma.UserCreateNestedOneWithoutOwnedCompaniesInput
+  ownershipHistory?: Prisma.CompanyOwnershipAuditCreateNestedManyWithoutCompanyInput
+  accessGrants?: Prisma.CompanyAccessGrantCreateNestedManyWithoutCompanyInput
   contacts?: Prisma.ContactCreateNestedManyWithoutCompanyInput
 }
 
@@ -417,8 +581,12 @@ export type CompanyUncheckedCreateWithoutInquiriesInput = {
   id?: string
   name: string
   country: string
+  status?: $Enums.CompanyStatus
+  ownerId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  ownershipHistory?: Prisma.CompanyOwnershipAuditUncheckedCreateNestedManyWithoutCompanyInput
+  accessGrants?: Prisma.CompanyAccessGrantUncheckedCreateNestedManyWithoutCompanyInput
   contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutCompanyInput
 }
 
@@ -442,8 +610,12 @@ export type CompanyUpdateWithoutInquiriesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   country?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumCompanyStatusFieldUpdateOperationsInput | $Enums.CompanyStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  owner?: Prisma.UserUpdateOneWithoutOwnedCompaniesNestedInput
+  ownershipHistory?: Prisma.CompanyOwnershipAuditUpdateManyWithoutCompanyNestedInput
+  accessGrants?: Prisma.CompanyAccessGrantUpdateManyWithoutCompanyNestedInput
   contacts?: Prisma.ContactUpdateManyWithoutCompanyNestedInput
 }
 
@@ -451,9 +623,258 @@ export type CompanyUncheckedUpdateWithoutInquiriesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   country?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumCompanyStatusFieldUpdateOperationsInput | $Enums.CompanyStatus
+  ownerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  ownershipHistory?: Prisma.CompanyOwnershipAuditUncheckedUpdateManyWithoutCompanyNestedInput
+  accessGrants?: Prisma.CompanyAccessGrantUncheckedUpdateManyWithoutCompanyNestedInput
   contacts?: Prisma.ContactUncheckedUpdateManyWithoutCompanyNestedInput
+}
+
+export type CompanyCreateWithoutOwnerInput = {
+  id?: string
+  name: string
+  country: string
+  status?: $Enums.CompanyStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  ownershipHistory?: Prisma.CompanyOwnershipAuditCreateNestedManyWithoutCompanyInput
+  accessGrants?: Prisma.CompanyAccessGrantCreateNestedManyWithoutCompanyInput
+  contacts?: Prisma.ContactCreateNestedManyWithoutCompanyInput
+  inquiries?: Prisma.InquiryCreateNestedManyWithoutCompanyInput
+}
+
+export type CompanyUncheckedCreateWithoutOwnerInput = {
+  id?: string
+  name: string
+  country: string
+  status?: $Enums.CompanyStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  ownershipHistory?: Prisma.CompanyOwnershipAuditUncheckedCreateNestedManyWithoutCompanyInput
+  accessGrants?: Prisma.CompanyAccessGrantUncheckedCreateNestedManyWithoutCompanyInput
+  contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutCompanyInput
+  inquiries?: Prisma.InquiryUncheckedCreateNestedManyWithoutCompanyInput
+}
+
+export type CompanyCreateOrConnectWithoutOwnerInput = {
+  where: Prisma.CompanyWhereUniqueInput
+  create: Prisma.XOR<Prisma.CompanyCreateWithoutOwnerInput, Prisma.CompanyUncheckedCreateWithoutOwnerInput>
+}
+
+export type CompanyCreateManyOwnerInputEnvelope = {
+  data: Prisma.CompanyCreateManyOwnerInput | Prisma.CompanyCreateManyOwnerInput[]
+  skipDuplicates?: boolean
+}
+
+export type CompanyUpsertWithWhereUniqueWithoutOwnerInput = {
+  where: Prisma.CompanyWhereUniqueInput
+  update: Prisma.XOR<Prisma.CompanyUpdateWithoutOwnerInput, Prisma.CompanyUncheckedUpdateWithoutOwnerInput>
+  create: Prisma.XOR<Prisma.CompanyCreateWithoutOwnerInput, Prisma.CompanyUncheckedCreateWithoutOwnerInput>
+}
+
+export type CompanyUpdateWithWhereUniqueWithoutOwnerInput = {
+  where: Prisma.CompanyWhereUniqueInput
+  data: Prisma.XOR<Prisma.CompanyUpdateWithoutOwnerInput, Prisma.CompanyUncheckedUpdateWithoutOwnerInput>
+}
+
+export type CompanyUpdateManyWithWhereWithoutOwnerInput = {
+  where: Prisma.CompanyScalarWhereInput
+  data: Prisma.XOR<Prisma.CompanyUpdateManyMutationInput, Prisma.CompanyUncheckedUpdateManyWithoutOwnerInput>
+}
+
+export type CompanyScalarWhereInput = {
+  AND?: Prisma.CompanyScalarWhereInput | Prisma.CompanyScalarWhereInput[]
+  OR?: Prisma.CompanyScalarWhereInput[]
+  NOT?: Prisma.CompanyScalarWhereInput | Prisma.CompanyScalarWhereInput[]
+  id?: Prisma.UuidFilter<"Company"> | string
+  name?: Prisma.StringFilter<"Company"> | string
+  country?: Prisma.StringFilter<"Company"> | string
+  status?: Prisma.EnumCompanyStatusFilter<"Company"> | $Enums.CompanyStatus
+  ownerId?: Prisma.StringNullableFilter<"Company"> | string | null
+  createdAt?: Prisma.DateTimeFilter<"Company"> | Date | string
+  updatedAt?: Prisma.DateTimeFilter<"Company"> | Date | string
+}
+
+export type CompanyCreateWithoutOwnershipHistoryInput = {
+  id?: string
+  name: string
+  country: string
+  status?: $Enums.CompanyStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  owner?: Prisma.UserCreateNestedOneWithoutOwnedCompaniesInput
+  accessGrants?: Prisma.CompanyAccessGrantCreateNestedManyWithoutCompanyInput
+  contacts?: Prisma.ContactCreateNestedManyWithoutCompanyInput
+  inquiries?: Prisma.InquiryCreateNestedManyWithoutCompanyInput
+}
+
+export type CompanyUncheckedCreateWithoutOwnershipHistoryInput = {
+  id?: string
+  name: string
+  country: string
+  status?: $Enums.CompanyStatus
+  ownerId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  accessGrants?: Prisma.CompanyAccessGrantUncheckedCreateNestedManyWithoutCompanyInput
+  contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutCompanyInput
+  inquiries?: Prisma.InquiryUncheckedCreateNestedManyWithoutCompanyInput
+}
+
+export type CompanyCreateOrConnectWithoutOwnershipHistoryInput = {
+  where: Prisma.CompanyWhereUniqueInput
+  create: Prisma.XOR<Prisma.CompanyCreateWithoutOwnershipHistoryInput, Prisma.CompanyUncheckedCreateWithoutOwnershipHistoryInput>
+}
+
+export type CompanyUpsertWithoutOwnershipHistoryInput = {
+  update: Prisma.XOR<Prisma.CompanyUpdateWithoutOwnershipHistoryInput, Prisma.CompanyUncheckedUpdateWithoutOwnershipHistoryInput>
+  create: Prisma.XOR<Prisma.CompanyCreateWithoutOwnershipHistoryInput, Prisma.CompanyUncheckedCreateWithoutOwnershipHistoryInput>
+  where?: Prisma.CompanyWhereInput
+}
+
+export type CompanyUpdateToOneWithWhereWithoutOwnershipHistoryInput = {
+  where?: Prisma.CompanyWhereInput
+  data: Prisma.XOR<Prisma.CompanyUpdateWithoutOwnershipHistoryInput, Prisma.CompanyUncheckedUpdateWithoutOwnershipHistoryInput>
+}
+
+export type CompanyUpdateWithoutOwnershipHistoryInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  country?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumCompanyStatusFieldUpdateOperationsInput | $Enums.CompanyStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  owner?: Prisma.UserUpdateOneWithoutOwnedCompaniesNestedInput
+  accessGrants?: Prisma.CompanyAccessGrantUpdateManyWithoutCompanyNestedInput
+  contacts?: Prisma.ContactUpdateManyWithoutCompanyNestedInput
+  inquiries?: Prisma.InquiryUpdateManyWithoutCompanyNestedInput
+}
+
+export type CompanyUncheckedUpdateWithoutOwnershipHistoryInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  country?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumCompanyStatusFieldUpdateOperationsInput | $Enums.CompanyStatus
+  ownerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  accessGrants?: Prisma.CompanyAccessGrantUncheckedUpdateManyWithoutCompanyNestedInput
+  contacts?: Prisma.ContactUncheckedUpdateManyWithoutCompanyNestedInput
+  inquiries?: Prisma.InquiryUncheckedUpdateManyWithoutCompanyNestedInput
+}
+
+export type CompanyCreateWithoutAccessGrantsInput = {
+  id?: string
+  name: string
+  country: string
+  status?: $Enums.CompanyStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  owner?: Prisma.UserCreateNestedOneWithoutOwnedCompaniesInput
+  ownershipHistory?: Prisma.CompanyOwnershipAuditCreateNestedManyWithoutCompanyInput
+  contacts?: Prisma.ContactCreateNestedManyWithoutCompanyInput
+  inquiries?: Prisma.InquiryCreateNestedManyWithoutCompanyInput
+}
+
+export type CompanyUncheckedCreateWithoutAccessGrantsInput = {
+  id?: string
+  name: string
+  country: string
+  status?: $Enums.CompanyStatus
+  ownerId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  ownershipHistory?: Prisma.CompanyOwnershipAuditUncheckedCreateNestedManyWithoutCompanyInput
+  contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutCompanyInput
+  inquiries?: Prisma.InquiryUncheckedCreateNestedManyWithoutCompanyInput
+}
+
+export type CompanyCreateOrConnectWithoutAccessGrantsInput = {
+  where: Prisma.CompanyWhereUniqueInput
+  create: Prisma.XOR<Prisma.CompanyCreateWithoutAccessGrantsInput, Prisma.CompanyUncheckedCreateWithoutAccessGrantsInput>
+}
+
+export type CompanyUpsertWithoutAccessGrantsInput = {
+  update: Prisma.XOR<Prisma.CompanyUpdateWithoutAccessGrantsInput, Prisma.CompanyUncheckedUpdateWithoutAccessGrantsInput>
+  create: Prisma.XOR<Prisma.CompanyCreateWithoutAccessGrantsInput, Prisma.CompanyUncheckedCreateWithoutAccessGrantsInput>
+  where?: Prisma.CompanyWhereInput
+}
+
+export type CompanyUpdateToOneWithWhereWithoutAccessGrantsInput = {
+  where?: Prisma.CompanyWhereInput
+  data: Prisma.XOR<Prisma.CompanyUpdateWithoutAccessGrantsInput, Prisma.CompanyUncheckedUpdateWithoutAccessGrantsInput>
+}
+
+export type CompanyUpdateWithoutAccessGrantsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  country?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumCompanyStatusFieldUpdateOperationsInput | $Enums.CompanyStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  owner?: Prisma.UserUpdateOneWithoutOwnedCompaniesNestedInput
+  ownershipHistory?: Prisma.CompanyOwnershipAuditUpdateManyWithoutCompanyNestedInput
+  contacts?: Prisma.ContactUpdateManyWithoutCompanyNestedInput
+  inquiries?: Prisma.InquiryUpdateManyWithoutCompanyNestedInput
+}
+
+export type CompanyUncheckedUpdateWithoutAccessGrantsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  country?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumCompanyStatusFieldUpdateOperationsInput | $Enums.CompanyStatus
+  ownerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  ownershipHistory?: Prisma.CompanyOwnershipAuditUncheckedUpdateManyWithoutCompanyNestedInput
+  contacts?: Prisma.ContactUncheckedUpdateManyWithoutCompanyNestedInput
+  inquiries?: Prisma.InquiryUncheckedUpdateManyWithoutCompanyNestedInput
+}
+
+export type CompanyCreateManyOwnerInput = {
+  id?: string
+  name: string
+  country: string
+  status?: $Enums.CompanyStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type CompanyUpdateWithoutOwnerInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  country?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumCompanyStatusFieldUpdateOperationsInput | $Enums.CompanyStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  ownershipHistory?: Prisma.CompanyOwnershipAuditUpdateManyWithoutCompanyNestedInput
+  accessGrants?: Prisma.CompanyAccessGrantUpdateManyWithoutCompanyNestedInput
+  contacts?: Prisma.ContactUpdateManyWithoutCompanyNestedInput
+  inquiries?: Prisma.InquiryUpdateManyWithoutCompanyNestedInput
+}
+
+export type CompanyUncheckedUpdateWithoutOwnerInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  country?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumCompanyStatusFieldUpdateOperationsInput | $Enums.CompanyStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  ownershipHistory?: Prisma.CompanyOwnershipAuditUncheckedUpdateManyWithoutCompanyNestedInput
+  accessGrants?: Prisma.CompanyAccessGrantUncheckedUpdateManyWithoutCompanyNestedInput
+  contacts?: Prisma.ContactUncheckedUpdateManyWithoutCompanyNestedInput
+  inquiries?: Prisma.InquiryUncheckedUpdateManyWithoutCompanyNestedInput
+}
+
+export type CompanyUncheckedUpdateManyWithoutOwnerInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  country?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumCompanyStatusFieldUpdateOperationsInput | $Enums.CompanyStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 
@@ -462,11 +883,15 @@ export type CompanyUncheckedUpdateWithoutInquiriesInput = {
  */
 
 export type CompanyCountOutputType = {
+  ownershipHistory: number
+  accessGrants: number
   contacts: number
   inquiries: number
 }
 
 export type CompanyCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  ownershipHistory?: boolean | CompanyCountOutputTypeCountOwnershipHistoryArgs
+  accessGrants?: boolean | CompanyCountOutputTypeCountAccessGrantsArgs
   contacts?: boolean | CompanyCountOutputTypeCountContactsArgs
   inquiries?: boolean | CompanyCountOutputTypeCountInquiriesArgs
 }
@@ -479,6 +904,20 @@ export type CompanyCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Exte
    * Select specific fields to fetch from the CompanyCountOutputType
    */
   select?: Prisma.CompanyCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * CompanyCountOutputType without action
+ */
+export type CompanyCountOutputTypeCountOwnershipHistoryArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.CompanyOwnershipAuditWhereInput
+}
+
+/**
+ * CompanyCountOutputType without action
+ */
+export type CompanyCountOutputTypeCountAccessGrantsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.CompanyAccessGrantWhereInput
 }
 
 /**
@@ -500,8 +939,13 @@ export type CompanySelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   id?: boolean
   name?: boolean
   country?: boolean
+  status?: boolean
+  ownerId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  owner?: boolean | Prisma.Company$ownerArgs<ExtArgs>
+  ownershipHistory?: boolean | Prisma.Company$ownershipHistoryArgs<ExtArgs>
+  accessGrants?: boolean | Prisma.Company$accessGrantsArgs<ExtArgs>
   contacts?: boolean | Prisma.Company$contactsArgs<ExtArgs>
   inquiries?: boolean | Prisma.Company$inquiriesArgs<ExtArgs>
   _count?: boolean | Prisma.CompanyCountOutputTypeDefaultArgs<ExtArgs>
@@ -511,38 +955,56 @@ export type CompanySelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   id?: boolean
   name?: boolean
   country?: boolean
+  status?: boolean
+  ownerId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  owner?: boolean | Prisma.Company$ownerArgs<ExtArgs>
 }, ExtArgs["result"]["company"]>
 
 export type CompanySelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   name?: boolean
   country?: boolean
+  status?: boolean
+  ownerId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  owner?: boolean | Prisma.Company$ownerArgs<ExtArgs>
 }, ExtArgs["result"]["company"]>
 
 export type CompanySelectScalar = {
   id?: boolean
   name?: boolean
   country?: boolean
+  status?: boolean
+  ownerId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type CompanyOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "country" | "createdAt" | "updatedAt", ExtArgs["result"]["company"]>
+export type CompanyOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "country" | "status" | "ownerId" | "createdAt" | "updatedAt", ExtArgs["result"]["company"]>
 export type CompanyInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  owner?: boolean | Prisma.Company$ownerArgs<ExtArgs>
+  ownershipHistory?: boolean | Prisma.Company$ownershipHistoryArgs<ExtArgs>
+  accessGrants?: boolean | Prisma.Company$accessGrantsArgs<ExtArgs>
   contacts?: boolean | Prisma.Company$contactsArgs<ExtArgs>
   inquiries?: boolean | Prisma.Company$inquiriesArgs<ExtArgs>
   _count?: boolean | Prisma.CompanyCountOutputTypeDefaultArgs<ExtArgs>
 }
-export type CompanyIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
-export type CompanyIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
+export type CompanyIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  owner?: boolean | Prisma.Company$ownerArgs<ExtArgs>
+}
+export type CompanyIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  owner?: boolean | Prisma.Company$ownerArgs<ExtArgs>
+}
 
 export type $CompanyPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Company"
   objects: {
+    owner: Prisma.$UserPayload<ExtArgs> | null
+    ownershipHistory: Prisma.$CompanyOwnershipAuditPayload<ExtArgs>[]
+    accessGrants: Prisma.$CompanyAccessGrantPayload<ExtArgs>[]
     contacts: Prisma.$ContactPayload<ExtArgs>[]
     inquiries: Prisma.$InquiryPayload<ExtArgs>[]
   }
@@ -550,6 +1012,8 @@ export type $CompanyPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     id: string
     name: string
     country: string
+    status: $Enums.CompanyStatus
+    ownerId: string | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["company"]>
@@ -946,6 +1410,9 @@ readonly fields: CompanyFieldRefs;
  */
 export interface Prisma__CompanyClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
+  owner<T extends Prisma.Company$ownerArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Company$ownerArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  ownershipHistory<T extends Prisma.Company$ownershipHistoryArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Company$ownershipHistoryArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CompanyOwnershipAuditPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  accessGrants<T extends Prisma.Company$accessGrantsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Company$accessGrantsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CompanyAccessGrantPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   contacts<T extends Prisma.Company$contactsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Company$contactsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ContactPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   inquiries<T extends Prisma.Company$inquiriesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Company$inquiriesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InquiryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
@@ -980,6 +1447,8 @@ export interface CompanyFieldRefs {
   readonly id: Prisma.FieldRef<"Company", 'String'>
   readonly name: Prisma.FieldRef<"Company", 'String'>
   readonly country: Prisma.FieldRef<"Company", 'String'>
+  readonly status: Prisma.FieldRef<"Company", 'CompanyStatus'>
+  readonly ownerId: Prisma.FieldRef<"Company", 'String'>
   readonly createdAt: Prisma.FieldRef<"Company", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Company", 'DateTime'>
 }
@@ -1236,6 +1705,10 @@ export type CompanyCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensi
    */
   data: Prisma.CompanyCreateManyInput | Prisma.CompanyCreateManyInput[]
   skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CompanyIncludeCreateManyAndReturn<ExtArgs> | null
 }
 
 /**
@@ -1306,6 +1779,10 @@ export type CompanyUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensi
    * Limit how many Companies to update.
    */
   limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CompanyIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**
@@ -1372,6 +1849,73 @@ export type CompanyDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.Inter
    * Limit how many Companies to delete.
    */
   limit?: number
+}
+
+/**
+ * Company.owner
+ */
+export type Company$ownerArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the User
+   */
+  select?: Prisma.UserSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the User
+   */
+  omit?: Prisma.UserOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserInclude<ExtArgs> | null
+  where?: Prisma.UserWhereInput
+}
+
+/**
+ * Company.ownershipHistory
+ */
+export type Company$ownershipHistoryArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the CompanyOwnershipAudit
+   */
+  select?: Prisma.CompanyOwnershipAuditSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the CompanyOwnershipAudit
+   */
+  omit?: Prisma.CompanyOwnershipAuditOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CompanyOwnershipAuditInclude<ExtArgs> | null
+  where?: Prisma.CompanyOwnershipAuditWhereInput
+  orderBy?: Prisma.CompanyOwnershipAuditOrderByWithRelationInput | Prisma.CompanyOwnershipAuditOrderByWithRelationInput[]
+  cursor?: Prisma.CompanyOwnershipAuditWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.CompanyOwnershipAuditScalarFieldEnum | Prisma.CompanyOwnershipAuditScalarFieldEnum[]
+}
+
+/**
+ * Company.accessGrants
+ */
+export type Company$accessGrantsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the CompanyAccessGrant
+   */
+  select?: Prisma.CompanyAccessGrantSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the CompanyAccessGrant
+   */
+  omit?: Prisma.CompanyAccessGrantOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CompanyAccessGrantInclude<ExtArgs> | null
+  where?: Prisma.CompanyAccessGrantWhereInput
+  orderBy?: Prisma.CompanyAccessGrantOrderByWithRelationInput | Prisma.CompanyAccessGrantOrderByWithRelationInput[]
+  cursor?: Prisma.CompanyAccessGrantWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.CompanyAccessGrantScalarFieldEnum | Prisma.CompanyAccessGrantScalarFieldEnum[]
 }
 
 /**

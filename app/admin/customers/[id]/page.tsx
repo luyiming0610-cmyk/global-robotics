@@ -1,4 +1,6 @@
 
+import { LocalizedOption as FinalUiOption, T as FinalUiText, LocalizedElement as FinalUiElement } from "@/components/i18n/LanguageProvider";
+import { T as AdminUiText } from "@/components/i18n/LanguageProvider";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -6,7 +8,11 @@ import { Suspense } from "react";
 
 import { prisma } from "@/lib/prisma";
 import { requirePermission } from "@/lib/require-admin";
+import { companyScope } from "@/lib/company-scope";
+import { hasAdminPermission } from "@/lib/admin-permissions";
+import { assignCompanyOwner, saveCompany, saveContact, updateCompanyGrant } from "../actions";
 import { formatRfqReference } from "@/lib/rfq-reference";
+import { COMPANY_STATUSES, companyStatusLabel, normalizeCustomerCountry, normalizeCustomerName } from "@/lib/customer-dedup";
 
 export const metadata: Metadata = {
   title: "Customer Profile | Global Robotics",
@@ -21,29 +27,8 @@ type Props = {
 const UUID_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-function normalize(value: string) {
-  return value.trim().replace(/\s+/g, " ").toLowerCase();
-}
-
-function normalizeCountry(value: string) {
-  const key = normalize(value);
-
-  if (
-    ["英国", "uk", "united kingdom", "great britain"].includes(key)
-  ) {
-    return "GB";
-  }
-
-  if (["中国", "china", "prc"].includes(key)) {
-    return "CN";
-  }
-
-  if (["美国", "us", "usa", "united states"].includes(key)) {
-    return "US";
-  }
-
-  return key;
-}
+const normalize = normalizeCustomerName;
+const normalizeCountry = normalizeCustomerCountry;
 
 function dateLabel(value: Date) {
   return new Intl.DateTimeFormat("en-GB", {
@@ -53,7 +38,10 @@ function dateLabel(value: Date) {
 }
 
 async function CustomerProfile({ params, searchParams }: Props) {
-  await requirePermission("crm.manage");
+  const session = await requirePermission("crm.read");
+  const scope = companyScope(session.user);
+  const canManage = hasAdminPermission(session.user.role, "crm.manage");
+  const canViewInquiry = hasAdminPermission(session.user.role, "inquiries.manage");
 
   const { id } = await params;
 
@@ -64,12 +52,14 @@ async function CustomerProfile({ params, searchParams }: Props) {
   const page = Number((await searchParams).page ?? 1);
   if (!Number.isSafeInteger(page) || page < 1 || page > 40000000) notFound();
 
-  const company = await prisma.company.findUnique({
-    where: { id },
+  const company = await prisma.company.findFirst({
+    where: { AND: [{id}, scope] },
     select: {
       id: true,
       name: true,
       country: true,
+      status: true,
+      ownerId: true,
       createdAt: true,
       _count: {
         select: {
@@ -83,6 +73,7 @@ async function CustomerProfile({ params, searchParams }: Props) {
         select: {
           id: true,
           fullName: true,
+          position: true,
           email: true,
           phone: true,
         },
@@ -111,7 +102,10 @@ async function CustomerProfile({ params, searchParams }: Props) {
     notFound();
   }
 
-  const candidates = await prisma.company.findMany({
+  const owners = canManage ? await prisma.user.findMany({where:{OR:[{banned:false,role:{in:["admin","sales","sales_manager"]}}, ...(company.ownerId ? [{id:company.ownerId}] : [])]},select:{id:true,name:true},orderBy:{name:"asc"}}) : [];
+  const grantUsers = canManage ? await prisma.user.findMany({where:{role:{in:["operations","finance","analyst","product_manager"]},OR:[{banned:false},{banned:null}]},select:{id:true,name:true,role:true},orderBy:{name:"asc"}}) : [];
+  const grants = canManage ? await prisma.companyAccessGrant.findMany({where:{companyId:id},select:{userId:true,purpose:true,user:{select:{name:true}}},orderBy:{createdAt:"desc"}}) : [];
+  const candidates = canManage ? await prisma.company.findMany({
     where: {
       name: {
         equals: company.name,
@@ -127,7 +121,7 @@ async function CustomerProfile({ params, searchParams }: Props) {
       name: true,
       country: true,
     },
-  });
+  }) : [];
 
   const possibleDuplicates = candidates.filter(
     (item) =>
@@ -136,7 +130,7 @@ async function CustomerProfile({ params, searchParams }: Props) {
         normalizeCountry(company.country)
   );
 
-  const emailMatches = await prisma.$queryRaw<{ id: string; name: string; email: string }[]>`
+  const emailMatches = canManage ? await prisma.$queryRaw<{ id: string; name: string; email: string }[]>`
     SELECT DISTINCT c.id, c.name, lower(trim(other.email)) AS email
     FROM contacts own
     JOIN contacts other ON lower(trim(other.email)) = lower(trim(own.email))
@@ -145,7 +139,7 @@ async function CustomerProfile({ params, searchParams }: Props) {
       AND trim(own.email) <> ''
     ORDER BY c.name, c.id, email
     LIMIT 50
-  `;
+  ` : [];
 
   return (
     <main className="min-h-screen bg-[#F4F7FB]">
@@ -153,9 +147,7 @@ async function CustomerProfile({ params, searchParams }: Props) {
         <Link
           href="/admin/customers"
           className="text-sm font-bold text-blue-700"
-        >
-          ← Customer Directory
-        </Link>
+        ><AdminUiText k={"← Customer Directory"} /></Link>
 
         <header className="mt-8 border-b border-slate-200 pb-8">
 
@@ -166,15 +158,23 @@ async function CustomerProfile({ params, searchParams }: Props) {
           <p className="mt-4 text-sm text-slate-600">
             {company.country}
             {" · "}
-            Created {dateLabel(company.createdAt)}
+            {companyStatusLabel(company.status)}
+            {" · "}<AdminUiText k={"Created"} />{" "}{dateLabel(company.createdAt)}
           </p>
         </header>
 
+        <details className="mt-6 rounded-xl border bg-white p-4"><summary className="cursor-pointer font-semibold"><AdminUiText k={"Edit company"} /></summary><form action={saveCompany} className="mt-4 flex flex-wrap items-end gap-3"><input type="hidden" name="companyId" value={company.id}/><label className="grid gap-1 text-sm"><AdminUiText k={"Company"} /><input name="name" defaultValue={company.name} required maxLength={160} className="rounded border p-2"/></label><label className="grid gap-1 text-sm"><AdminUiText k={"Country"} /><input name="country" defaultValue={company.country} required maxLength={100} className="rounded border p-2"/></label><label className="grid gap-1 text-sm"><AdminUiText k={"Status"} /><select name="status" defaultValue={company.status} className="rounded border bg-white p-2">{COMPANY_STATUSES.map(status=><FinalUiOption key={status} value={status} labelText={companyStatusLabel(status)} />)}</select></label><button className="rounded bg-blue-700 px-4 py-2 text-sm font-semibold text-white"><AdminUiText k={"Save"} /></button></form></details>
+        {canManage && <form action={assignCompanyOwner} className="mt-6 flex flex-wrap items-end gap-3">
+          <input type="hidden" name="companyId" value={company.id} />
+          <label className="grid gap-1 text-sm font-semibold"><AdminUiText k={"Owner"} /><select name="ownerId" defaultValue={company.ownerId ?? ""} className="rounded-lg border border-slate-300 bg-white px-3 py-2"><FinalUiOption value="" labelText={"Unassigned"} />{owners.map(owner => <option key={owner.id} value={owner.id}>{owner.name}</option>)}</select></label>
+          <button className="rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white"><AdminUiText k={"Assign"} /></button>
+        </form>}
+
+        {canManage && <section className="mt-6 rounded-xl border bg-white p-4"><h2 className="font-bold"><AdminUiText k={"Data access"} /></h2><form action={updateCompanyGrant} className="mt-3 flex flex-wrap gap-3"><input type="hidden" name="companyId" value={company.id}/><select name="userId" required className="rounded border bg-white p-2"><FinalUiOption value="" labelText={"Select user"} />{grantUsers.map(user=><option key={user.id} value={user.id}>{user.name} ? {user.role}</option>)}</select><button name="operation" value="grant" className="rounded bg-blue-700 px-4 py-2 text-sm font-semibold text-white"><AdminUiText k={"Grant"} /></button></form><ul className="mt-3 divide-y">{grants.map(grant=><li key={grant.userId+grant.purpose} className="flex flex-wrap items-center justify-between gap-2 py-2"><span>{grant.user.name} ? {grant.purpose}</span><form action={updateCompanyGrant}><input type="hidden" name="companyId" value={company.id}/><input type="hidden" name="userId" value={grant.userId}/><input type="hidden" name="purpose" value={grant.purpose}/><button name="operation" value="revoke" className="rounded border px-3 py-2 text-sm"><AdminUiText k={"Revoke"} /></button></form></li>)}</ul></section>}
+
         <section className="mt-8 grid gap-5 sm:grid-cols-2">
           <div className="rounded-2xl border border-slate-200 bg-white p-6">
-            <p className="text-sm font-semibold text-slate-500">
-              Contacts
-            </p>
+            <p className="text-sm font-semibold text-slate-500"><AdminUiText k={"Contacts"} /></p>
 
             <p className="mt-3 text-4xl font-bold text-[#102A43]">
               {company._count.contacts}
@@ -182,9 +182,7 @@ async function CustomerProfile({ params, searchParams }: Props) {
           </div>
 
           <div className="rounded-2xl border border-slate-200 bg-white p-6">
-            <p className="text-sm font-semibold text-slate-500">
-              RFQ History
-            </p>
+            <p className="text-sm font-semibold text-slate-500"><AdminUiText k={"RFQ History"} /></p>
 
             <p className="mt-3 text-4xl font-bold text-[#102A43]">
               {company._count.inquiries}
@@ -194,15 +192,9 @@ async function CustomerProfile({ params, searchParams }: Props) {
 
         {possibleDuplicates.length > 0 && (
           <section className="mt-8 rounded-2xl border border-amber-200 bg-amber-50 p-6">
-            <h2 className="text-lg font-bold text-amber-900">
-              Potential Duplicate Customer Records
-            </h2>
+            <h2 className="text-lg font-bold text-amber-900"><AdminUiText k={"Potential Duplicate Customer Records"} /></h2>
 
-            <p className="mt-2 text-sm leading-7 text-amber-800">
-              Other records have a matching company
-              name and country. Review the original
-              inquiries before making any changes.
-            </p>
+            <p className="mt-2 text-sm leading-7 text-amber-800"><AdminUiText k={"Other records have a matching company name and country. Review the original inquiries before making any changes."} /></p>
 
             <div className="mt-5 flex flex-wrap gap-3">
               {possibleDuplicates.map((item) => (
@@ -220,8 +212,8 @@ async function CustomerProfile({ params, searchParams }: Props) {
 
         {emailMatches.length > 0 && (
           <section className="mt-8 rounded-2xl border border-amber-200 bg-amber-50 p-6">
-            <h2 className="text-lg font-bold text-amber-900">Shared contact emails</h2>
-            <p className="mt-2 text-sm text-amber-800">Review these profiles to verify the buyer?s identity.</p>
+            <h2 className="text-lg font-bold text-amber-900"><AdminUiText k={"Shared contact emails"} /></h2>
+            <p className="mt-2 text-sm text-amber-800"><AdminUiText k={"Review these profiles to verify the buyer?s identity."} /></p>
             <ul className="mt-4 space-y-2">
               {emailMatches.map(match => (
                 <li key={match.id + match.email}>
@@ -235,14 +227,11 @@ async function CustomerProfile({ params, searchParams }: Props) {
         )}
 
         <section className="mt-8 rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
-          <h2 className="text-2xl font-bold text-[#102A43]">
-            Customer Contacts
-          </h2>
+          <h2 className="text-2xl font-bold text-[#102A43]"><AdminUiText k={"Customer Contacts"} /></h2>
 
+          <details className="mt-4"><summary className="cursor-pointer font-semibold text-blue-700"><AdminUiText k={"Add contact"} /></summary><form action={saveContact} className="mt-3 flex flex-wrap items-end gap-3"><input type="hidden" name="companyId" value={company.id}/><label className="grid gap-1 text-sm"><AdminUiText k={"Name"} /><input name="fullName" required maxLength={160} className="rounded border p-2"/></label><label className="grid gap-1 text-sm"><AdminUiText k={"Position"} /><input name="position" maxLength={120} className="rounded border p-2"/></label><label className="grid gap-1 text-sm"><AdminUiText k={"Email"} /><input name="email" type="email" required maxLength={254} className="rounded border p-2"/></label><label className="grid gap-1 text-sm"><AdminUiText k={"Phone"} /><input name="phone" maxLength={80} className="rounded border p-2"/></label><button className="rounded bg-blue-700 px-4 py-2 text-sm font-semibold text-white"><AdminUiText k={"Create"} /></button></form></details>
           {company.contacts.length === 0 ? (
-            <p className="mt-5 text-sm text-slate-500">
-              No contacts recorded.
-            </p>
+            <p className="mt-5 text-sm text-slate-500"><AdminUiText k={"No contacts recorded."} /></p>
           ) : (
             <div className="mt-6 grid gap-4 md:grid-cols-2">
               {company.contacts.map((contact) => (
@@ -253,13 +242,17 @@ async function CustomerProfile({ params, searchParams }: Props) {
                   <p className="font-bold text-[#102A43]">
                     {contact.fullName}
                   </p>
+                  {contact.position && (
+                    <p className="mt-1 text-sm text-slate-600">{contact.position}</p>
+                  )}
+                  <details className="mt-2"><summary className="cursor-pointer text-sm font-semibold text-blue-700"><AdminUiText k={"Edit"} /></summary><form action={saveContact} className="mt-3 grid gap-2"><input type="hidden" name="companyId" value={company.id}/><input type="hidden" name="contactId" value={contact.id}/><label className="grid gap-1 text-sm"><AdminUiText k={"Name"} /><input name="fullName" defaultValue={contact.fullName} required maxLength={160} className="rounded border p-2"/></label><label className="grid gap-1 text-sm"><AdminUiText k={"Position"} /><input name="position" defaultValue={contact.position ?? ""} maxLength={120} className="rounded border p-2"/></label><label className="grid gap-1 text-sm"><AdminUiText k={"Email"} /><input name="email" type="email" defaultValue={contact.email} required maxLength={254} className="rounded border p-2"/></label><label className="grid gap-1 text-sm"><AdminUiText k={"Phone"} /><input name="phone" defaultValue={contact.phone ?? ""} maxLength={80} className="rounded border p-2"/></label><button className="rounded bg-blue-700 px-4 py-2 text-sm font-semibold text-white"><AdminUiText k={"Save"} /></button></form></details>
 
                   <p className="mt-3 break-all text-sm text-slate-600">
                     {contact.email}
                   </p>
 
                   <p className="mt-2 text-sm text-slate-500">
-                    {contact.phone || "No phone provided"}
+                    {contact.phone || <FinalUiText k={"No phone provided"} />}
                   </p>
                 </div>
               ))}
@@ -267,28 +260,19 @@ async function CustomerProfile({ params, searchParams }: Props) {
           )}
 
           {company._count.contacts > 50 && (
-            <p className="mt-5 text-xs text-slate-500">
-              Showing the first 50 contacts.
-            </p>
+            <p className="mt-5 text-xs text-slate-500"><AdminUiText k={"Showing the first 50 contacts."} /></p>
           )}
         </section>
 
         <section className="mt-8 overflow-hidden rounded-2xl border border-slate-200 bg-white">
           <div className="border-b border-slate-100 p-6 sm:p-8">
-            <h2 className="text-2xl font-bold text-[#102A43]">
-              Inquiry History
-            </h2>
+            <h2 className="text-2xl font-bold text-[#102A43]"><AdminUiText k={"Inquiry History"} /></h2>
 
-            <p className="mt-2 text-sm text-slate-500">
-              Previously submitted requests linked
-              to this company record.
-            </p>
+            <p className="mt-2 text-sm text-slate-500"><AdminUiText k={"Previously submitted requests linked to this company record."} /></p>
           </div>
 
           {company.inquiries.length === 0 ? (
-            <p className="p-8 text-sm text-slate-500">
-              No inquiries recorded.
-            </p>
+            <p className="p-8 text-sm text-slate-500"><AdminUiText k={"No inquiries recorded."} /></p>
           ) : (
             <div className="divide-y divide-slate-100">
               {company.inquiries.map((inquiry) => (
@@ -318,30 +302,24 @@ async function CustomerProfile({ params, searchParams }: Props) {
                     </p>
                   </div>
 
-                  <Link
+                  {canViewInquiry && <Link
                     href={`/admin/inquiries/${inquiry.id}`}
                     className="rounded-lg border border-blue-200 bg-blue-50 px-5 py-3 text-sm font-bold text-blue-700"
-                  >
-                    View RFQ →
-                  </Link>
+                  ><AdminUiText k={"View RFQ →"} /></Link>}
                 </article>
               ))}
             </div>
           )}
 
           {company._count.inquiries > 50 && (
-            <nav aria-label="Inquiry history pages" className="flex gap-5 p-5 text-sm font-semibold text-blue-700">
-              {page > 1 && <Link href={`/admin/customers/${id}?page=${page - 1}`}>Previous</Link>}
-              {page * 50 < company._count.inquiries && <Link href={`/admin/customers/${id}?page=${page + 1}`}>Next</Link>}
-            </nav>
+            <FinalUiElement as="nav" i18nFields={["aria-label"]} aria-label="Inquiry history pages" className="flex gap-5 p-5 text-sm font-semibold text-blue-700">
+              {page > 1 && <Link href={`/admin/customers/${id}?page=${page - 1}`}><AdminUiText k={"Previous"} /></Link>}
+              {page * 50 < company._count.inquiries && <Link href={`/admin/customers/${id}?page=${page + 1}`}><AdminUiText k={"Next"} /></Link>}
+            </FinalUiElement>
           )}
         </section>
 
-        <p className="mt-8 text-xs leading-6 text-slate-500">
-          Customer information is based on submitted
-          RFQ records and may be unverified. Possible
-          duplicates are not merged automatically.
-        </p>
+        <p className="mt-8 text-xs leading-6 text-slate-500"><AdminUiText k={"Customer information is based on submitted RFQ records and may be unverified. Possible duplicates are not merged automatically."} /></p>
       </div>
     </main>
   );
@@ -351,9 +329,7 @@ export default function CustomerProfilePage(props: Props) {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-slate-50 p-12 text-center text-sm text-slate-500">
-          Loading customer profile...
-        </div>
+        <div className="min-h-screen bg-slate-50 p-12 text-center text-sm text-slate-500"><AdminUiText k={"Loading customer profile..."} /></div>
       }
     >
       <CustomerProfile {...props} />

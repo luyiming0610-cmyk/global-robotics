@@ -10,7 +10,8 @@
     "start": "next start",
     "lint": "eslint",
     "prestart": "node --env-file-if-exists=.env scripts/check-runtime.mjs",
-    "test:production": "node --require tsx/cjs --test --test-name-pattern=\"production readiness\" tests/production-smoke.mjs"
+    "test:production": "node --require tsx/cjs --test --test-name-pattern=\"production readiness\" tests/production-smoke.mjs",
+    "test:production:business": "python tests/compose-rc.py --business-stage order"
   },
   "dependencies": {
     "@better-auth/prisma-adapter": "^1.7.19",
@@ -19,6 +20,7 @@
     "better-auth": "^1.7.19",
     "dotenv": "^18.0.10",
     "exceljs-community": "5.2.2",
+    "lucide-react": "^1.84.0",
     "next": "16.4.5",
     "pg": "^8.23.1",
     "playwright-core": "^1.65.0",

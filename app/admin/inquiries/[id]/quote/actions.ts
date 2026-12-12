@@ -1,5 +1,8 @@
-
 "use server";
+
+import { companyScope } from "@/lib/company-scope";
+import { assertSalesAccess } from "@/lib/sales-access";
+
 
 import { revalidatePath } from "next/cache";
 
@@ -7,6 +10,7 @@ import { prisma } from "@/lib/prisma";
 import { requirePermission } from "@/lib/require-admin";
 import { formatRfqReference } from "@/lib/rfq-reference";
 import { getQuotationReviewIssues } from "@/lib/quotation-review";
+import { MAX_LINE_QUANTITY } from "@/lib/business-limits";
 
 export type SaveQuotationState = {
   ok: boolean;
@@ -16,6 +20,7 @@ export type SaveQuotationState = {
 };
 
 type QuoteLine = {
+  inquiryItemId: string | null;
   modelCode: string;
   description: string;
   quantity: number;
@@ -123,6 +128,8 @@ function parseLines(
 
     const entry = item as Record<string, unknown>;
     const prefix = `lines.${index}`;
+    const inquiryItemId = entry.inquiryItemId === undefined || entry.inquiryItemId === "" ? null : entry.inquiryItemId;
+    if (inquiryItemId !== null && (typeof inquiryItemId !== "string" || !UUID_RE.test(inquiryItemId))) errors[`${prefix}.inquiryItemId`] = "Invalid inquiry item.";
 
     const modelCode =
       typeof entry.modelCode === "string"
@@ -166,10 +173,10 @@ function parseLines(
       quantityRaw === "" ||
       !Number.isSafeInteger(quantity) ||
       quantity < 1 ||
-      quantity > 10000
+      quantity > MAX_LINE_QUANTITY
     ) {
       errors[`${prefix}.quantity`] =
-        "Enter a whole number between 1 and 10,000.";
+        "Enter a whole number between 1 and 1,000,000.";
     }
 
     // Draft prices are allowed to be blank.
@@ -182,6 +189,7 @@ function parseLines(
     }
 
     lines.push({
+      inquiryItemId: typeof inquiryItemId === "string" ? inquiryItemId : null,
       modelCode,
       description,
       quantity,
@@ -223,7 +231,7 @@ export async function saveQuotation(
   _previous: SaveQuotationState,
   formData: FormData
 ): Promise<SaveQuotationState> {
-  await requirePermission("sales.manage");
+  const session = await requirePermission("sales.manage");
 
   const inquiryId = formData.get("inquiryId");
 
@@ -286,8 +294,8 @@ export async function saveQuotation(
     );
   }
 
-  const inquiry = await prisma.inquiry.findUnique({
-    where: { id: inquiryId },
+  const inquiry = await prisma.inquiry.findFirst({
+    where: { id: inquiryId, company:{is:companyScope(session.user)} },
     select: {
       id: true,
       referenceSeq: true,
@@ -307,6 +315,9 @@ export async function saveQuotation(
 
   try {
     await prisma.$transaction(async (tx) => {
+      await assertSalesAccess(tx, session.user.id, {inquiryId});
+      const itemIds = [...new Set(lines.flatMap(line => line.inquiryItemId ? [line.inquiryItemId] : []))];
+      if (itemIds.length && await tx.inquiryItem.count({where:{inquiryId,id:{in:itemIds}}}) !== itemIds.length) throw new Error("INVALID_INQUIRY_ITEM");
       const existing = await tx.quotation.findUnique({
         where: { inquiryId },
         select: { status: true },
@@ -352,6 +363,7 @@ export async function saveQuotation(
       await tx.quotationLine.createMany({
         data: lines.map((line) => ({
           quotationId: quotation.id,
+          inquiryItemId: line.inquiryItemId,
           position: line.position,
           modelCode: line.modelCode || null,
           description: line.description,
@@ -361,6 +373,7 @@ export async function saveQuotation(
       });
     });
   } catch (error) {
+    if (error instanceof Error && error.message === "INVALID_INQUIRY_ITEM") return failure("Invalid inquiry item.");
     if (
       error instanceof Error &&
       error.message === "QUOTATION_LOCKED"

@@ -1,14 +1,17 @@
 "use client";
 
+import { LocalizedElement as FinalUiElement } from "@/components/i18n/LanguageProvider";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 type Props = {
   inquiryId: string;
+  canQuote: boolean;
 };
 
 export default function InquiryWorkspaceTabs({
   inquiryId,
+  canQuote,
 }: Props) {
   const pathname = usePathname();
 
@@ -65,13 +68,13 @@ export default function InquiryWorkspaceTabs({
   }
 
   return (
-    <nav
+    <FinalUiElement as="nav" i18nFields={["aria-label"]}
       aria-label="Inquiry workspace navigation"
       className="border-b border-slate-200 bg-white"
     >
       <div className="mx-auto max-w-7xl overflow-x-auto px-4 py-4 sm:px-6">
         <div className="flex w-max min-w-full items-center gap-2">
-          {tabs.map((tab) => {
+          {tabs.filter((_, index) => canQuote || index === 0).map((tab) => {
             const active = isActive(tab.href);
 
             return (
@@ -98,6 +101,6 @@ export default function InquiryWorkspaceTabs({
           })}
         </div>
       </div>
-    </nav>
+    </FinalUiElement>
   );
 }

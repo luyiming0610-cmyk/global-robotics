@@ -1,5 +1,7 @@
 "use client";
 
+import { LocalizedElement as FinalUiElement } from "@/components/i18n/LanguageProvider";
+import { T as AdminUiText } from "@/components/i18n/LanguageProvider";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { confirmDelivery, issueCustomerLink, revokeCustomerLink } from "@/app/quotation/actions";
@@ -33,24 +35,22 @@ export default function CustomerLink({ revisionId }: { revisionId: string }) {
   }
   return <div className="mt-4 space-y-2">
     <div className="flex flex-wrap gap-4 text-sm font-semibold">
-      <button disabled={busy} onClick={() => change(false)} className="text-blue-700">Generate new customer link</button>
-      <button disabled={busy} onClick={() => change(true)} className="text-red-700">Revoke link</button>
+      <button disabled={busy} onClick={() => change(false)} className="text-blue-700"><AdminUiText k={"Generate new customer link"} /></button>
+      <button disabled={busy} onClick={() => change(true)} className="text-red-700"><AdminUiText k={"Revoke link"} /></button>
     </div>
-    {link && <input aria-label="Customer quotation link" readOnly value={link} onFocus={e => e.target.select()}
+    {link && <FinalUiElement as="input" i18nFields={["aria-label"]} aria-label="Customer quotation link" readOnly value={link} onFocus={e => e.target.select()}
       className="w-full rounded border border-slate-300 p-2 text-sm" />}
     {generation && !code && <div className="space-y-2 text-sm">
-      <label className="flex items-start gap-2"><input type="checkbox" checked={verified} onChange={e => setVerified(e.target.checked)} />
-        I delivered this link and verified the named buyer by calling an independently confirmed number.
-      </label>
+      <label className="flex items-start gap-2"><input type="checkbox" checked={verified} onChange={e => setVerified(e.target.checked)} /><AdminUiText k={"I delivered this link and verified the named buyer by calling an independently confirmed number."} /></label>
       <button disabled={!verified || busy} className="font-semibold text-blue-700 disabled:opacity-50" onClick={() => start(async () => {
         try {
           const value = await confirmDelivery(revisionId, generation, verified);
           setCode(value ?? ""); setStatus(value ? "Give this code during the verified call." : "Link unavailable.");
           router.refresh();
         } catch { setStatus("Unable to confirm delivery."); }
-      })}>Issue separate confirmation code</button>
+      })}><AdminUiText k={"Issue separate confirmation code"} /></button>
     </div>}
-    {code && <input aria-label="Buyer confirmation code" readOnly value={code} onFocus={e => e.target.select()} className="w-full rounded border p-2" />}
+    {code && <FinalUiElement as="input" i18nFields={["aria-label"]} aria-label="Buyer confirmation code" readOnly value={code} onFocus={e => e.target.select()} className="w-full rounded border p-2" />}
     <p role="status" className="text-sm text-slate-600">{status}</p>
   </div>;
 }

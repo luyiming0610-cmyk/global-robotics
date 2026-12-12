@@ -1,3 +1,6 @@
+import { T as FinalUiText } from "@/components/i18n/LanguageProvider";
+import { T as AdminUiText } from "@/components/i18n/LanguageProvider";
+import { companyScope } from "@/lib/company-scope";
 
 import type { Metadata } from "next";
 import { Suspense } from "react";
@@ -196,7 +199,7 @@ function formatTimestamp(
 async function HistoryContent({
   params,
 }: Props) {
-  await requirePermission("sales.manage");
+  const session = await requirePermission("sales.manage");
 
   const { id } = await params;
 
@@ -205,8 +208,8 @@ async function HistoryContent({
   }
 
   const inquiry =
-    await prisma.inquiry.findUnique({
-      where: { id },
+    await prisma.inquiry.findFirst({
+      where: { id, company:{is:companyScope(session.user)} },
 
       select: {
         id: true,
@@ -274,28 +277,17 @@ async function HistoryContent({
         <Link
           href={base}
           className="text-sm font-bold text-blue-700 hover:underline"
-        >
-          ← Back to Quotation
-        </Link>
+        ><AdminUiText k={"← Back to Quotation"} /></Link>
 
         <div className="mt-8 grid gap-6 border-b border-slate-200 pb-10 lg:grid-cols-[1fr_300px]">
           <div>
-            <p className="text-xs font-bold uppercase tracking-widest text-blue-600">
-              SALES / VERSION CONTROL
-            </p>
+            <p className="text-xs font-bold uppercase tracking-widest text-blue-600"><AdminUiText k={"SALES / VERSION CONTROL"} /></p>
 
-            <h1 className="mt-4 text-4xl font-bold text-[#102A43]">
-              Quotation History
-            </h1>
+            <h1 className="mt-4 text-4xl font-bold text-[#102A43]"><AdminUiText k={"Quotation History"} /></h1>
 
-            <p className="mt-4 max-w-2xl text-sm leading-8 text-slate-600">
-              Review historical pricing snapshots
-              and internal workflow activity.
-              Saved versions are read-only.
-            </p>
+            <p className="mt-4 max-w-2xl text-sm leading-8 text-slate-600"><AdminUiText k={"Review historical pricing snapshots and internal workflow activity. Saved versions are read-only."} /></p>
 
-            <p className="mt-4 text-sm text-slate-500">
-              Customer:{" "}
+            <p className="mt-4 text-sm text-slate-500"><AdminUiText k={"Customer:"} />{" "}
               <strong className="text-[#102A43]">
                 {inquiry.company.name}
               </strong>
@@ -303,24 +295,20 @@ async function HistoryContent({
           </div>
 
           <div className="rounded-2xl bg-[#102A43] p-6 text-white">
-            <p className="text-xs font-bold uppercase tracking-widest text-blue-300">
-              CURRENT QUOTATION
-            </p>
+            <p className="text-xs font-bold uppercase tracking-widest text-blue-300"><AdminUiText k={"CURRENT QUOTATION"} /></p>
 
             <p className="mt-4 break-all font-mono text-sm font-bold">
               {quote?.quotationNumber ??
-                "Not created"}
+                <FinalUiText k={"Not created"} />}
             </p>
 
-            <p className="mt-4 text-sm">
-              Current status:{" "}
+            <p className="mt-4 text-sm"><AdminUiText k={"Current status:"} />{" "}
               <strong>
-                {quote?.status ?? "NONE"}
+                {quote?.status ?? <FinalUiText k={"NONE"} />}
               </strong>
             </p>
 
-            <p className="mt-3 text-sm">
-              Reviewed versions:{" "}
+            <p className="mt-3 text-sm"><AdminUiText k={"Reviewed versions:"} />{" "}
               <strong>
                 {quote?.revisions.length ?? 0}
               </strong>
@@ -332,38 +320,24 @@ async function HistoryContent({
         <section className="mt-10">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
-              <p className="text-xs font-bold uppercase tracking-widest text-blue-600">
-                SAVED REVISIONS
-              </p>
+              <p className="text-xs font-bold uppercase tracking-widest text-blue-600"><AdminUiText k={"SAVED REVISIONS"} /></p>
 
-              <h2 className="mt-3 text-2xl font-bold text-[#102A43]">
-                Reviewed Versions
-              </h2>
+              <h2 className="mt-3 text-2xl font-bold text-[#102A43]"><AdminUiText k={"Reviewed Versions"} /></h2>
             </div>
 
             <Link
               href={`${base}/review`}
               className="rounded-lg border border-slate-200 bg-white px-5 py-3 text-sm font-bold"
               style={{ color: "#102A43" }}
-            >
-              Open Current Review →
-            </Link>
+            ><AdminUiText k={"Open Current Review →"} /></Link>
           </div>
 
           {!quote ||
           quote.revisions.length === 0 ? (
             <div className="mt-6 rounded-2xl border border-dashed border-slate-300 bg-white p-8">
-              <h3 className="text-lg font-bold text-[#102A43]">
-                No reviewed versions recorded yet
-              </h3>
+              <h3 className="text-lg font-bold text-[#102A43]"><AdminUiText k={"No reviewed versions recorded yet"} /></h3>
 
-              <p className="mt-3 text-sm leading-8 text-slate-600">
-                After this feature was installed,
-                each successful DRAFT-to-READY
-                review creates a historical
-                snapshot. Older quotations are
-                not reconstructed automatically.
-              </p>
+              <p className="mt-3 text-sm leading-8 text-slate-600"><AdminUiText k={"After this feature was installed, each successful DRAFT-to-READY review creates a historical snapshot. Older quotations are not reconstructed automatically."} /></p>
             </div>
           ) : (
             <div className="mt-6 space-y-5">
@@ -387,16 +361,14 @@ async function HistoryContent({
                       <summary className="cursor-pointer list-none p-6 sm:p-8">
                         <div className="flex flex-wrap items-center justify-between gap-5">
                           <div>
-                            <span className="inline-flex rounded-full bg-blue-100 px-4 py-2 text-xs font-bold text-blue-800">
-                              Version V{revision.version}
+                            <span className="inline-flex rounded-full bg-blue-100 px-4 py-2 text-xs font-bold text-blue-800"><AdminUiText k={"Version V"} />{revision.version}
                             </span>
 
                             <p className="mt-4 font-mono text-sm font-bold text-[#102A43]">
                               {snapshot.quotationNumber}
                             </p>
 
-                            <p className="mt-2 text-xs leading-6 text-slate-500">
-                              Reviewed by{" "}
+                            <p className="mt-2 text-xs leading-6 text-slate-500"><AdminUiText k={"Reviewed by"} />{" "}
                               {revision.reviewedBy.name}
                               {" · "}
                               {formatTimestamp(
@@ -408,16 +380,14 @@ async function HistoryContent({
                           <div className="text-left sm:text-right">
                             <p className="text-xl font-bold text-[#102A43]">
                               {subtotal === null
-                                ? "Subtotal unavailable"
+                                ? <FinalUiText k={"Subtotal unavailable"} />
                                 : formatQuotationMoney(
                                     subtotal,
                                     snapshot.currency
                                   )}
                             </p>
 
-                            <p className="mt-2 text-xs font-bold text-blue-600">
-                              Show / Hide Details
-                            </p>
+                            <p className="mt-2 text-xs font-bold text-blue-600"><AdminUiText k={"Show / Hide Details"} /></p>
                           </div>
                         </div>
                       </summary>
@@ -470,26 +440,16 @@ async function HistoryContent({
                           ))}
                         </div>
 
-                        <h3 className="mt-8 text-base font-bold text-[#102A43]">
-                          Historical Line Items
-                        </h3>
+                        <h3 className="mt-8 text-base font-bold text-[#102A43]"><AdminUiText k={"Historical Line Items"} /></h3>
 
                         <div className="mt-4 overflow-x-auto rounded-xl border border-slate-200">
                           <table className="w-full min-w-[540px] text-left text-sm">
                             <thead className="bg-slate-100 text-xs text-slate-600">
                               <tr>
-                                <th className="px-4 py-4">
-                                  Product
-                                </th>
-                                <th className="px-4 py-4 text-right">
-                                  Qty
-                                </th>
-                                <th className="px-4 py-4 text-right">
-                                  Unit Price
-                                </th>
-                                <th className="px-4 py-4 text-right">
-                                  Amount
-                                </th>
+                                <th className="px-4 py-4"><AdminUiText k={"Product"} /></th>
+                                <th className="px-4 py-4 text-right"><AdminUiText k={"Qty"} /></th>
+                                <th className="px-4 py-4 text-right"><AdminUiText k={"Unit Price"} /></th>
+                                <th className="px-4 py-4 text-right"><AdminUiText k={"Amount"} /></th>
                               </tr>
                             </thead>
 
@@ -532,7 +492,7 @@ async function HistoryContent({
 
                                       <td className="px-4 py-4 text-right">
                                         {price === null
-                                          ? "Pending"
+                                          ? <FinalUiText k={"Pending"} />
                                           : formatQuotationMoney(
                                               price,
                                               snapshot.currency
@@ -541,7 +501,7 @@ async function HistoryContent({
 
                                       <td className="px-4 py-4 text-right font-bold">
                                         {amount === null
-                                          ? "Pending"
+                                          ? <FinalUiText k={"Pending"} />
                                           : formatQuotationMoney(
                                               amount,
                                               snapshot.currency
@@ -555,11 +515,7 @@ async function HistoryContent({
                           </table>
                         </div>
 
-                        <p className="mt-5 text-xs leading-6 text-slate-500">
-                          This version is a historical
-                          internal record. It cannot be
-                          edited or emailed from here.
-                        </p>
+                        <p className="mt-5 text-xs leading-6 text-slate-500"><AdminUiText k={"This version is a historical internal record. It cannot be edited or emailed from here."} /></p>
                       </div>
                     </details>
                   );
@@ -571,22 +527,14 @@ async function HistoryContent({
 
         {/* Activity log */}
         <section className="mt-14 border-t border-slate-200 pt-10">
-          <p className="text-xs font-bold uppercase tracking-widest text-blue-600">
-            OPERATION LOG
-          </p>
+          <p className="text-xs font-bold uppercase tracking-widest text-blue-600"><AdminUiText k={"OPERATION LOG"} /></p>
 
-          <h2 className="mt-3 text-2xl font-bold text-[#102A43]">
-            Review Activity
-          </h2>
+          <h2 className="mt-3 text-2xl font-bold text-[#102A43]"><AdminUiText k={"Review Activity"} /></h2>
 
           <div className="mt-6 overflow-hidden rounded-2xl border border-slate-200 bg-white">
             {!quote ||
             quote.activities.length === 0 ? (
-              <p className="p-7 text-sm leading-7 text-slate-500">
-                No review or reopen events have
-                been recorded since the history
-                module was enabled.
-              </p>
+              <p className="p-7 text-sm leading-7 text-slate-500"><AdminUiText k={"No review or reopen events have been recorded since the history module was enabled."} /></p>
             ) : (
               <div className="divide-y divide-slate-100">
                 {quote.activities.map(
@@ -599,20 +547,19 @@ async function HistoryContent({
                         <p className="text-sm font-bold text-[#102A43]">
                           {activity.action ===
                           "MARKED_READY"
-                            ? "Quotation Marked Ready"
+                            ? <FinalUiText k={"Quotation Marked Ready"} />
                             : activity.action ===
                                 "REOPENED_DRAFT"
-                              ? "Draft Reopened"
+                              ? <FinalUiText k={"Draft Reopened"} />
                               : activity.action}
                         </p>
 
                         <p className="mt-2 text-sm text-slate-600">
                           {activity.details ??
-                            "Internal workflow action"}
+                            <FinalUiText k={"Internal workflow action"} />}
                         </p>
 
-                        <p className="mt-2 text-xs text-slate-500">
-                          By{" "}
+                        <p className="mt-2 text-xs text-slate-500"><AdminUiText k={"By"} />{" "}
                           {activity.actor.name}
                         </p>
                       </div>
@@ -630,12 +577,7 @@ async function HistoryContent({
           </div>
         </section>
 
-        <p className="mt-8 text-xs leading-7 text-slate-500">
-          Historical records are available only
-          in the administrator workspace.
-          They do not represent supplier
-          authorization or customer acceptance.
-        </p>
+        <p className="mt-8 text-xs leading-7 text-slate-500"><AdminUiText k={"Historical records are available only in the administrator workspace. They do not represent supplier authorization or customer acceptance."} /></p>
       </div>
     </main>
   );
@@ -650,9 +592,7 @@ export default function QuotationHistoryPage(
         <div
           role="status"
           className="min-h-screen bg-slate-50 px-6 py-20 text-center text-sm text-slate-500"
-        >
-          Loading quotation history...
-        </div>
+        ><AdminUiText k={"Loading quotation history..."} /></div>
       }
     >
       <HistoryContent {...props} />

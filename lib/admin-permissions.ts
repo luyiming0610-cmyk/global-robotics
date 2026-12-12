@@ -1,15 +1,15 @@
 export const adminRoles = ["admin", "sales", "sales_manager", "product_manager", "operations", "finance", "analyst", "user"] as const;
 export type AdminRole = typeof adminRoles[number];
-export type AdminPermission = "dashboard.view" | "products.manage" | "crm.manage" | "sales.manage" | "analytics.view" | "analytics.export" | "analytics.forecast" | "analytics.financial.view" | "users.manage";
+export type AdminPermission = "dashboard.view" | "products.manage" | "products.demand" | "crm.read" | "crm.write" | "crm.manage" | "inquiries.manage" | "sales.manage" | "orders.read" | "orders.fulfill" | "analytics.view" | "analytics.export" | "analytics.forecast" | "analytics.financial.view" | "marketing.manage" | "users.manage";
 
-const analytics: AdminPermission[] = ["analytics.view", "analytics.export", "analytics.forecast", "analytics.financial.view"];
+// Access is fail-closed until every query and mutation enforces ownership.
 const permissions: Record<Exclude<AdminRole, "admin">, readonly AdminPermission[]> = {
-  sales: ["dashboard.view", "crm.manage", "sales.manage"],
-  sales_manager: ["dashboard.view", "crm.manage", "sales.manage", ...analytics],
-  product_manager: ["products.manage"],
-  operations: ["dashboard.view", "crm.manage", "sales.manage"],
-  finance: [...analytics],
-  analyst: [...analytics],
+  sales: ["dashboard.view", "crm.read", "crm.write", "inquiries.manage", "sales.manage", "orders.read", "orders.fulfill"],
+  sales_manager: ["dashboard.view", "crm.read", "crm.write", "inquiries.manage", "sales.manage", "orders.read", "orders.fulfill", "analytics.view", "analytics.export", "analytics.forecast", "analytics.financial.view"],
+  product_manager: ["dashboard.view", "products.manage", "products.demand"],
+  operations: ["dashboard.view", "orders.read", "orders.fulfill"],
+  finance: ["dashboard.view", "analytics.view", "analytics.export", "analytics.forecast", "analytics.financial.view"],
+  analyst: ["dashboard.view", "analytics.view", "analytics.export", "analytics.forecast"],
   user: [],
 };
 

@@ -1,5 +1,7 @@
 "use server";
 
+import { assertSalesAccess } from "@/lib/sales-access";
+
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
@@ -55,6 +57,7 @@ export async function markQuotationReady(
 
   try {
     await prisma.$transaction(async (tx) => {
+      await assertSalesAccess(tx, session.user.id, {inquiryId});
       // Lock the editable quotation by changing
       // its status in the same transaction.
       const changed = await tx.quotation.updateMany({
@@ -71,24 +74,32 @@ export async function markQuotationReady(
         throw new Error("status-changed");
       }
 
-      const quotation =
+      const quotationBase =
         await tx.quotation.findUniqueOrThrow({
           where: { inquiryId },
-          include: {
-            lines: {
-              orderBy: [
-                { position: "asc" },
-                { id: "asc" },
-              ],
-            },
-            inquiry: {
-              include: {
-                company: true,
-                contact: true,
-              },
-            },
-          },
         });
+      const lines = await tx.quotationLine.findMany({
+        where: { quotationId: quotationBase.id },
+        orderBy: [{ position: "asc" }, { id: "asc" }],
+      });
+      const inquiryBase = await tx.inquiry.findUniqueOrThrow({
+        where: { id: inquiryId },
+      });
+      const company = await tx.company.findUniqueOrThrow({
+        where: { id: inquiryBase.companyId },
+      });
+      const contact = await tx.contact.findUniqueOrThrow({
+        where: { id: inquiryBase.contactId },
+      });
+      const inquiryItems = await tx.inquiryItem.findMany({
+        where: { inquiryId },
+        select: { id: true, modelSnapshot: true, requirements: true },
+      });
+      const quotation = {
+        ...quotationBase,
+        lines,
+        inquiry: { ...inquiryBase, company, contact, items: inquiryItems },
+      };
 
       const issues = getQuotationReviewIssues({
         currency: quotation.currency,
@@ -174,6 +185,12 @@ export async function markQuotationReady(
           quantity: line.quantity,
           unitPrice:
             line.unitPrice?.toString() ?? null,
+          inquiryItemId: line.inquiryItemId,
+          // Only associate when both sides identify exactly one matching line.
+          requirements: line.inquiryItemId
+            ? quotation.inquiry.items.find(item=>item.id===line.inquiryItemId)?.requirements ?? null
+            : line.modelCode && quotation.lines.filter(row => row.modelCode === line.modelCode).length === 1 && quotation.inquiry.items.filter(item => item.modelSnapshot === line.modelCode).length === 1
+              ? quotation.inquiry.items.find(item => item.modelSnapshot === line.modelCode)?.requirements ?? null : null,
         })),
       };
 
@@ -236,6 +253,7 @@ export async function reopenQuotationDraft(
   try {
     notice = await prisma.$transaction(
       async (tx) => {
+        await assertSalesAccess(tx, session.user.id, {inquiryId});
         const quotation =
           await tx.quotation.findUnique({
             where: { inquiryId },

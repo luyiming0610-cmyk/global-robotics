@@ -26,6 +26,10 @@ export async function GET(request?: Request) {
   await connection();
   try {
     const cursor = request && new URL(request.url).searchParams.get("cursor");
+    const query = request ? new URL(request.url).searchParams.get("q")?.trim() ?? "" : "";
+    if (query.length > 80) {
+      return NextResponse.json({ success: false, message: "Invalid search query." }, { status: 400 });
+    }
     if (cursor && !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(cursor)) {
       return NextResponse.json({ success: false, message: "Invalid catalog cursor." }, { status: 400 });
     }
@@ -33,6 +37,11 @@ export async function GET(request?: Request) {
       where: {
         isPublished: true,
         isDemo: false,
+        ...(query ? { OR: [
+          { name: { contains: query, mode: "insensitive" as const } },
+          { modelCode: { contains: query, mode: "insensitive" as const } },
+          { category: { contains: query, mode: "insensitive" as const } },
+        ] } : {}),
       },
 
       select: {
@@ -54,16 +63,17 @@ export async function GET(request?: Request) {
         },
         { id: "asc" },
       ],
-      take: PAGE_SIZE + 1,
+      take: query ? 9 : PAGE_SIZE + 1,
       ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
     });
-    const products = rows.slice(0, PAGE_SIZE);
+    const pageSize = query ? 8 : PAGE_SIZE;
+    const products = rows.slice(0, pageSize);
 
     return NextResponse.json(
       {
         success: true,
         count: products.length,
-        ...(rows.length > PAGE_SIZE ? { nextCursor: products[PAGE_SIZE - 1].id } : {}),
+        ...(rows.length > pageSize ? { nextCursor: products[pageSize - 1].id } : {}),
         products,
       },
       {
