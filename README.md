@@ -1,6 +1,7 @@
-<div align="center">
 # GLOBAL ROBOTICS
+
 ### End-to-End B2B Industrial Commerce & Sales Management Platform
+
 An independently developed full-stack enterprise application connecting
 industrial product discovery, customer acquisition, quotation governance,
 order fulfillment and data-driven business operations.
@@ -10,13 +11,16 @@ order fulfillment and data-driven business operations.
 [Engineering](#engineering-highlights) |
 [Documentation](#documentation) |
 [Release](https://github.com/luyiming0610-cmyk/global-robotics/releases/tag/v1.0.0)
-</div>
+
 ![Global Robotics storefront](docs/showcase/01-homepage.png)
+
 > **Release V1.0.0** - Tested, self-hostable software.
 > All customer records, product specifications, prices and business metrics
 > shown in the screenshots are synthetic demonstration data.
 > Product artwork is illustrative concept visualization.
+
 ## Project Overview
+
 Global Robotics addresses the operational gap between a traditional
 industrial product website and an internal sales management system.
 Industrial procurement often requires technical product selection,
@@ -25,7 +29,9 @@ quotation delivery and long-running customer follow-up.
 Instead of treating these activities as disconnected tools, Global Robotics
 connects them through a shared relational database and structured
 business workflows.
+
 ### Design objectives
+
 - Provide a bilingual industrial product discovery and RFQ experience.
 - Connect customer inquiries directly to internal sales operations.
 - Preserve quotation history and enforce independent approval.
@@ -33,7 +39,9 @@ business workflows.
 - Maintain traceable order fulfillment and operational records.
 - Convert business activity into actionable analytics and forecasts.
 - Support reproducible, self-hosted deployment.
+
 ## Release at a Glance
+
 | Engineering metric | Verified result |
 | --- | --- |
 | Automated regression tests | **131 passed / 0 failed / 0 skipped** |
@@ -43,69 +51,69 @@ business workflows.
 | Buyer rejection and sequential replay protection | Passed |
 | Concurrent decisions and transaction rollback regression | Passed |
 | Encrypted backup and restore drill | Passed |
+
 See [release evidence and limitations](RELEASE_NOTES.md).
+
 ## Product Showcase
+
 ### 01. Industrial Storefront
+
 Product discovery across five industrial categories, structured catalog
 filters, comparison, technical product information and inquiry collection.
-<table>
-<tr>
-<td width="50%"><img src="docs/showcase/02-product-catalog.png" alt="Product catalog"></td>
-<td width="50%"><img src="docs/showcase/03-product-detail.png" alt="Product details"></td>
-</tr>
-<tr>
-<td align="center">Searchable product catalog</td>
-<td align="center">Technical product detail</td>
-</tr>
-</table>
+
+| Searchable product catalog | Technical product detail |
+| --- | --- |
+| ![Product catalog](docs/showcase/02-product-catalog.png) | ![Product details](docs/showcase/03-product-detail.png) |
+
 ### 02. Enterprise Operations Workspace
+
 A centralized administration workspace connects products, customer
 relationships, sales operations, analytics and marketing.
+
 ![Operations Dashboard](docs/showcase/05-dashboard.png)
-<table>
-<tr>
-<td width="50%"><img src="docs/showcase/06-crm.png" alt="Customer management"></td>
-<td width="50%"><img src="docs/showcase/10-orders.png" alt="Sales orders"></td>
-</tr>
-<tr>
-<td align="center">CRM and customer ownership</td>
-<td align="center">Sales order lifecycle</td>
-</tr>
-</table>
+
+| CRM and customer ownership | Sales order lifecycle |
+| --- | --- |
+| ![Customer management](docs/showcase/06-crm.png) | ![Sales orders](docs/showcase/10-orders.png) |
+
 ### 03. Quotation Governance
+
 Commercial quotation drafts, reviewed snapshots, version history and
 independent approval are separate stages of the sales workflow.
-<table>
-<tr>
-<td width="50%"><img src="docs/showcase/07-quotation.png" alt="Quotation workspace"></td>
-<td width="50%"><img src="docs/showcase/08-approval.png" alt="Independent approval"></td>
-</tr>
-<tr>
-<td align="center">Commercial quotation editor</td>
-<td align="center">Independent reviewer workspace</td>
-</tr>
-</table>
+
+| Commercial quotation editor | Independent reviewer workspace |
+| --- | --- |
+| ![Quotation workspace](docs/showcase/07-quotation.png) | ![Independent approval](docs/showcase/08-approval.png) |
+
 After internal approval, a protected customer delivery workflow supports
 PDF downloads and one-time confirmation for buyer feedback.
 [View the customer quotation](docs/showcase/09-customer-quotation.png)
+
 ### 04. Business Intelligence & Forecasting
+
 Analytics are computed from relational business records rather than
 hard-coded dashboard values.
 The system supports RFQ and order trends, quotation conversion,
 market distribution, product demand, order status and spreadsheet exports.
+
 ![Business forecasting](docs/showcase/13-forecast.png)
+
 The forecasting engine evaluates four statistical models using rolling
 backtesting and reports MAE and RMSE. It supports 7, 14 and 30-day horizons
 and up to 180 completed UTC days of historical activity.
 [View the full analytics dashboard](docs/showcase/11-analytics.png)
+
 ### 05. Digital Marketing Operations
+
 Campaign management, UTM links, consent-based traffic attribution,
 SEO inventory and content management connect marketing activity
 with business conversion analysis.
 [View campaign management](docs/showcase/12-marketing.png)
 [Explore all 13 application screenshots](docs/SHOWCASE.md)
+
 ## End-to-End Business Workflow
-~~~mermaid
+
+```mermaid
 flowchart TD
     A[Industrial Product Discovery] --> B[RFQ Submission]
     B --> C[Customer and Contact Records]
@@ -122,12 +130,15 @@ flowchart TD
     C --> M[Business Analytics]
     L --> M
     M --> N[Forecasting]
-~~~
+```
+
 The approval requester and reviewer are separated.
 Approval applies to a specific quotation version, and customer feedback
 is protected against repeated confirmation-code use.
+
 ## System Architecture
-~~~mermaid
+
+```mermaid
 flowchart TB
     subgraph Presentation
         Store[Public Storefront]
@@ -162,11 +173,14 @@ flowchart TB
     Worker --> DB
     Scheduler --> DB
     Scheduler --> Backup
-~~~
+```
+
 The application uses an integrated full-stack architecture.
 A shared database maintains business relationships and transactional
 consistency across public and administrative modules.
+
 ## Engineering Highlights
+
 | Engineering area | Implementation |
 | --- | --- |
 | Idempotent RFQ | Submission keys and payload consistency validation |
@@ -181,7 +195,9 @@ consistency across public and administrative modules.
 | AI assistance | Configurable LLM-backed public product assistance |
 | Privacy | Consent-aware traffic collection and withdrawal |
 | Reliability | Health checks, worker heartbeats, backups and restore drills |
+
 ## Technology Stack
+
 | Layer | Technology |
 | --- | --- |
 | Frontend | Next.js App Router, React, TypeScript, Tailwind CSS |
@@ -194,24 +210,32 @@ consistency across public and administrative modules.
 | Deployment | Docker Compose and Caddy |
 | Automation | Background workers, scheduler and GitHub Actions |
 | AI | Separately configured LLM API |
+
 ## Quick Start
+
 Prerequisites: Node.js 24, PostgreSQL 17 and npm.
-~~~bash
+
+```bash
 git clone https://github.com/luyiming0610-cmyk/global-robotics.git
 cd global-robotics
 npm ci
 npx prisma generate
-~~~
+```
+
 Configure a dedicated local database and authentication secret using
 `.env.example`. Follow the development guide before applying migrations.
 For a new empty development database:
-~~~bash
+
+```bash
 npx prisma migrate deploy
 npm run dev
-~~~
+```
+
 Administrator accounts must be provisioned separately.
 Public administrator registration is disabled.
+
 ## Documentation
+
 | Document | Description |
 | --- | --- |
 | [Product Showcase](docs/SHOWCASE.md) | Complete visual application walkthrough |
@@ -222,7 +246,9 @@ Public administrator registration is disabled.
 | [Production](deploy/PRODUCTION.md) | Linux deployment procedure |
 | [Operations](deploy/OPERATIONS.md) | Backup, restore and operational procedures |
 | [Release Notes](RELEASE_NOTES.md) | V1.0.0 acceptance and limitations |
+
 ## Project Status
+
 V1.0.0 has completed local regression and isolated production-candidate
 acceptance. Public deployment, live commercial operation and external
 penetration testing are not claimed.
