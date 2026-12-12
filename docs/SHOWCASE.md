@@ -86,3 +86,8 @@ Marketing campaign configuration and example records.
 Seven-day forecast with model selection, MAE and RMSE.
 
 ![Forecasting](showcase/13-forecast.png)
+
+
+## Reproduce the demonstration
+
+See the [demonstration guide](DEMO.md).
