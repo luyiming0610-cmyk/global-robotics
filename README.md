@@ -1,5 +1,11 @@
 # GLOBAL ROBOTICS
 
+[![Release](https://img.shields.io/badge/release-v1.0.0-blue)](https://github.com/luyiming0610-cmyk/global-robotics/releases/tag/v1.0.0)
+[![CI](https://github.com/luyiming0610-cmyk/global-robotics/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/luyiming0610-cmyk/global-robotics/actions/workflows/checks.yml)
+![Tests](https://img.shields.io/badge/V1.0.0_tests-131%2F131-brightgreen)
+![Next.js](https://img.shields.io/badge/Next.js-16-black)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-336791)
+
 ### End-to-End B2B Industrial Commerce & Sales Management Platform
 
 An independently developed full-stack enterprise application connecting
@@ -12,7 +18,7 @@ order fulfillment and data-driven business operations.
 [Documentation](#documentation) |
 [Release](https://github.com/luyiming0610-cmyk/global-robotics/releases/tag/v1.0.0)
 
-![Global Robotics storefront](docs/showcase/01-homepage.png)
+![Global Robotics project cover](docs/project-cover.png)
 
 > **Release V1.0.0** - Tested, self-hostable software.
 > All customer records, product specifications, prices and business metrics
@@ -57,6 +63,8 @@ See [release evidence and limitations](RELEASE_NOTES.md).
 ## Product Showcase
 
 ### 01. Industrial Storefront
+
+![Global Robotics storefront](docs/showcase/01-homepage.png)
 
 Product discovery across five industrial categories, structured catalog
 filters, comparison, technical product information and inquiry collection.

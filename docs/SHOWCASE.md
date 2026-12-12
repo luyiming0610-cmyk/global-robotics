@@ -1,4 +1,5 @@
 # Application Showcase
+
 [Back to project overview](../README.md)
 These screenshots show the actual running application in an isolated
 demonstration environment.
@@ -7,6 +8,7 @@ values and forecasts are synthetic. They are not evidence of commercial
 sales or verified supplier specifications.
 The environment includes 24 products and 120 seeded historical RFQs,
 plus one RFQ processed through the browser workflow.
+
 ## 01. Industrial Storefront
 
 Public navigation, industrial categories and product discovery.

@@ -1,13 +1,18 @@
 # System Architecture
+
 [Back to project overview](../README.md)
+
 ## Architectural approach
+
 Global Robotics uses an integrated Next.js full-stack architecture
 rather than independent microservices. Public pages, administrative
 interfaces, HTTP APIs and Server Actions share a relational data model.
 PostgreSQL provides durable business state. Prisma supplies typed
 database access. Dedicated workers and an operations scheduler handle
 background processing and maintenance.
+
 ## Repository organization
+
 | Path | Responsibility |
 | --- | --- |
 | app/(site) | Public storefront and customer inquiry experience |
@@ -20,8 +25,10 @@ background processing and maintenance.
 | scripts | Workers, maintenance, backup and recovery |
 | deploy | Container deployment and operational configuration |
 | tests | Automated regression and production acceptance |
+
 ## Core relational data model
-~~~mermaid
+
+```mermaid
 erDiagram
     COMPANY ||--o{ CONTACT : contains
     COMPANY ||--o{ INQUIRY : submits
@@ -35,10 +42,13 @@ erDiagram
     QUOTATION_REVISION ||--o| QUOTATION_CUSTOMER_LINK : delivered_via
     QUOTATION_REVISION ||--o| SALES_ORDER : fulfills
     INQUIRY ||--o{ INQUIRY_FOLLOW_UP : tracks
-~~~
+```
+
 The diagram is a simplified view of the principal business entities,
 not a complete representation of every database table or constraint.
+
 ## Deployment boundaries
+
 Caddy terminates HTTPS. Application services access PostgreSQL through
 the deployment network. Private product media is served through
 application-controlled routes.
