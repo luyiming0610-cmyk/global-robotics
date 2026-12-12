@@ -1,145 +1,234 @@
-# Global Robotics
-**Full-stack B2B industrial commerce and sales management platform**
-**Release: V1.0.0**
-Global Robotics is an independently developed platform connecting
-public industrial product discovery with internal sales operations,
-customer management, quotation approval and order fulfillment.
-## Core capabilities
-| Module | Capabilities |
+<div align="center">
+# GLOBAL ROBOTICS
+### End-to-End B2B Industrial Commerce & Sales Management Platform
+An independently developed full-stack enterprise application connecting
+industrial product discovery, customer acquisition, quotation governance,
+order fulfillment and data-driven business operations.
+**Next.js 16 / React / TypeScript / PostgreSQL / Prisma / Docker**
+[Product Showcase](#product-showcase) |
+[Architecture](#system-architecture) |
+[Engineering](#engineering-highlights) |
+[Documentation](#documentation) |
+[Release](https://github.com/luyiming0610-cmyk/global-robotics/releases/tag/v1.0.0)
+</div>
+![Global Robotics storefront](docs/showcase/01-homepage.png)
+> **Release V1.0.0** - Tested, self-hostable software.
+> All customer records, product specifications, prices and business metrics
+> shown in the screenshots are synthetic demonstration data.
+> Product artwork is illustrative concept visualization.
+## Project Overview
+Global Robotics addresses the operational gap between a traditional
+industrial product website and an internal sales management system.
+Industrial procurement often requires technical product selection,
+multi-item inquiries, commercial negotiations, independent approval,
+quotation delivery and long-running customer follow-up.
+Instead of treating these activities as disconnected tools, Global Robotics
+connects them through a shared relational database and structured
+business workflows.
+### Design objectives
+- Provide a bilingual industrial product discovery and RFQ experience.
+- Connect customer inquiries directly to internal sales operations.
+- Preserve quotation history and enforce independent approval.
+- Protect customer-facing commercial documents and decisions.
+- Maintain traceable order fulfillment and operational records.
+- Convert business activity into actionable analytics and forecasts.
+- Support reproducible, self-hosted deployment.
+## Release at a Glance
+| Engineering metric | Verified result |
 | --- | --- |
-| Product Catalog | Search, structured filters, specifications and comparison |
-| Product Selection | Rules-based industrial product recommendations |
-| RFQ | Multi-item inquiries, validation and idempotent submission |
-| CRM | Customers, contacts, ownership, sales teams and follow-ups |
-| Quotations | Drafts, version history, review and independent approval |
-| Customer Delivery | Protected quotation links, PDF and one-time confirmation |
-| Orders | Confirmation, shipment, delivery and cancellation |
-| Analytics | Dashboards, trends, forecasting and spreadsheet exports |
-| Marketing | Campaigns, SEO, content and consent-based attribution |
-| AI Assistant | Product assistance through a configured LLM API |
-| Administration | Scoped permissions, account management and audit records |
-| Operations | Monitoring, Docker deployment, encrypted backups and recovery |
-## Technology stack
-- Next.js 16 App Router, React, TypeScript and Tailwind CSS
-- PostgreSQL 17 and Prisma ORM
-- Better Auth and role-based authorization
-- Server Actions and HTTP APIs
-- Playwright and sandboxed Chromium
-- Docker, Compose, Caddy and background workers
-- GitHub Actions and automated regression testing
-## Release validation
-- 131 automated tests passed, zero failures and zero skips.
-- Production build generated 70/70 pages.
-- 34 database migrations verified.
-- Full HTTPS RFQ-to-delivered-order workflow passed.
-- Buyer rejection and sequential replay protection passed.
-- Concurrent decision and transaction rollback regression passed.
-- Encrypted backup, restore and restart checks passed.
-See [Release Notes](RELEASE_NOTES.md) for acceptance evidence,
-known limitations and deployment requirements.
-This is a tested, self-hostable software release. A live commercial
-deployment requires separate infrastructure and configuration.
-
-Production Linux installation and release commands are in [deploy/PRODUCTION.md](deploy/PRODUCTION.md). See [operations and 31-to-34 upgrade rehearsal](deploy/OPERATIONS.md) and [V1.0.0 release notes](RELEASE_NOTES.md).
-
-Next.js 16 application for an industrial product catalog, RFQs, quotation approvals and sales orders. PostgreSQL 17 stores business records and sessions. PDF rendering runs locally in sandboxed Chromium.
-
-## Development
-
-Use Node.js 24 LTS, npm and PostgreSQL 17. From the repository root:
-
-1. Copy `.env.example` to `.env`. Set `DATABASE_URL` for a dedicated database. Generate `BETTER_AUTH_SECRET` with a password manager or a cryptographically secure generator (at least 32 random bytes). Keep both values private.
-2. Run `npm ci` and `npx prisma generate`. The generated TypeScript client lives in `generated/prisma`. Review schema, generated client and migration SQL together.
-3. For a **new, empty local database**, inspect `npx prisma migrate status`, then run `npx prisma migrate deploy`. For an existing database follow the migration procedure below.
-4. Run `npm run dev`. Administrator accounts must be provisioned separately. Public registration is disabled.
-
-## Verification
-
-Provide PostgreSQL 17 command-line tools in `PG_BIN` and a Chrome or Chromium executable in `CHROMIUM_PATH`. For quotation PDF tests, use Python 3.12 on `PATH` and install the reader with `python -m pip install pypdf==6.14.2`. Tests create their own database cluster and browser fixture. Run as a non-root user. From a clean checkout generate Prisma Client first.
-
-```sh
-npm test
-npx tsc --noEmit
-npm run lint
-npm run build:local
-npm run test:production
-```
-
-The local build uses a loopback authentication origin, a temporary secret and a disconnected database URL. Leave `PUBLIC_SITE_ORIGIN` unset for this check. Production readiness and isolated Compose business acceptance are separate checks. The Compose business test uses a disposable PostgreSQL database and the candidate Web image. GitHub Actions runs these checks on a Windows hosted runner.
-
-## Analytics
-
-Forecasts use up to 180 completed UTC days, beginning with the first observed event in the selected market and product. Missing days after that event are treated as zero. The database does not record collection uptime or historical coverage, so missing records caused by outages or incomplete imports cannot be distinguished from zero activity. Review data coverage before relying on a forecast.
-
-The XLSX export depends on `exceljs-community` and its `archiver` / `readdir-glob` / `minimatch` dependency chain. The current production dependency audit reports four moderate findings associated with [GHSA-g3hv-75wg-m249](https://github.com/advisories/GHSA-g3hv-75wg-m249), concerning glob pattern amplification. Monitor the advisory and evaluate compatible upstream fixes before upgrading. The report generator does not accept user-supplied glob patterns.
-
-An isolated trial of `readdir-glob` 4 and `minimatch` 11 passed a basic XLSX round trip and archive glob check. This exceeds `archiver`'s declared dependency range and is not a production upgrade; validate upstream compatibility and the full regression suite before adopting an override.
-
-## Self-hosting
-
-Use the included Dockerfile and Compose service with an independently managed PostgreSQL 17 database. Supply settings through your deployment secret store or a protected Compose environment file outside the repository. The database must be reachable **from the container**. Require authenticated TLS for a remote database and provision the provider's trusted CA. Use a separate migration role and a least-privilege application role.
-
-| Setting | Deployment value |
+| Automated regression tests | **131 passed / 0 failed / 0 skipped** |
+| Production page generation | **70/70** |
+| Database migrations | **34** |
+| HTTPS RFQ-to-delivery acceptance | Passed |
+| Buyer rejection and sequential replay protection | Passed |
+| Concurrent decisions and transaction rollback regression | Passed |
+| Encrypted backup and restore drill | Passed |
+See [release evidence and limitations](RELEASE_NOTES.md).
+## Product Showcase
+### 01. Industrial Storefront
+Product discovery across five industrial categories, structured catalog
+filters, comparison, technical product information and inquiry collection.
+<table>
+<tr>
+<td width="50%"><img src="docs/showcase/02-product-catalog.png" alt="Product catalog"></td>
+<td width="50%"><img src="docs/showcase/03-product-detail.png" alt="Product details"></td>
+</tr>
+<tr>
+<td align="center">Searchable product catalog</td>
+<td align="center">Technical product detail</td>
+</tr>
+</table>
+### 02. Enterprise Operations Workspace
+A centralized administration workspace connects products, customer
+relationships, sales operations, analytics and marketing.
+![Operations Dashboard](docs/showcase/05-dashboard.png)
+<table>
+<tr>
+<td width="50%"><img src="docs/showcase/06-crm.png" alt="Customer management"></td>
+<td width="50%"><img src="docs/showcase/10-orders.png" alt="Sales orders"></td>
+</tr>
+<tr>
+<td align="center">CRM and customer ownership</td>
+<td align="center">Sales order lifecycle</td>
+</tr>
+</table>
+### 03. Quotation Governance
+Commercial quotation drafts, reviewed snapshots, version history and
+independent approval are separate stages of the sales workflow.
+<table>
+<tr>
+<td width="50%"><img src="docs/showcase/07-quotation.png" alt="Quotation workspace"></td>
+<td width="50%"><img src="docs/showcase/08-approval.png" alt="Independent approval"></td>
+</tr>
+<tr>
+<td align="center">Commercial quotation editor</td>
+<td align="center">Independent reviewer workspace</td>
+</tr>
+</table>
+After internal approval, a protected customer delivery workflow supports
+PDF downloads and one-time confirmation for buyer feedback.
+[View the customer quotation](docs/showcase/09-customer-quotation.png)
+### 04. Business Intelligence & Forecasting
+Analytics are computed from relational business records rather than
+hard-coded dashboard values.
+The system supports RFQ and order trends, quotation conversion,
+market distribution, product demand, order status and spreadsheet exports.
+![Business forecasting](docs/showcase/13-forecast.png)
+The forecasting engine evaluates four statistical models using rolling
+backtesting and reports MAE and RMSE. It supports 7, 14 and 30-day horizons
+and up to 180 completed UTC days of historical activity.
+[View the full analytics dashboard](docs/showcase/11-analytics.png)
+### 05. Digital Marketing Operations
+Campaign management, UTM links, consent-based traffic attribution,
+SEO inventory and content management connect marketing activity
+with business conversion analysis.
+[View campaign management](docs/showcase/12-marketing.png)
+[Explore all 13 application screenshots](docs/SHOWCASE.md)
+## End-to-End Business Workflow
+~~~mermaid
+flowchart TD
+    A[Industrial Product Discovery] --> B[RFQ Submission]
+    B --> C[Customer and Contact Records]
+    C --> D[Quotation Draft]
+    D --> E[Reviewed Version Snapshot]
+    E --> F[Independent Approval]
+    F -->|Rejected| D
+    F -->|Approved| G[Protected Customer Delivery]
+    G --> H[PDF and Buyer Feedback]
+    H -->|Declined| I[Record Decision]
+    H -->|Accepted| J[Confirm Sales Order]
+    J --> K[Shipment]
+    K --> L[Delivery]
+    C --> M[Business Analytics]
+    L --> M
+    M --> N[Forecasting]
+~~~
+The approval requester and reviewer are separated.
+Approval applies to a specific quotation version, and customer feedback
+is protected against repeated confirmation-code use.
+## System Architecture
+~~~mermaid
+flowchart TB
+    subgraph Presentation
+        Store[Public Storefront]
+        Admin[Admin Workspace]
+        Buyer[Customer Quotation Portal]
+    end
+    Proxy[Caddy HTTPS Reverse Proxy]
+    App[Next.js App Router]
+    API[HTTP APIs and Server Actions]
+    Auth[Better Auth and Permission Checks]
+    Service[Business Rules and Workflows]
+    ORM[Prisma ORM]
+    DB[(PostgreSQL 17)]
+    Media[Private Media Storage]
+    PDF[Sandboxed Chromium PDF]
+    AI[Configured LLM API]
+    Worker[Attribution Worker]
+    Scheduler[Operations Scheduler]
+    Backup[Encrypted Backup and Restore]
+    Store --> Proxy
+    Admin --> Proxy
+    Buyer --> Proxy
+    Proxy --> App
+    App --> API
+    API --> Auth
+    API --> Service
+    Service --> ORM
+    ORM --> DB
+    Service --> Media
+    Service --> PDF
+    Service --> AI
+    Worker --> DB
+    Scheduler --> DB
+    Scheduler --> Backup
+~~~
+The application uses an integrated full-stack architecture.
+A shared database maintains business relationships and transactional
+consistency across public and administrative modules.
+## Engineering Highlights
+| Engineering area | Implementation |
 | --- | --- |
-| BETTER_AUTH_URL | Exact external HTTPS origin |
-| BETTER_AUTH_SECRET | Stable random secret shared by all instances |
-| PUBLIC_SITE_ORIGIN | Same HTTPS origin at build and runtime for an indexable site. Leave empty on staging |
-| DATABASE_URL | PostgreSQL connection for the intended environment |
-| PRIVATE_MEDIA_ROOT | Absolute private mount outside the application. Compose mounts `/srv/media` read-only |
-| CHROMIUM_PATH | Executable path. The image supplies `/usr/bin/chromium` |
-| TRUST_PROXY_REAL_IP | Leave false unless ingress overwrites X-Real-IP and clients cannot bypass ingress |
-
-`docker compose --env-file <protected-file> config --quiet` validates interpolation without printing resolved secrets. After deployment approval, build with `docker compose --env-file <protected-file> build` and start with `docker compose --env-file <protected-file> up -d`. A server outside Docker uses `npm run build` followed by `npm start` with the same configuration. Neither startup path applies migrations.
-
-Terminate TLS at a reverse proxy in front of the loopback listener. Send image and datasheet requests through the application, including `/product-images/*`. Populate the private volume from verified media backups using a trusted operator account. Keep the PDFs and image files readable by the unprivileged service user. Compose runs Chromium as the service user with no new privileges. The checked-in [Playwright seccomp profile](https://github.com/microsoft/playwright/blob/v1.64.1/utils/docker/seccomp_profile.json) permits the user namespaces required by its browser sandbox. Keep the profile and its license with the Compose file. Validate an authorized quotation PDF on the actual host with Chromium sandboxing enabled. Do not disable the sandbox to make a host pass validation.
-
-Poll `GET /api/health` from monitoring. It checks PostgreSQL connectivity, returning 200 for ready and 503 for unavailable. Alert on failures, restart loops, disk usage and backup age. Compose rotates container logs. Exclude request bodies, cookies, authorization headers, query strings and personal data from proxy and collector logs.
-
-Production RFQ submission and media uploads remain disabled. No mail transport is configured. The assistant requires separate credentials and explicit production enablement.
-
-## Isolated container acceptance
-
-With a local Linux Docker engine, run `docker build -t robotics-ci .`, then `node tests/docker-smoke.mjs robotics-ci`. The check uses PostgreSQL 17, a private network, ephemeral credentials and separate named volumes. It verifies authentication, private media, restart persistence and an approved quotation PDF. It removes its labeled test resources when it finishes. GitHub Actions runs the same check on Linux.
-
-## Backups and migrations
-
-Use PostgreSQL 17 tools with an operator-managed service definition and password file. Never put passwords on the command line. Protect the archive as customer data.
-
-```sh
-pg_dump --dbname=service=source -Fc -f <new-timestamped-archive>
-pg_restore --list <new-timestamped-archive>
-```
-
-Check exit status, size and SHA256 (`Get-FileHash -Algorithm SHA256` or `sha256sum`). Restore with `pg_restore --exit-on-error --single-transaction --dbname=service=disposable_restore <archive>` into a new empty database in an independent PostgreSQL 17 cluster with the required roles. Compare table counts, data fingerprints and business relationships. Rehearse the reviewed migration chain against that restored copy and verify its final migration status. Back up private media separately and check restored files against their database references.
-
-Before changing an existing database, verify the exact target, backup hash, changes since backup, pending SQL and blocking locks. Obtain explicit approval, run `npx prisma migrate deploy` with the migration role, then verify `npx prisma migrate status` and historical data. Use a maintenance window if the reviewed changes require one.
-
-## Operational audit notes
-
-The SEO inventory is administrator-only and enumerates published products and resources in bounded batches. The browser audit is limited to same-origin public routes; links outside its allowlist are reported as unverified. A configured public HTTPS origin is required for meaningful canonical and sitemap checks. Results are an operational aid, not an external search-engine ranking.
-
-The XLSX export uses `exceljs-community` ? `archiver` ? `readdir-glob` ? `minimatch`. Current production audit findings include GHSA-g3hv-75wg-m249 and GHSA-c859-jr93-m5j4. The export constructs spreadsheets in memory and does not accept user-supplied glob patterns; this limits the observed exposure but is not a proof that the dependency is unreachable. Track a compatible upstream fix rather than forcing a major upgrade.
-
-## System operations
-
-`/api/live` checks Web process liveness; `/api/health` checks database readiness. Administrators can inspect queue aggregates in System ? System Status. Worker liveness and backup recency remain Unknown until a trusted monitoring source is configured.
-
-For an isolated local stack, see [staging operations](deploy/STAGING.md) and [P15 progress](P15_PROGRESS.md). `scripts/backup-postgres.mjs` uses a protected libpq service and `BACKUP_DIRECTORY`; it verifies its archive and writes SHA256 metadata. The scheduler supports automated backups and maintenance. Retention protects minimum recovery points. Encrypted archive deletion requires explicit authorization and a verified offsite copy. See deploy/OPERATIONS.md.
-
-## Production business acceptance
-Build the candidate with a matching local HTTPS origin.
-~~~sh
-docker build --build-arg PUBLIC_SITE_ORIGIN=https://localhost:18443 -t robotics-ci .
+| Idempotent RFQ | Submission keys and payload consistency validation |
+| Relational CRM | Companies, contacts, inquiries and scoped access |
+| Quotation versions | Stored commercial snapshots and version-specific approval |
+| Separation of duties | Distinct approval requester and reviewer roles |
+| Customer security | Protected links, expiry and one-time confirmation |
+| Concurrency | Transactional feedback and duplicate decision protection |
+| Order integrity | Orders reference a specific approved quotation revision |
+| Analytics | Database aggregation, UTC time boundaries and CSV/XLSX exports |
+| Forecasting | Statistical model comparison and rolling backtesting |
+| AI assistance | Configurable LLM-backed public product assistance |
+| Privacy | Consent-aware traffic collection and withdrawal |
+| Reliability | Health checks, worker heartbeats, backups and restore drills |
+## Technology Stack
+| Layer | Technology |
+| --- | --- |
+| Frontend | Next.js App Router, React, TypeScript, Tailwind CSS |
+| Backend | Next.js Server Actions and HTTP APIs |
+| Database | PostgreSQL 17 |
+| ORM | Prisma |
+| Authentication | Better Auth |
+| PDF | Sandboxed Chromium |
+| Testing | Node.js test runner, Playwright, isolated PostgreSQL |
+| Deployment | Docker Compose and Caddy |
+| Automation | Background workers, scheduler and GitHub Actions |
+| AI | Separately configured LLM API |
+## Quick Start
+Prerequisites: Node.js 24, PostgreSQL 17 and npm.
+~~~bash
+git clone https://github.com/luyiming0610-cmyk/global-robotics.git
+cd global-robotics
+npm ci
+npx prisma generate
 ~~~
-From PowerShell:
-~~~powershell
-$env:RC_IMAGE = "robotics-ci"
-npm.cmd run test:production:business
-$env:GR_TEST_BUYER_DECISION = "DECLINED"
-python tests/compose-rc.py --business-stage feedback
-Remove-Item Env:GR_TEST_BUYER_DECISION
+Configure a dedicated local database and authentication secret using
+`.env.example`. Follow the development guide before applying migrations.
+For a new empty development database:
+~~~bash
+npx prisma migrate deploy
+npm run dev
 ~~~
-These tests use isolated Compose projects and synthetic records.
-They do not deploy to a customer database or enable real email delivery.
-For public deployment, follow deploy/PRODUCTION.md and
-deploy/OPERATIONS.md and configure the intended HTTPS domain.
+Administrator accounts must be provisioned separately.
+Public administrator registration is disabled.
+## Documentation
+| Document | Description |
+| --- | --- |
+| [Product Showcase](docs/SHOWCASE.md) | Complete visual application walkthrough |
+| [Architecture](docs/ARCHITECTURE.md) | System components and relational data model |
+| [Business Workflow](docs/BUSINESS_WORKFLOW.md) | RFQ, quotation, approval and order lifecycle |
+| [Engineering](docs/ENGINEERING.md) | Technical implementation and reliability |
+| [Development](DEVELOPMENT.md) | Installation, testing and configuration |
+| [Production](deploy/PRODUCTION.md) | Linux deployment procedure |
+| [Operations](deploy/OPERATIONS.md) | Backup, restore and operational procedures |
+| [Release Notes](RELEASE_NOTES.md) | V1.0.0 acceptance and limitations |
+## Project Status
+V1.0.0 has completed local regression and isolated production-candidate
+acceptance. Public deployment, live commercial operation and external
+penetration testing are not claimed.
+Real email delivery and external AI services require separate
+configuration and validation.
+A future direction is extracting reusable enterprise application
+capabilities from the B2B implementation, including authorization,
+business workflows, data access and configurable AI integration.
+This future framework is not part of the current V1.0.0 release.
