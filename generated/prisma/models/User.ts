@@ -251,6 +251,7 @@ export type UserWhereInput = {
   quotationActivities?: Prisma.QuotationActivityListRelationFilter
   approvalRequests?: Prisma.QuotationApprovalListRelationFilter
   approvalDecisions?: Prisma.QuotationApprovalListRelationFilter
+  pricingSnapshots?: Prisma.PricingSnapshotListRelationFilter
 }
 
 export type UserOrderByWithRelationInput = {
@@ -279,6 +280,7 @@ export type UserOrderByWithRelationInput = {
   quotationActivities?: Prisma.QuotationActivityOrderByRelationAggregateInput
   approvalRequests?: Prisma.QuotationApprovalOrderByRelationAggregateInput
   approvalDecisions?: Prisma.QuotationApprovalOrderByRelationAggregateInput
+  pricingSnapshots?: Prisma.PricingSnapshotOrderByRelationAggregateInput
 }
 
 export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -310,6 +312,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   quotationActivities?: Prisma.QuotationActivityListRelationFilter
   approvalRequests?: Prisma.QuotationApprovalListRelationFilter
   approvalDecisions?: Prisma.QuotationApprovalListRelationFilter
+  pricingSnapshots?: Prisma.PricingSnapshotListRelationFilter
 }, "id" | "email">
 
 export type UserOrderByWithAggregationInput = {
@@ -374,6 +377,7 @@ export type UserCreateInput = {
   quotationActivities?: Prisma.QuotationActivityCreateNestedManyWithoutActorInput
   approvalRequests?: Prisma.QuotationApprovalCreateNestedManyWithoutRequestedByInput
   approvalDecisions?: Prisma.QuotationApprovalCreateNestedManyWithoutReviewedByInput
+  pricingSnapshots?: Prisma.PricingSnapshotCreateNestedManyWithoutActorInput
 }
 
 export type UserUncheckedCreateInput = {
@@ -402,6 +406,7 @@ export type UserUncheckedCreateInput = {
   quotationActivities?: Prisma.QuotationActivityUncheckedCreateNestedManyWithoutActorInput
   approvalRequests?: Prisma.QuotationApprovalUncheckedCreateNestedManyWithoutRequestedByInput
   approvalDecisions?: Prisma.QuotationApprovalUncheckedCreateNestedManyWithoutReviewedByInput
+  pricingSnapshots?: Prisma.PricingSnapshotUncheckedCreateNestedManyWithoutActorInput
 }
 
 export type UserUpdateInput = {
@@ -430,6 +435,7 @@ export type UserUpdateInput = {
   quotationActivities?: Prisma.QuotationActivityUpdateManyWithoutActorNestedInput
   approvalRequests?: Prisma.QuotationApprovalUpdateManyWithoutRequestedByNestedInput
   approvalDecisions?: Prisma.QuotationApprovalUpdateManyWithoutReviewedByNestedInput
+  pricingSnapshots?: Prisma.PricingSnapshotUpdateManyWithoutActorNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
@@ -458,6 +464,7 @@ export type UserUncheckedUpdateInput = {
   quotationActivities?: Prisma.QuotationActivityUncheckedUpdateManyWithoutActorNestedInput
   approvalRequests?: Prisma.QuotationApprovalUncheckedUpdateManyWithoutRequestedByNestedInput
   approvalDecisions?: Prisma.QuotationApprovalUncheckedUpdateManyWithoutReviewedByNestedInput
+  pricingSnapshots?: Prisma.PricingSnapshotUncheckedUpdateManyWithoutActorNestedInput
 }
 
 export type UserCreateManyInput = {
@@ -750,6 +757,20 @@ export type UserUpdateOneRequiredWithoutCompanyGrantsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutCompanyGrantsInput, Prisma.UserUpdateWithoutCompanyGrantsInput>, Prisma.UserUncheckedUpdateWithoutCompanyGrantsInput>
 }
 
+export type UserCreateNestedOneWithoutPricingSnapshotsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutPricingSnapshotsInput, Prisma.UserUncheckedCreateWithoutPricingSnapshotsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutPricingSnapshotsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutPricingSnapshotsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutPricingSnapshotsInput, Prisma.UserUncheckedCreateWithoutPricingSnapshotsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutPricingSnapshotsInput
+  upsert?: Prisma.UserUpsertWithoutPricingSnapshotsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutPricingSnapshotsInput, Prisma.UserUpdateWithoutPricingSnapshotsInput>, Prisma.UserUncheckedUpdateWithoutPricingSnapshotsInput>
+}
+
 export type UserCreateWithoutMarketingCampaignsInput = {
   id: string
   name: string
@@ -775,6 +796,7 @@ export type UserCreateWithoutMarketingCampaignsInput = {
   quotationActivities?: Prisma.QuotationActivityCreateNestedManyWithoutActorInput
   approvalRequests?: Prisma.QuotationApprovalCreateNestedManyWithoutRequestedByInput
   approvalDecisions?: Prisma.QuotationApprovalCreateNestedManyWithoutReviewedByInput
+  pricingSnapshots?: Prisma.PricingSnapshotCreateNestedManyWithoutActorInput
 }
 
 export type UserUncheckedCreateWithoutMarketingCampaignsInput = {
@@ -802,6 +824,7 @@ export type UserUncheckedCreateWithoutMarketingCampaignsInput = {
   quotationActivities?: Prisma.QuotationActivityUncheckedCreateNestedManyWithoutActorInput
   approvalRequests?: Prisma.QuotationApprovalUncheckedCreateNestedManyWithoutRequestedByInput
   approvalDecisions?: Prisma.QuotationApprovalUncheckedCreateNestedManyWithoutReviewedByInput
+  pricingSnapshots?: Prisma.PricingSnapshotUncheckedCreateNestedManyWithoutActorInput
 }
 
 export type UserCreateOrConnectWithoutMarketingCampaignsInput = {
@@ -845,6 +868,7 @@ export type UserUpdateWithoutMarketingCampaignsInput = {
   quotationActivities?: Prisma.QuotationActivityUpdateManyWithoutActorNestedInput
   approvalRequests?: Prisma.QuotationApprovalUpdateManyWithoutRequestedByNestedInput
   approvalDecisions?: Prisma.QuotationApprovalUpdateManyWithoutReviewedByNestedInput
+  pricingSnapshots?: Prisma.PricingSnapshotUpdateManyWithoutActorNestedInput
 }
 
 export type UserUncheckedUpdateWithoutMarketingCampaignsInput = {
@@ -872,6 +896,7 @@ export type UserUncheckedUpdateWithoutMarketingCampaignsInput = {
   quotationActivities?: Prisma.QuotationActivityUncheckedUpdateManyWithoutActorNestedInput
   approvalRequests?: Prisma.QuotationApprovalUncheckedUpdateManyWithoutRequestedByNestedInput
   approvalDecisions?: Prisma.QuotationApprovalUncheckedUpdateManyWithoutReviewedByNestedInput
+  pricingSnapshots?: Prisma.PricingSnapshotUncheckedUpdateManyWithoutActorNestedInput
 }
 
 export type UserCreateWithoutOwnedCompaniesInput = {
@@ -899,6 +924,7 @@ export type UserCreateWithoutOwnedCompaniesInput = {
   quotationActivities?: Prisma.QuotationActivityCreateNestedManyWithoutActorInput
   approvalRequests?: Prisma.QuotationApprovalCreateNestedManyWithoutRequestedByInput
   approvalDecisions?: Prisma.QuotationApprovalCreateNestedManyWithoutReviewedByInput
+  pricingSnapshots?: Prisma.PricingSnapshotCreateNestedManyWithoutActorInput
 }
 
 export type UserUncheckedCreateWithoutOwnedCompaniesInput = {
@@ -926,6 +952,7 @@ export type UserUncheckedCreateWithoutOwnedCompaniesInput = {
   quotationActivities?: Prisma.QuotationActivityUncheckedCreateNestedManyWithoutActorInput
   approvalRequests?: Prisma.QuotationApprovalUncheckedCreateNestedManyWithoutRequestedByInput
   approvalDecisions?: Prisma.QuotationApprovalUncheckedCreateNestedManyWithoutReviewedByInput
+  pricingSnapshots?: Prisma.PricingSnapshotUncheckedCreateNestedManyWithoutActorInput
 }
 
 export type UserCreateOrConnectWithoutOwnedCompaniesInput = {
@@ -969,6 +996,7 @@ export type UserUpdateWithoutOwnedCompaniesInput = {
   quotationActivities?: Prisma.QuotationActivityUpdateManyWithoutActorNestedInput
   approvalRequests?: Prisma.QuotationApprovalUpdateManyWithoutRequestedByNestedInput
   approvalDecisions?: Prisma.QuotationApprovalUpdateManyWithoutReviewedByNestedInput
+  pricingSnapshots?: Prisma.PricingSnapshotUpdateManyWithoutActorNestedInput
 }
 
 export type UserUncheckedUpdateWithoutOwnedCompaniesInput = {
@@ -996,6 +1024,7 @@ export type UserUncheckedUpdateWithoutOwnedCompaniesInput = {
   quotationActivities?: Prisma.QuotationActivityUncheckedUpdateManyWithoutActorNestedInput
   approvalRequests?: Prisma.QuotationApprovalUncheckedUpdateManyWithoutRequestedByNestedInput
   approvalDecisions?: Prisma.QuotationApprovalUncheckedUpdateManyWithoutReviewedByNestedInput
+  pricingSnapshots?: Prisma.PricingSnapshotUncheckedUpdateManyWithoutActorNestedInput
 }
 
 export type UserCreateWithoutFollowUpsInput = {
@@ -1023,6 +1052,7 @@ export type UserCreateWithoutFollowUpsInput = {
   quotationActivities?: Prisma.QuotationActivityCreateNestedManyWithoutActorInput
   approvalRequests?: Prisma.QuotationApprovalCreateNestedManyWithoutRequestedByInput
   approvalDecisions?: Prisma.QuotationApprovalCreateNestedManyWithoutReviewedByInput
+  pricingSnapshots?: Prisma.PricingSnapshotCreateNestedManyWithoutActorInput
 }
 
 export type UserUncheckedCreateWithoutFollowUpsInput = {
@@ -1050,6 +1080,7 @@ export type UserUncheckedCreateWithoutFollowUpsInput = {
   quotationActivities?: Prisma.QuotationActivityUncheckedCreateNestedManyWithoutActorInput
   approvalRequests?: Prisma.QuotationApprovalUncheckedCreateNestedManyWithoutRequestedByInput
   approvalDecisions?: Prisma.QuotationApprovalUncheckedCreateNestedManyWithoutReviewedByInput
+  pricingSnapshots?: Prisma.PricingSnapshotUncheckedCreateNestedManyWithoutActorInput
 }
 
 export type UserCreateOrConnectWithoutFollowUpsInput = {
@@ -1093,6 +1124,7 @@ export type UserUpdateWithoutFollowUpsInput = {
   quotationActivities?: Prisma.QuotationActivityUpdateManyWithoutActorNestedInput
   approvalRequests?: Prisma.QuotationApprovalUpdateManyWithoutRequestedByNestedInput
   approvalDecisions?: Prisma.QuotationApprovalUpdateManyWithoutReviewedByNestedInput
+  pricingSnapshots?: Prisma.PricingSnapshotUpdateManyWithoutActorNestedInput
 }
 
 export type UserUncheckedUpdateWithoutFollowUpsInput = {
@@ -1120,6 +1152,7 @@ export type UserUncheckedUpdateWithoutFollowUpsInput = {
   quotationActivities?: Prisma.QuotationActivityUncheckedUpdateManyWithoutActorNestedInput
   approvalRequests?: Prisma.QuotationApprovalUncheckedUpdateManyWithoutRequestedByNestedInput
   approvalDecisions?: Prisma.QuotationApprovalUncheckedUpdateManyWithoutReviewedByNestedInput
+  pricingSnapshots?: Prisma.PricingSnapshotUncheckedUpdateManyWithoutActorNestedInput
 }
 
 export type UserCreateWithoutReviewedQuotationRevisionsInput = {
@@ -1147,6 +1180,7 @@ export type UserCreateWithoutReviewedQuotationRevisionsInput = {
   quotationActivities?: Prisma.QuotationActivityCreateNestedManyWithoutActorInput
   approvalRequests?: Prisma.QuotationApprovalCreateNestedManyWithoutRequestedByInput
   approvalDecisions?: Prisma.QuotationApprovalCreateNestedManyWithoutReviewedByInput
+  pricingSnapshots?: Prisma.PricingSnapshotCreateNestedManyWithoutActorInput
 }
 
 export type UserUncheckedCreateWithoutReviewedQuotationRevisionsInput = {
@@ -1174,6 +1208,7 @@ export type UserUncheckedCreateWithoutReviewedQuotationRevisionsInput = {
   quotationActivities?: Prisma.QuotationActivityUncheckedCreateNestedManyWithoutActorInput
   approvalRequests?: Prisma.QuotationApprovalUncheckedCreateNestedManyWithoutRequestedByInput
   approvalDecisions?: Prisma.QuotationApprovalUncheckedCreateNestedManyWithoutReviewedByInput
+  pricingSnapshots?: Prisma.PricingSnapshotUncheckedCreateNestedManyWithoutActorInput
 }
 
 export type UserCreateOrConnectWithoutReviewedQuotationRevisionsInput = {
@@ -1217,6 +1252,7 @@ export type UserUpdateWithoutReviewedQuotationRevisionsInput = {
   quotationActivities?: Prisma.QuotationActivityUpdateManyWithoutActorNestedInput
   approvalRequests?: Prisma.QuotationApprovalUpdateManyWithoutRequestedByNestedInput
   approvalDecisions?: Prisma.QuotationApprovalUpdateManyWithoutReviewedByNestedInput
+  pricingSnapshots?: Prisma.PricingSnapshotUpdateManyWithoutActorNestedInput
 }
 
 export type UserUncheckedUpdateWithoutReviewedQuotationRevisionsInput = {
@@ -1244,6 +1280,7 @@ export type UserUncheckedUpdateWithoutReviewedQuotationRevisionsInput = {
   quotationActivities?: Prisma.QuotationActivityUncheckedUpdateManyWithoutActorNestedInput
   approvalRequests?: Prisma.QuotationApprovalUncheckedUpdateManyWithoutRequestedByNestedInput
   approvalDecisions?: Prisma.QuotationApprovalUncheckedUpdateManyWithoutReviewedByNestedInput
+  pricingSnapshots?: Prisma.PricingSnapshotUncheckedUpdateManyWithoutActorNestedInput
 }
 
 export type UserCreateWithoutQuotationActivitiesInput = {
@@ -1271,6 +1308,7 @@ export type UserCreateWithoutQuotationActivitiesInput = {
   reviewedQuotationRevisions?: Prisma.QuotationRevisionCreateNestedManyWithoutReviewedByInput
   approvalRequests?: Prisma.QuotationApprovalCreateNestedManyWithoutRequestedByInput
   approvalDecisions?: Prisma.QuotationApprovalCreateNestedManyWithoutReviewedByInput
+  pricingSnapshots?: Prisma.PricingSnapshotCreateNestedManyWithoutActorInput
 }
 
 export type UserUncheckedCreateWithoutQuotationActivitiesInput = {
@@ -1298,6 +1336,7 @@ export type UserUncheckedCreateWithoutQuotationActivitiesInput = {
   reviewedQuotationRevisions?: Prisma.QuotationRevisionUncheckedCreateNestedManyWithoutReviewedByInput
   approvalRequests?: Prisma.QuotationApprovalUncheckedCreateNestedManyWithoutRequestedByInput
   approvalDecisions?: Prisma.QuotationApprovalUncheckedCreateNestedManyWithoutReviewedByInput
+  pricingSnapshots?: Prisma.PricingSnapshotUncheckedCreateNestedManyWithoutActorInput
 }
 
 export type UserCreateOrConnectWithoutQuotationActivitiesInput = {
@@ -1341,6 +1380,7 @@ export type UserUpdateWithoutQuotationActivitiesInput = {
   reviewedQuotationRevisions?: Prisma.QuotationRevisionUpdateManyWithoutReviewedByNestedInput
   approvalRequests?: Prisma.QuotationApprovalUpdateManyWithoutRequestedByNestedInput
   approvalDecisions?: Prisma.QuotationApprovalUpdateManyWithoutReviewedByNestedInput
+  pricingSnapshots?: Prisma.PricingSnapshotUpdateManyWithoutActorNestedInput
 }
 
 export type UserUncheckedUpdateWithoutQuotationActivitiesInput = {
@@ -1368,6 +1408,7 @@ export type UserUncheckedUpdateWithoutQuotationActivitiesInput = {
   reviewedQuotationRevisions?: Prisma.QuotationRevisionUncheckedUpdateManyWithoutReviewedByNestedInput
   approvalRequests?: Prisma.QuotationApprovalUncheckedUpdateManyWithoutRequestedByNestedInput
   approvalDecisions?: Prisma.QuotationApprovalUncheckedUpdateManyWithoutReviewedByNestedInput
+  pricingSnapshots?: Prisma.PricingSnapshotUncheckedUpdateManyWithoutActorNestedInput
 }
 
 export type UserCreateWithoutApprovalRequestsInput = {
@@ -1395,6 +1436,7 @@ export type UserCreateWithoutApprovalRequestsInput = {
   reviewedQuotationRevisions?: Prisma.QuotationRevisionCreateNestedManyWithoutReviewedByInput
   quotationActivities?: Prisma.QuotationActivityCreateNestedManyWithoutActorInput
   approvalDecisions?: Prisma.QuotationApprovalCreateNestedManyWithoutReviewedByInput
+  pricingSnapshots?: Prisma.PricingSnapshotCreateNestedManyWithoutActorInput
 }
 
 export type UserUncheckedCreateWithoutApprovalRequestsInput = {
@@ -1422,6 +1464,7 @@ export type UserUncheckedCreateWithoutApprovalRequestsInput = {
   reviewedQuotationRevisions?: Prisma.QuotationRevisionUncheckedCreateNestedManyWithoutReviewedByInput
   quotationActivities?: Prisma.QuotationActivityUncheckedCreateNestedManyWithoutActorInput
   approvalDecisions?: Prisma.QuotationApprovalUncheckedCreateNestedManyWithoutReviewedByInput
+  pricingSnapshots?: Prisma.PricingSnapshotUncheckedCreateNestedManyWithoutActorInput
 }
 
 export type UserCreateOrConnectWithoutApprovalRequestsInput = {
@@ -1454,6 +1497,7 @@ export type UserCreateWithoutApprovalDecisionsInput = {
   reviewedQuotationRevisions?: Prisma.QuotationRevisionCreateNestedManyWithoutReviewedByInput
   quotationActivities?: Prisma.QuotationActivityCreateNestedManyWithoutActorInput
   approvalRequests?: Prisma.QuotationApprovalCreateNestedManyWithoutRequestedByInput
+  pricingSnapshots?: Prisma.PricingSnapshotCreateNestedManyWithoutActorInput
 }
 
 export type UserUncheckedCreateWithoutApprovalDecisionsInput = {
@@ -1481,6 +1525,7 @@ export type UserUncheckedCreateWithoutApprovalDecisionsInput = {
   reviewedQuotationRevisions?: Prisma.QuotationRevisionUncheckedCreateNestedManyWithoutReviewedByInput
   quotationActivities?: Prisma.QuotationActivityUncheckedCreateNestedManyWithoutActorInput
   approvalRequests?: Prisma.QuotationApprovalUncheckedCreateNestedManyWithoutRequestedByInput
+  pricingSnapshots?: Prisma.PricingSnapshotUncheckedCreateNestedManyWithoutActorInput
 }
 
 export type UserCreateOrConnectWithoutApprovalDecisionsInput = {
@@ -1524,6 +1569,7 @@ export type UserUpdateWithoutApprovalRequestsInput = {
   reviewedQuotationRevisions?: Prisma.QuotationRevisionUpdateManyWithoutReviewedByNestedInput
   quotationActivities?: Prisma.QuotationActivityUpdateManyWithoutActorNestedInput
   approvalDecisions?: Prisma.QuotationApprovalUpdateManyWithoutReviewedByNestedInput
+  pricingSnapshots?: Prisma.PricingSnapshotUpdateManyWithoutActorNestedInput
 }
 
 export type UserUncheckedUpdateWithoutApprovalRequestsInput = {
@@ -1551,6 +1597,7 @@ export type UserUncheckedUpdateWithoutApprovalRequestsInput = {
   reviewedQuotationRevisions?: Prisma.QuotationRevisionUncheckedUpdateManyWithoutReviewedByNestedInput
   quotationActivities?: Prisma.QuotationActivityUncheckedUpdateManyWithoutActorNestedInput
   approvalDecisions?: Prisma.QuotationApprovalUncheckedUpdateManyWithoutReviewedByNestedInput
+  pricingSnapshots?: Prisma.PricingSnapshotUncheckedUpdateManyWithoutActorNestedInput
 }
 
 export type UserUpsertWithoutApprovalDecisionsInput = {
@@ -1589,6 +1636,7 @@ export type UserUpdateWithoutApprovalDecisionsInput = {
   reviewedQuotationRevisions?: Prisma.QuotationRevisionUpdateManyWithoutReviewedByNestedInput
   quotationActivities?: Prisma.QuotationActivityUpdateManyWithoutActorNestedInput
   approvalRequests?: Prisma.QuotationApprovalUpdateManyWithoutRequestedByNestedInput
+  pricingSnapshots?: Prisma.PricingSnapshotUpdateManyWithoutActorNestedInput
 }
 
 export type UserUncheckedUpdateWithoutApprovalDecisionsInput = {
@@ -1616,6 +1664,7 @@ export type UserUncheckedUpdateWithoutApprovalDecisionsInput = {
   reviewedQuotationRevisions?: Prisma.QuotationRevisionUncheckedUpdateManyWithoutReviewedByNestedInput
   quotationActivities?: Prisma.QuotationActivityUncheckedUpdateManyWithoutActorNestedInput
   approvalRequests?: Prisma.QuotationApprovalUncheckedUpdateManyWithoutRequestedByNestedInput
+  pricingSnapshots?: Prisma.PricingSnapshotUncheckedUpdateManyWithoutActorNestedInput
 }
 
 export type UserCreateWithoutSessionsInput = {
@@ -1643,6 +1692,7 @@ export type UserCreateWithoutSessionsInput = {
   quotationActivities?: Prisma.QuotationActivityCreateNestedManyWithoutActorInput
   approvalRequests?: Prisma.QuotationApprovalCreateNestedManyWithoutRequestedByInput
   approvalDecisions?: Prisma.QuotationApprovalCreateNestedManyWithoutReviewedByInput
+  pricingSnapshots?: Prisma.PricingSnapshotCreateNestedManyWithoutActorInput
 }
 
 export type UserUncheckedCreateWithoutSessionsInput = {
@@ -1670,6 +1720,7 @@ export type UserUncheckedCreateWithoutSessionsInput = {
   quotationActivities?: Prisma.QuotationActivityUncheckedCreateNestedManyWithoutActorInput
   approvalRequests?: Prisma.QuotationApprovalUncheckedCreateNestedManyWithoutRequestedByInput
   approvalDecisions?: Prisma.QuotationApprovalUncheckedCreateNestedManyWithoutReviewedByInput
+  pricingSnapshots?: Prisma.PricingSnapshotUncheckedCreateNestedManyWithoutActorInput
 }
 
 export type UserCreateOrConnectWithoutSessionsInput = {
@@ -1713,6 +1764,7 @@ export type UserUpdateWithoutSessionsInput = {
   quotationActivities?: Prisma.QuotationActivityUpdateManyWithoutActorNestedInput
   approvalRequests?: Prisma.QuotationApprovalUpdateManyWithoutRequestedByNestedInput
   approvalDecisions?: Prisma.QuotationApprovalUpdateManyWithoutReviewedByNestedInput
+  pricingSnapshots?: Prisma.PricingSnapshotUpdateManyWithoutActorNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSessionsInput = {
@@ -1740,6 +1792,7 @@ export type UserUncheckedUpdateWithoutSessionsInput = {
   quotationActivities?: Prisma.QuotationActivityUncheckedUpdateManyWithoutActorNestedInput
   approvalRequests?: Prisma.QuotationApprovalUncheckedUpdateManyWithoutRequestedByNestedInput
   approvalDecisions?: Prisma.QuotationApprovalUncheckedUpdateManyWithoutReviewedByNestedInput
+  pricingSnapshots?: Prisma.PricingSnapshotUncheckedUpdateManyWithoutActorNestedInput
 }
 
 export type UserCreateWithoutAccountsInput = {
@@ -1767,6 +1820,7 @@ export type UserCreateWithoutAccountsInput = {
   quotationActivities?: Prisma.QuotationActivityCreateNestedManyWithoutActorInput
   approvalRequests?: Prisma.QuotationApprovalCreateNestedManyWithoutRequestedByInput
   approvalDecisions?: Prisma.QuotationApprovalCreateNestedManyWithoutReviewedByInput
+  pricingSnapshots?: Prisma.PricingSnapshotCreateNestedManyWithoutActorInput
 }
 
 export type UserUncheckedCreateWithoutAccountsInput = {
@@ -1794,6 +1848,7 @@ export type UserUncheckedCreateWithoutAccountsInput = {
   quotationActivities?: Prisma.QuotationActivityUncheckedCreateNestedManyWithoutActorInput
   approvalRequests?: Prisma.QuotationApprovalUncheckedCreateNestedManyWithoutRequestedByInput
   approvalDecisions?: Prisma.QuotationApprovalUncheckedCreateNestedManyWithoutReviewedByInput
+  pricingSnapshots?: Prisma.PricingSnapshotUncheckedCreateNestedManyWithoutActorInput
 }
 
 export type UserCreateOrConnectWithoutAccountsInput = {
@@ -1837,6 +1892,7 @@ export type UserUpdateWithoutAccountsInput = {
   quotationActivities?: Prisma.QuotationActivityUpdateManyWithoutActorNestedInput
   approvalRequests?: Prisma.QuotationApprovalUpdateManyWithoutRequestedByNestedInput
   approvalDecisions?: Prisma.QuotationApprovalUpdateManyWithoutReviewedByNestedInput
+  pricingSnapshots?: Prisma.PricingSnapshotUpdateManyWithoutActorNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAccountsInput = {
@@ -1864,6 +1920,7 @@ export type UserUncheckedUpdateWithoutAccountsInput = {
   quotationActivities?: Prisma.QuotationActivityUncheckedUpdateManyWithoutActorNestedInput
   approvalRequests?: Prisma.QuotationApprovalUncheckedUpdateManyWithoutRequestedByNestedInput
   approvalDecisions?: Prisma.QuotationApprovalUncheckedUpdateManyWithoutReviewedByNestedInput
+  pricingSnapshots?: Prisma.PricingSnapshotUncheckedUpdateManyWithoutActorNestedInput
 }
 
 export type UserCreateWithoutManagedMembersInput = {
@@ -1891,6 +1948,7 @@ export type UserCreateWithoutManagedMembersInput = {
   quotationActivities?: Prisma.QuotationActivityCreateNestedManyWithoutActorInput
   approvalRequests?: Prisma.QuotationApprovalCreateNestedManyWithoutRequestedByInput
   approvalDecisions?: Prisma.QuotationApprovalCreateNestedManyWithoutReviewedByInput
+  pricingSnapshots?: Prisma.PricingSnapshotCreateNestedManyWithoutActorInput
 }
 
 export type UserUncheckedCreateWithoutManagedMembersInput = {
@@ -1918,6 +1976,7 @@ export type UserUncheckedCreateWithoutManagedMembersInput = {
   quotationActivities?: Prisma.QuotationActivityUncheckedCreateNestedManyWithoutActorInput
   approvalRequests?: Prisma.QuotationApprovalUncheckedCreateNestedManyWithoutRequestedByInput
   approvalDecisions?: Prisma.QuotationApprovalUncheckedCreateNestedManyWithoutReviewedByInput
+  pricingSnapshots?: Prisma.PricingSnapshotUncheckedCreateNestedManyWithoutActorInput
 }
 
 export type UserCreateOrConnectWithoutManagedMembersInput = {
@@ -1950,6 +2009,7 @@ export type UserCreateWithoutTeamMembershipsInput = {
   quotationActivities?: Prisma.QuotationActivityCreateNestedManyWithoutActorInput
   approvalRequests?: Prisma.QuotationApprovalCreateNestedManyWithoutRequestedByInput
   approvalDecisions?: Prisma.QuotationApprovalCreateNestedManyWithoutReviewedByInput
+  pricingSnapshots?: Prisma.PricingSnapshotCreateNestedManyWithoutActorInput
 }
 
 export type UserUncheckedCreateWithoutTeamMembershipsInput = {
@@ -1977,6 +2037,7 @@ export type UserUncheckedCreateWithoutTeamMembershipsInput = {
   quotationActivities?: Prisma.QuotationActivityUncheckedCreateNestedManyWithoutActorInput
   approvalRequests?: Prisma.QuotationApprovalUncheckedCreateNestedManyWithoutRequestedByInput
   approvalDecisions?: Prisma.QuotationApprovalUncheckedCreateNestedManyWithoutReviewedByInput
+  pricingSnapshots?: Prisma.PricingSnapshotUncheckedCreateNestedManyWithoutActorInput
 }
 
 export type UserCreateOrConnectWithoutTeamMembershipsInput = {
@@ -2020,6 +2081,7 @@ export type UserUpdateWithoutManagedMembersInput = {
   quotationActivities?: Prisma.QuotationActivityUpdateManyWithoutActorNestedInput
   approvalRequests?: Prisma.QuotationApprovalUpdateManyWithoutRequestedByNestedInput
   approvalDecisions?: Prisma.QuotationApprovalUpdateManyWithoutReviewedByNestedInput
+  pricingSnapshots?: Prisma.PricingSnapshotUpdateManyWithoutActorNestedInput
 }
 
 export type UserUncheckedUpdateWithoutManagedMembersInput = {
@@ -2047,6 +2109,7 @@ export type UserUncheckedUpdateWithoutManagedMembersInput = {
   quotationActivities?: Prisma.QuotationActivityUncheckedUpdateManyWithoutActorNestedInput
   approvalRequests?: Prisma.QuotationApprovalUncheckedUpdateManyWithoutRequestedByNestedInput
   approvalDecisions?: Prisma.QuotationApprovalUncheckedUpdateManyWithoutReviewedByNestedInput
+  pricingSnapshots?: Prisma.PricingSnapshotUncheckedUpdateManyWithoutActorNestedInput
 }
 
 export type UserUpsertWithoutTeamMembershipsInput = {
@@ -2085,6 +2148,7 @@ export type UserUpdateWithoutTeamMembershipsInput = {
   quotationActivities?: Prisma.QuotationActivityUpdateManyWithoutActorNestedInput
   approvalRequests?: Prisma.QuotationApprovalUpdateManyWithoutRequestedByNestedInput
   approvalDecisions?: Prisma.QuotationApprovalUpdateManyWithoutReviewedByNestedInput
+  pricingSnapshots?: Prisma.PricingSnapshotUpdateManyWithoutActorNestedInput
 }
 
 export type UserUncheckedUpdateWithoutTeamMembershipsInput = {
@@ -2112,6 +2176,7 @@ export type UserUncheckedUpdateWithoutTeamMembershipsInput = {
   quotationActivities?: Prisma.QuotationActivityUncheckedUpdateManyWithoutActorNestedInput
   approvalRequests?: Prisma.QuotationApprovalUncheckedUpdateManyWithoutRequestedByNestedInput
   approvalDecisions?: Prisma.QuotationApprovalUncheckedUpdateManyWithoutReviewedByNestedInput
+  pricingSnapshots?: Prisma.PricingSnapshotUncheckedUpdateManyWithoutActorNestedInput
 }
 
 export type UserCreateWithoutManagedTeamInput = {
@@ -2139,6 +2204,7 @@ export type UserCreateWithoutManagedTeamInput = {
   quotationActivities?: Prisma.QuotationActivityCreateNestedManyWithoutActorInput
   approvalRequests?: Prisma.QuotationApprovalCreateNestedManyWithoutRequestedByInput
   approvalDecisions?: Prisma.QuotationApprovalCreateNestedManyWithoutReviewedByInput
+  pricingSnapshots?: Prisma.PricingSnapshotCreateNestedManyWithoutActorInput
 }
 
 export type UserUncheckedCreateWithoutManagedTeamInput = {
@@ -2166,6 +2232,7 @@ export type UserUncheckedCreateWithoutManagedTeamInput = {
   quotationActivities?: Prisma.QuotationActivityUncheckedCreateNestedManyWithoutActorInput
   approvalRequests?: Prisma.QuotationApprovalUncheckedCreateNestedManyWithoutRequestedByInput
   approvalDecisions?: Prisma.QuotationApprovalUncheckedCreateNestedManyWithoutReviewedByInput
+  pricingSnapshots?: Prisma.PricingSnapshotUncheckedCreateNestedManyWithoutActorInput
 }
 
 export type UserCreateOrConnectWithoutManagedTeamInput = {
@@ -2209,6 +2276,7 @@ export type UserUpdateWithoutManagedTeamInput = {
   quotationActivities?: Prisma.QuotationActivityUpdateManyWithoutActorNestedInput
   approvalRequests?: Prisma.QuotationApprovalUpdateManyWithoutRequestedByNestedInput
   approvalDecisions?: Prisma.QuotationApprovalUpdateManyWithoutReviewedByNestedInput
+  pricingSnapshots?: Prisma.PricingSnapshotUpdateManyWithoutActorNestedInput
 }
 
 export type UserUncheckedUpdateWithoutManagedTeamInput = {
@@ -2236,6 +2304,7 @@ export type UserUncheckedUpdateWithoutManagedTeamInput = {
   quotationActivities?: Prisma.QuotationActivityUncheckedUpdateManyWithoutActorNestedInput
   approvalRequests?: Prisma.QuotationApprovalUncheckedUpdateManyWithoutRequestedByNestedInput
   approvalDecisions?: Prisma.QuotationApprovalUncheckedUpdateManyWithoutReviewedByNestedInput
+  pricingSnapshots?: Prisma.PricingSnapshotUncheckedUpdateManyWithoutActorNestedInput
 }
 
 export type UserCreateWithoutCompanyGrantsInput = {
@@ -2263,6 +2332,7 @@ export type UserCreateWithoutCompanyGrantsInput = {
   quotationActivities?: Prisma.QuotationActivityCreateNestedManyWithoutActorInput
   approvalRequests?: Prisma.QuotationApprovalCreateNestedManyWithoutRequestedByInput
   approvalDecisions?: Prisma.QuotationApprovalCreateNestedManyWithoutReviewedByInput
+  pricingSnapshots?: Prisma.PricingSnapshotCreateNestedManyWithoutActorInput
 }
 
 export type UserUncheckedCreateWithoutCompanyGrantsInput = {
@@ -2290,6 +2360,7 @@ export type UserUncheckedCreateWithoutCompanyGrantsInput = {
   quotationActivities?: Prisma.QuotationActivityUncheckedCreateNestedManyWithoutActorInput
   approvalRequests?: Prisma.QuotationApprovalUncheckedCreateNestedManyWithoutRequestedByInput
   approvalDecisions?: Prisma.QuotationApprovalUncheckedCreateNestedManyWithoutReviewedByInput
+  pricingSnapshots?: Prisma.PricingSnapshotUncheckedCreateNestedManyWithoutActorInput
 }
 
 export type UserCreateOrConnectWithoutCompanyGrantsInput = {
@@ -2333,6 +2404,7 @@ export type UserUpdateWithoutCompanyGrantsInput = {
   quotationActivities?: Prisma.QuotationActivityUpdateManyWithoutActorNestedInput
   approvalRequests?: Prisma.QuotationApprovalUpdateManyWithoutRequestedByNestedInput
   approvalDecisions?: Prisma.QuotationApprovalUpdateManyWithoutReviewedByNestedInput
+  pricingSnapshots?: Prisma.PricingSnapshotUpdateManyWithoutActorNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCompanyGrantsInput = {
@@ -2352,6 +2424,135 @@ export type UserUncheckedUpdateWithoutCompanyGrantsInput = {
   accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
   followUps?: Prisma.InquiryFollowUpUncheckedUpdateManyWithoutAuthorNestedInput
   ownedCompanies?: Prisma.CompanyUncheckedUpdateManyWithoutOwnerNestedInput
+  managedMembers?: Prisma.SalesTeamMemberUncheckedUpdateManyWithoutManagerNestedInput
+  managedTeam?: Prisma.SalesTeamUncheckedUpdateOneWithoutManagerNestedInput
+  teamMemberships?: Prisma.SalesTeamMemberUncheckedUpdateManyWithoutMemberNestedInput
+  marketingCampaigns?: Prisma.MarketingCampaignUncheckedUpdateManyWithoutCreatedByNestedInput
+  reviewedQuotationRevisions?: Prisma.QuotationRevisionUncheckedUpdateManyWithoutReviewedByNestedInput
+  quotationActivities?: Prisma.QuotationActivityUncheckedUpdateManyWithoutActorNestedInput
+  approvalRequests?: Prisma.QuotationApprovalUncheckedUpdateManyWithoutRequestedByNestedInput
+  approvalDecisions?: Prisma.QuotationApprovalUncheckedUpdateManyWithoutReviewedByNestedInput
+  pricingSnapshots?: Prisma.PricingSnapshotUncheckedUpdateManyWithoutActorNestedInput
+}
+
+export type UserCreateWithoutPricingSnapshotsInput = {
+  id: string
+  name: string
+  email: string
+  emailVerified?: boolean
+  image?: string | null
+  role?: string | null
+  quotationApprovalRole?: $Enums.QuotationApprovalRole | null
+  banned?: boolean | null
+  banReason?: string | null
+  banExpires?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
+  followUps?: Prisma.InquiryFollowUpCreateNestedManyWithoutAuthorInput
+  ownedCompanies?: Prisma.CompanyCreateNestedManyWithoutOwnerInput
+  companyGrants?: Prisma.CompanyAccessGrantCreateNestedManyWithoutUserInput
+  managedMembers?: Prisma.SalesTeamMemberCreateNestedManyWithoutManagerInput
+  managedTeam?: Prisma.SalesTeamCreateNestedOneWithoutManagerInput
+  teamMemberships?: Prisma.SalesTeamMemberCreateNestedManyWithoutMemberInput
+  marketingCampaigns?: Prisma.MarketingCampaignCreateNestedManyWithoutCreatedByInput
+  reviewedQuotationRevisions?: Prisma.QuotationRevisionCreateNestedManyWithoutReviewedByInput
+  quotationActivities?: Prisma.QuotationActivityCreateNestedManyWithoutActorInput
+  approvalRequests?: Prisma.QuotationApprovalCreateNestedManyWithoutRequestedByInput
+  approvalDecisions?: Prisma.QuotationApprovalCreateNestedManyWithoutReviewedByInput
+}
+
+export type UserUncheckedCreateWithoutPricingSnapshotsInput = {
+  id: string
+  name: string
+  email: string
+  emailVerified?: boolean
+  image?: string | null
+  role?: string | null
+  quotationApprovalRole?: $Enums.QuotationApprovalRole | null
+  banned?: boolean | null
+  banReason?: string | null
+  banExpires?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
+  followUps?: Prisma.InquiryFollowUpUncheckedCreateNestedManyWithoutAuthorInput
+  ownedCompanies?: Prisma.CompanyUncheckedCreateNestedManyWithoutOwnerInput
+  companyGrants?: Prisma.CompanyAccessGrantUncheckedCreateNestedManyWithoutUserInput
+  managedMembers?: Prisma.SalesTeamMemberUncheckedCreateNestedManyWithoutManagerInput
+  managedTeam?: Prisma.SalesTeamUncheckedCreateNestedOneWithoutManagerInput
+  teamMemberships?: Prisma.SalesTeamMemberUncheckedCreateNestedManyWithoutMemberInput
+  marketingCampaigns?: Prisma.MarketingCampaignUncheckedCreateNestedManyWithoutCreatedByInput
+  reviewedQuotationRevisions?: Prisma.QuotationRevisionUncheckedCreateNestedManyWithoutReviewedByInput
+  quotationActivities?: Prisma.QuotationActivityUncheckedCreateNestedManyWithoutActorInput
+  approvalRequests?: Prisma.QuotationApprovalUncheckedCreateNestedManyWithoutRequestedByInput
+  approvalDecisions?: Prisma.QuotationApprovalUncheckedCreateNestedManyWithoutReviewedByInput
+}
+
+export type UserCreateOrConnectWithoutPricingSnapshotsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutPricingSnapshotsInput, Prisma.UserUncheckedCreateWithoutPricingSnapshotsInput>
+}
+
+export type UserUpsertWithoutPricingSnapshotsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutPricingSnapshotsInput, Prisma.UserUncheckedUpdateWithoutPricingSnapshotsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutPricingSnapshotsInput, Prisma.UserUncheckedCreateWithoutPricingSnapshotsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutPricingSnapshotsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutPricingSnapshotsInput, Prisma.UserUncheckedUpdateWithoutPricingSnapshotsInput>
+}
+
+export type UserUpdateWithoutPricingSnapshotsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quotationApprovalRole?: Prisma.NullableEnumQuotationApprovalRoleFieldUpdateOperationsInput | $Enums.QuotationApprovalRole | null
+  banned?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  banReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  banExpires?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
+  followUps?: Prisma.InquiryFollowUpUpdateManyWithoutAuthorNestedInput
+  ownedCompanies?: Prisma.CompanyUpdateManyWithoutOwnerNestedInput
+  companyGrants?: Prisma.CompanyAccessGrantUpdateManyWithoutUserNestedInput
+  managedMembers?: Prisma.SalesTeamMemberUpdateManyWithoutManagerNestedInput
+  managedTeam?: Prisma.SalesTeamUpdateOneWithoutManagerNestedInput
+  teamMemberships?: Prisma.SalesTeamMemberUpdateManyWithoutMemberNestedInput
+  marketingCampaigns?: Prisma.MarketingCampaignUpdateManyWithoutCreatedByNestedInput
+  reviewedQuotationRevisions?: Prisma.QuotationRevisionUpdateManyWithoutReviewedByNestedInput
+  quotationActivities?: Prisma.QuotationActivityUpdateManyWithoutActorNestedInput
+  approvalRequests?: Prisma.QuotationApprovalUpdateManyWithoutRequestedByNestedInput
+  approvalDecisions?: Prisma.QuotationApprovalUpdateManyWithoutReviewedByNestedInput
+}
+
+export type UserUncheckedUpdateWithoutPricingSnapshotsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quotationApprovalRole?: Prisma.NullableEnumQuotationApprovalRoleFieldUpdateOperationsInput | $Enums.QuotationApprovalRole | null
+  banned?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  banReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  banExpires?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
+  followUps?: Prisma.InquiryFollowUpUncheckedUpdateManyWithoutAuthorNestedInput
+  ownedCompanies?: Prisma.CompanyUncheckedUpdateManyWithoutOwnerNestedInput
+  companyGrants?: Prisma.CompanyAccessGrantUncheckedUpdateManyWithoutUserNestedInput
   managedMembers?: Prisma.SalesTeamMemberUncheckedUpdateManyWithoutManagerNestedInput
   managedTeam?: Prisma.SalesTeamUncheckedUpdateOneWithoutManagerNestedInput
   teamMemberships?: Prisma.SalesTeamMemberUncheckedUpdateManyWithoutMemberNestedInput
@@ -2380,6 +2581,7 @@ export type UserCountOutputType = {
   quotationActivities: number
   approvalRequests: number
   approvalDecisions: number
+  pricingSnapshots: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2395,6 +2597,7 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   quotationActivities?: boolean | UserCountOutputTypeCountQuotationActivitiesArgs
   approvalRequests?: boolean | UserCountOutputTypeCountApprovalRequestsArgs
   approvalDecisions?: boolean | UserCountOutputTypeCountApprovalDecisionsArgs
+  pricingSnapshots?: boolean | UserCountOutputTypeCountPricingSnapshotsArgs
 }
 
 /**
@@ -2491,6 +2694,13 @@ export type UserCountOutputTypeCountApprovalDecisionsArgs<ExtArgs extends runtim
   where?: Prisma.QuotationApprovalWhereInput
 }
 
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountPricingSnapshotsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.PricingSnapshotWhereInput
+}
+
 
 export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -2518,6 +2728,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   quotationActivities?: boolean | Prisma.User$quotationActivitiesArgs<ExtArgs>
   approvalRequests?: boolean | Prisma.User$approvalRequestsArgs<ExtArgs>
   approvalDecisions?: boolean | Prisma.User$approvalDecisionsArgs<ExtArgs>
+  pricingSnapshots?: boolean | Prisma.User$pricingSnapshotsArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -2581,6 +2792,7 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   quotationActivities?: boolean | Prisma.User$quotationActivitiesArgs<ExtArgs>
   approvalRequests?: boolean | Prisma.User$approvalRequestsArgs<ExtArgs>
   approvalDecisions?: boolean | Prisma.User$approvalDecisionsArgs<ExtArgs>
+  pricingSnapshots?: boolean | Prisma.User$pricingSnapshotsArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type UserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -2602,6 +2814,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     quotationActivities: Prisma.$QuotationActivityPayload<ExtArgs>[]
     approvalRequests: Prisma.$QuotationApprovalPayload<ExtArgs>[]
     approvalDecisions: Prisma.$QuotationApprovalPayload<ExtArgs>[]
+    pricingSnapshots: Prisma.$PricingSnapshotPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -3023,6 +3236,7 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   quotationActivities<T extends Prisma.User$quotationActivitiesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$quotationActivitiesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$QuotationActivityPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   approvalRequests<T extends Prisma.User$approvalRequestsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$approvalRequestsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$QuotationApprovalPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   approvalDecisions<T extends Prisma.User$approvalDecisionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$approvalDecisionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$QuotationApprovalPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  pricingSnapshots<T extends Prisma.User$pricingSnapshotsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$pricingSnapshotsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PricingSnapshotPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -3761,6 +3975,30 @@ export type User$approvalDecisionsArgs<ExtArgs extends runtime.Types.Extensions.
   take?: number
   skip?: number
   distinct?: Prisma.QuotationApprovalScalarFieldEnum | Prisma.QuotationApprovalScalarFieldEnum[]
+}
+
+/**
+ * User.pricingSnapshots
+ */
+export type User$pricingSnapshotsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PricingSnapshot
+   */
+  select?: Prisma.PricingSnapshotSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the PricingSnapshot
+   */
+  omit?: Prisma.PricingSnapshotOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PricingSnapshotInclude<ExtArgs> | null
+  where?: Prisma.PricingSnapshotWhereInput
+  orderBy?: Prisma.PricingSnapshotOrderByWithRelationInput | Prisma.PricingSnapshotOrderByWithRelationInput[]
+  cursor?: Prisma.PricingSnapshotWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.PricingSnapshotScalarFieldEnum | Prisma.PricingSnapshotScalarFieldEnum[]
 }
 
 /**

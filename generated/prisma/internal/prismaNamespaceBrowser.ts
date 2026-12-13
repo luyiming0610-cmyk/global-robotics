@@ -93,7 +93,17 @@ export const ModelName = {
   BackupRecord: 'BackupRecord',
   ScheduledJob: 'ScheduledJob',
   ScheduledJobRun: 'ScheduledJobRun',
-  SchedulerJobAudit: 'SchedulerJobAudit'
+  SchedulerJobAudit: 'SchedulerJobAudit',
+  ProductConfiguration: 'ProductConfiguration',
+  ProductOptionGroup: 'ProductOptionGroup',
+  ProductOption: 'ProductOption',
+  ConfigurationRule: 'ConfigurationRule',
+  PriceBook: 'PriceBook',
+  OptionPrice: 'OptionPrice',
+  TierPrice: 'TierPrice',
+  CustomerAgreement: 'CustomerAgreement',
+  PricingPolicy: 'PricingPolicy',
+  PricingSnapshot: 'PricingSnapshot'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -727,6 +737,135 @@ export const SchedulerJobAuditScalarFieldEnum = {
 } as const
 
 export type SchedulerJobAuditScalarFieldEnum = (typeof SchedulerJobAuditScalarFieldEnum)[keyof typeof SchedulerJobAuditScalarFieldEnum]
+
+
+export const ProductConfigurationScalarFieldEnum = {
+  id: 'id',
+  productId: 'productId',
+  version: 'version',
+  status: 'status',
+  minQuantity: 'minQuantity',
+  maxQuantity: 'maxQuantity',
+  createdAt: 'createdAt'
+} as const
+
+export type ProductConfigurationScalarFieldEnum = (typeof ProductConfigurationScalarFieldEnum)[keyof typeof ProductConfigurationScalarFieldEnum]
+
+
+export const ProductOptionGroupScalarFieldEnum = {
+  configurationId: 'configurationId',
+  key: 'key',
+  label: 'label',
+  minSelections: 'minSelections',
+  maxSelections: 'maxSelections'
+} as const
+
+export type ProductOptionGroupScalarFieldEnum = (typeof ProductOptionGroupScalarFieldEnum)[keyof typeof ProductOptionGroupScalarFieldEnum]
+
+
+export const ProductOptionScalarFieldEnum = {
+  configurationId: 'configurationId',
+  key: 'key',
+  groupKey: 'groupKey',
+  label: 'label',
+  minUnits: 'minUnits',
+  maxUnits: 'maxUnits'
+} as const
+
+export type ProductOptionScalarFieldEnum = (typeof ProductOptionScalarFieldEnum)[keyof typeof ProductOptionScalarFieldEnum]
+
+
+export const ConfigurationRuleScalarFieldEnum = {
+  id: 'id',
+  configurationId: 'configurationId',
+  kind: 'kind',
+  sourceKey: 'sourceKey',
+  targetKey: 'targetKey'
+} as const
+
+export type ConfigurationRuleScalarFieldEnum = (typeof ConfigurationRuleScalarFieldEnum)[keyof typeof ConfigurationRuleScalarFieldEnum]
+
+
+export const PriceBookScalarFieldEnum = {
+  id: 'id',
+  configurationId: 'configurationId',
+  version: 'version',
+  currency: 'currency',
+  status: 'status',
+  isPublic: 'isPublic',
+  basePrice: 'basePrice',
+  effectiveFrom: 'effectiveFrom',
+  effectiveUntil: 'effectiveUntil',
+  createdAt: 'createdAt'
+} as const
+
+export type PriceBookScalarFieldEnum = (typeof PriceBookScalarFieldEnum)[keyof typeof PriceBookScalarFieldEnum]
+
+
+export const OptionPriceScalarFieldEnum = {
+  bookId: 'bookId',
+  configurationId: 'configurationId',
+  optionKey: 'optionKey',
+  unitPrice: 'unitPrice'
+} as const
+
+export type OptionPriceScalarFieldEnum = (typeof OptionPriceScalarFieldEnum)[keyof typeof OptionPriceScalarFieldEnum]
+
+
+export const TierPriceScalarFieldEnum = {
+  bookId: 'bookId',
+  minQuantity: 'minQuantity',
+  unitPrice: 'unitPrice'
+} as const
+
+export type TierPriceScalarFieldEnum = (typeof TierPriceScalarFieldEnum)[keyof typeof TierPriceScalarFieldEnum]
+
+
+export const CustomerAgreementScalarFieldEnum = {
+  id: 'id',
+  bookId: 'bookId',
+  companyId: 'companyId',
+  version: 'version',
+  status: 'status',
+  basePrice: 'basePrice',
+  discountBps: 'discountBps',
+  effectiveFrom: 'effectiveFrom',
+  effectiveUntil: 'effectiveUntil',
+  createdAt: 'createdAt'
+} as const
+
+export type CustomerAgreementScalarFieldEnum = (typeof CustomerAgreementScalarFieldEnum)[keyof typeof CustomerAgreementScalarFieldEnum]
+
+
+export const PricingPolicyScalarFieldEnum = {
+  bookId: 'bookId',
+  productDiscountBps: 'productDiscountBps',
+  taxBps: 'taxBps',
+  shippingFlat: 'shippingFlat',
+  shippingPerUnit: 'shippingPerUnit',
+  shippingTaxable: 'shippingTaxable'
+} as const
+
+export type PricingPolicyScalarFieldEnum = (typeof PricingPolicyScalarFieldEnum)[keyof typeof PricingPolicyScalarFieldEnum]
+
+
+export const PricingSnapshotScalarFieldEnum = {
+  id: 'id',
+  configurationId: 'configurationId',
+  bookId: 'bookId',
+  productId: 'productId',
+  companyId: 'companyId',
+  inquiryItemId: 'inquiryItemId',
+  actorId: 'actorId',
+  currency: 'currency',
+  quantity: 'quantity',
+  total: 'total',
+  payload: 'payload',
+  contentHash: 'contentHash',
+  createdAt: 'createdAt'
+} as const
+
+export type PricingSnapshotScalarFieldEnum = (typeof PricingSnapshotScalarFieldEnum)[keyof typeof PricingSnapshotScalarFieldEnum]
 
 
 export const SortOrder = {

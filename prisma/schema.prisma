@@ -88,6 +88,9 @@ model Product {
   metrics      ProductMetricValue[]
   markets      ProductMarket[]
   attributes   ProductAttributeValue[]
+  cpqConfigurations ProductConfiguration[]
+  pricingSnapshots PricingSnapshot[]
+
 
   @@map("products")
 }
@@ -305,6 +308,9 @@ model Company {
 
   contacts  Contact[]
   inquiries Inquiry[]
+  customerAgreements CustomerAgreement[]
+  pricingSnapshots PricingSnapshot[]
+
 
   @@map("companies")
 }
@@ -382,6 +388,8 @@ model InquiryItem {
 
   @@index([inquiryId])
   @@index([productId])
+  pricingSnapshots PricingSnapshot[]
+
   @@map("inquiry_items")
 }
 
@@ -628,6 +636,8 @@ model User {
 
   approvalRequests  QuotationApproval[] @relation("ApprovalRequester")
   approvalDecisions QuotationApproval[] @relation("ApprovalReviewer")
+  pricingSnapshots PricingSnapshot[]
+
 
   @@map("user")
 }
@@ -892,4 +902,170 @@ model SchedulerJobAudit {
   @@index([jobKey, createdAt(sort: Desc)], map: "scheduler_job_audits_jobKey_createdAt_idx")
   @@index([createdAt(sort: Desc)], map: "scheduler_job_audits_createdAt_idx")
   @@map("scheduler_job_audits")
+}
+
+// P23.1 CPQ foundation. Prices use exact decimal storage; all new tables are additive.
+model ProductConfiguration {
+  id String @db.Uuid @id @default(uuid())
+  productId String @db.Uuid
+  version Int
+  status String @db.VarChar(8) @default("DRAFT")
+  minQuantity Int
+  maxQuantity Int
+  createdAt DateTime @db.Timestamptz(3) @default(now())
+  product Product @relation(fields: [productId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "cpq_configurations_product_fk")
+  groups ProductOptionGroup[]
+  options ProductOption[]
+  rules ConfigurationRule[]
+  priceBooks PriceBook[]
+  snapshots PricingSnapshot[]
+  @@unique([productId, version], map: "cpq_configurations_u1")
+  @@index([productId, status], map: "cpq_configurations_i1")
+  @@map("cpq_configurations")
+}
+
+model ProductOptionGroup {
+  configurationId String @db.Uuid
+  key String @db.VarChar(40)
+  label String @db.VarChar(100)
+  minSelections Int
+  maxSelections Int
+  @@id([configurationId, key])
+  configuration ProductConfiguration @relation(fields: [configurationId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "cpq_option_groups_configuration_fk")
+  options ProductOption[]
+  @@map("cpq_option_groups")
+}
+
+model ProductOption {
+  configurationId String @db.Uuid
+  key String @db.VarChar(40)
+  groupKey String @db.VarChar(40)
+  label String @db.VarChar(100)
+  minUnits Int
+  maxUnits Int
+  @@id([configurationId, key])
+  configuration ProductConfiguration @relation(fields: [configurationId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "cpq_options_configuration_fk")
+  group ProductOptionGroup @relation(fields: [configurationId, groupKey], references: [configurationId, key], onDelete: Restrict, onUpdate: Restrict, map: "cpq_options_group_fk")
+  sourceRules ConfigurationRule[] @relation("CpqRuleSource")
+  targetRules ConfigurationRule[] @relation("CpqRuleTarget")
+  prices OptionPrice[]
+  @@index([configurationId, groupKey], map: "cpq_options_i1")
+  @@map("cpq_options")
+}
+
+model ConfigurationRule {
+  id String @db.Uuid @id @default(uuid())
+  configurationId String @db.Uuid
+  kind String @db.VarChar(8)
+  sourceKey String @db.VarChar(40)
+  targetKey String @db.VarChar(40)
+  configuration ProductConfiguration @relation(fields: [configurationId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "cpq_rules_configuration_fk")
+  source ProductOption @relation("CpqRuleSource", fields: [configurationId, sourceKey], references: [configurationId, key], onDelete: Restrict, onUpdate: Restrict, map: "cpq_rules_source_fk")
+  target ProductOption @relation("CpqRuleTarget", fields: [configurationId, targetKey], references: [configurationId, key], onDelete: Restrict, onUpdate: Restrict, map: "cpq_rules_target_fk")
+  @@unique([configurationId, kind, sourceKey, targetKey], map: "cpq_rules_u1")
+  @@index([configurationId, targetKey], map: "cpq_rules_i1")
+  @@map("cpq_rules")
+}
+
+model PriceBook {
+  id String @db.Uuid @id @default(uuid())
+  configurationId String @db.Uuid
+  version Int
+  currency String @db.VarChar(3)
+  status String @db.VarChar(8) @default("DRAFT")
+  isPublic Boolean @default(false)
+  basePrice Decimal @db.Decimal(14, 2)
+  effectiveFrom DateTime @db.Timestamptz(3)
+  effectiveUntil DateTime? @db.Timestamptz(3)
+  createdAt DateTime @db.Timestamptz(3) @default(now())
+  configuration ProductConfiguration @relation(fields: [configurationId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "cpq_price_books_configuration_fk")
+  optionPrices OptionPrice[]
+  tiers TierPrice[]
+  agreements CustomerAgreement[]
+  policy PricingPolicy?
+  snapshots PricingSnapshot[]
+  @@unique([id, configurationId], map: "cpq_price_books_u1")
+  @@unique([configurationId, currency, version], map: "cpq_price_books_u2")
+  @@index([configurationId, currency, status, effectiveFrom], map: "cpq_price_books_i1")
+  @@map("cpq_price_books")
+}
+
+model OptionPrice {
+  bookId String @db.Uuid
+  configurationId String @db.Uuid
+  optionKey String @db.VarChar(40)
+  unitPrice Decimal @db.Decimal(14, 2)
+  @@id([bookId, optionKey])
+  book PriceBook @relation(fields: [bookId, configurationId], references: [id, configurationId], onDelete: Restrict, onUpdate: Restrict, map: "cpq_option_prices_book_fk")
+  option ProductOption @relation(fields: [configurationId, optionKey], references: [configurationId, key], onDelete: Restrict, onUpdate: Restrict, map: "cpq_option_prices_option_fk")
+  @@index([configurationId, optionKey], map: "cpq_option_prices_i1")
+  @@map("cpq_option_prices")
+}
+
+model TierPrice {
+  bookId String @db.Uuid
+  minQuantity Int
+  unitPrice Decimal @db.Decimal(14, 2)
+  @@id([bookId, minQuantity])
+  book PriceBook @relation(fields: [bookId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "cpq_tier_prices_book_fk")
+  @@map("cpq_tier_prices")
+}
+
+model CustomerAgreement {
+  id String @db.Uuid @id @default(uuid())
+  bookId String @db.Uuid
+  companyId String @db.Uuid
+  version Int
+  status String @db.VarChar(8) @default("DRAFT")
+  basePrice Decimal? @db.Decimal(14, 2)
+  discountBps Int?
+  effectiveFrom DateTime @db.Timestamptz(3)
+  effectiveUntil DateTime? @db.Timestamptz(3)
+  createdAt DateTime @db.Timestamptz(3) @default(now())
+  book PriceBook @relation(fields: [bookId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "cpq_customer_agreements_book_fk")
+  company Company @relation(fields: [companyId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "cpq_customer_agreements_company_fk")
+  @@unique([bookId, companyId, version], map: "cpq_customer_agreements_u1")
+  @@index([bookId, companyId, status, effectiveFrom], map: "cpq_customer_agreements_i1")
+  @@index([companyId], map: "cpq_customer_agreements_i2")
+  @@map("cpq_customer_agreements")
+}
+
+model PricingPolicy {
+  bookId String @id @db.Uuid
+  productDiscountBps Int
+  taxBps Int
+  shippingFlat Decimal @db.Decimal(14, 2)
+  shippingPerUnit Decimal @db.Decimal(14, 2)
+  shippingTaxable Boolean @default(false)
+  book PriceBook @relation(fields: [bookId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "cpq_pricing_policies_book_fk")
+  @@map("cpq_pricing_policies")
+}
+
+model PricingSnapshot {
+  id String @db.Uuid @id @default(uuid())
+  configurationId String @db.Uuid
+  bookId String @db.Uuid
+  productId String @db.Uuid
+  companyId String @db.Uuid
+  inquiryItemId String @db.Uuid
+  actorId String
+  currency String @db.VarChar(3)
+  quantity Int
+  total Decimal @db.Decimal(24, 2)
+  payload Json
+  contentHash String @db.Char(64)
+  createdAt DateTime @db.Timestamptz(3) @default(now())
+  configuration ProductConfiguration @relation(fields: [configurationId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "cpq_pricing_snapshots_configuration_fk")
+  book PriceBook @relation(fields: [bookId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "cpq_pricing_snapshots_book_fk")
+  product Product @relation(fields: [productId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "cpq_pricing_snapshots_product_fk")
+  company Company @relation(fields: [companyId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "cpq_pricing_snapshots_company_fk")
+  inquiryItem InquiryItem @relation(fields: [inquiryItemId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "cpq_pricing_snapshots_inquiryItem_fk")
+  actor User @relation(fields: [actorId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "cpq_pricing_snapshots_actor_fk")
+  @@index([inquiryItemId, createdAt], map: "cpq_pricing_snapshots_i1")
+  @@index([companyId, createdAt], map: "cpq_pricing_snapshots_i2")
+  @@index([configurationId], map: "cpq_pricing_snapshots_i3")
+  @@index([bookId], map: "cpq_pricing_snapshots_i4")
+  @@index([productId], map: "cpq_pricing_snapshots_i5")
+  @@index([actorId], map: "cpq_pricing_snapshots_i6")
+  @@map("cpq_pricing_snapshots")
 }

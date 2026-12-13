@@ -256,3 +256,53 @@ export type ScheduledJobRun = Prisma.ScheduledJobRunModel
  * 
  */
 export type SchedulerJobAudit = Prisma.SchedulerJobAuditModel
+/**
+ * Model ProductConfiguration
+ * 
+ */
+export type ProductConfiguration = Prisma.ProductConfigurationModel
+/**
+ * Model ProductOptionGroup
+ * 
+ */
+export type ProductOptionGroup = Prisma.ProductOptionGroupModel
+/**
+ * Model ProductOption
+ * 
+ */
+export type ProductOption = Prisma.ProductOptionModel
+/**
+ * Model ConfigurationRule
+ * 
+ */
+export type ConfigurationRule = Prisma.ConfigurationRuleModel
+/**
+ * Model PriceBook
+ * 
+ */
+export type PriceBook = Prisma.PriceBookModel
+/**
+ * Model OptionPrice
+ * 
+ */
+export type OptionPrice = Prisma.OptionPriceModel
+/**
+ * Model TierPrice
+ * 
+ */
+export type TierPrice = Prisma.TierPriceModel
+/**
+ * Model CustomerAgreement
+ * 
+ */
+export type CustomerAgreement = Prisma.CustomerAgreementModel
+/**
+ * Model PricingPolicy
+ * 
+ */
+export type PricingPolicy = Prisma.PricingPolicyModel
+/**
+ * Model PricingSnapshot
+ * 
+ */
+export type PricingSnapshot = Prisma.PricingSnapshotModel

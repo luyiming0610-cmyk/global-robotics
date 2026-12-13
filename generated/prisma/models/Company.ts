@@ -203,6 +203,8 @@ export type CompanyWhereInput = {
   accessGrants?: Prisma.CompanyAccessGrantListRelationFilter
   contacts?: Prisma.ContactListRelationFilter
   inquiries?: Prisma.InquiryListRelationFilter
+  customerAgreements?: Prisma.CustomerAgreementListRelationFilter
+  pricingSnapshots?: Prisma.PricingSnapshotListRelationFilter
 }
 
 export type CompanyOrderByWithRelationInput = {
@@ -218,6 +220,8 @@ export type CompanyOrderByWithRelationInput = {
   accessGrants?: Prisma.CompanyAccessGrantOrderByRelationAggregateInput
   contacts?: Prisma.ContactOrderByRelationAggregateInput
   inquiries?: Prisma.InquiryOrderByRelationAggregateInput
+  customerAgreements?: Prisma.CustomerAgreementOrderByRelationAggregateInput
+  pricingSnapshots?: Prisma.PricingSnapshotOrderByRelationAggregateInput
 }
 
 export type CompanyWhereUniqueInput = Prisma.AtLeast<{
@@ -236,6 +240,8 @@ export type CompanyWhereUniqueInput = Prisma.AtLeast<{
   accessGrants?: Prisma.CompanyAccessGrantListRelationFilter
   contacts?: Prisma.ContactListRelationFilter
   inquiries?: Prisma.InquiryListRelationFilter
+  customerAgreements?: Prisma.CustomerAgreementListRelationFilter
+  pricingSnapshots?: Prisma.PricingSnapshotListRelationFilter
 }, "id">
 
 export type CompanyOrderByWithAggregationInput = {
@@ -276,6 +282,8 @@ export type CompanyCreateInput = {
   accessGrants?: Prisma.CompanyAccessGrantCreateNestedManyWithoutCompanyInput
   contacts?: Prisma.ContactCreateNestedManyWithoutCompanyInput
   inquiries?: Prisma.InquiryCreateNestedManyWithoutCompanyInput
+  customerAgreements?: Prisma.CustomerAgreementCreateNestedManyWithoutCompanyInput
+  pricingSnapshots?: Prisma.PricingSnapshotCreateNestedManyWithoutCompanyInput
 }
 
 export type CompanyUncheckedCreateInput = {
@@ -290,6 +298,8 @@ export type CompanyUncheckedCreateInput = {
   accessGrants?: Prisma.CompanyAccessGrantUncheckedCreateNestedManyWithoutCompanyInput
   contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutCompanyInput
   inquiries?: Prisma.InquiryUncheckedCreateNestedManyWithoutCompanyInput
+  customerAgreements?: Prisma.CustomerAgreementUncheckedCreateNestedManyWithoutCompanyInput
+  pricingSnapshots?: Prisma.PricingSnapshotUncheckedCreateNestedManyWithoutCompanyInput
 }
 
 export type CompanyUpdateInput = {
@@ -304,6 +314,8 @@ export type CompanyUpdateInput = {
   accessGrants?: Prisma.CompanyAccessGrantUpdateManyWithoutCompanyNestedInput
   contacts?: Prisma.ContactUpdateManyWithoutCompanyNestedInput
   inquiries?: Prisma.InquiryUpdateManyWithoutCompanyNestedInput
+  customerAgreements?: Prisma.CustomerAgreementUpdateManyWithoutCompanyNestedInput
+  pricingSnapshots?: Prisma.PricingSnapshotUpdateManyWithoutCompanyNestedInput
 }
 
 export type CompanyUncheckedUpdateInput = {
@@ -318,6 +330,8 @@ export type CompanyUncheckedUpdateInput = {
   accessGrants?: Prisma.CompanyAccessGrantUncheckedUpdateManyWithoutCompanyNestedInput
   contacts?: Prisma.ContactUncheckedUpdateManyWithoutCompanyNestedInput
   inquiries?: Prisma.InquiryUncheckedUpdateManyWithoutCompanyNestedInput
+  customerAgreements?: Prisma.CustomerAgreementUncheckedUpdateManyWithoutCompanyNestedInput
+  pricingSnapshots?: Prisma.PricingSnapshotUncheckedUpdateManyWithoutCompanyNestedInput
 }
 
 export type CompanyCreateManyInput = {
@@ -496,6 +510,34 @@ export type CompanyUpdateOneRequiredWithoutAccessGrantsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.CompanyUpdateToOneWithWhereWithoutAccessGrantsInput, Prisma.CompanyUpdateWithoutAccessGrantsInput>, Prisma.CompanyUncheckedUpdateWithoutAccessGrantsInput>
 }
 
+export type CompanyCreateNestedOneWithoutCustomerAgreementsInput = {
+  create?: Prisma.XOR<Prisma.CompanyCreateWithoutCustomerAgreementsInput, Prisma.CompanyUncheckedCreateWithoutCustomerAgreementsInput>
+  connectOrCreate?: Prisma.CompanyCreateOrConnectWithoutCustomerAgreementsInput
+  connect?: Prisma.CompanyWhereUniqueInput
+}
+
+export type CompanyUpdateOneRequiredWithoutCustomerAgreementsNestedInput = {
+  create?: Prisma.XOR<Prisma.CompanyCreateWithoutCustomerAgreementsInput, Prisma.CompanyUncheckedCreateWithoutCustomerAgreementsInput>
+  connectOrCreate?: Prisma.CompanyCreateOrConnectWithoutCustomerAgreementsInput
+  upsert?: Prisma.CompanyUpsertWithoutCustomerAgreementsInput
+  connect?: Prisma.CompanyWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.CompanyUpdateToOneWithWhereWithoutCustomerAgreementsInput, Prisma.CompanyUpdateWithoutCustomerAgreementsInput>, Prisma.CompanyUncheckedUpdateWithoutCustomerAgreementsInput>
+}
+
+export type CompanyCreateNestedOneWithoutPricingSnapshotsInput = {
+  create?: Prisma.XOR<Prisma.CompanyCreateWithoutPricingSnapshotsInput, Prisma.CompanyUncheckedCreateWithoutPricingSnapshotsInput>
+  connectOrCreate?: Prisma.CompanyCreateOrConnectWithoutPricingSnapshotsInput
+  connect?: Prisma.CompanyWhereUniqueInput
+}
+
+export type CompanyUpdateOneRequiredWithoutPricingSnapshotsNestedInput = {
+  create?: Prisma.XOR<Prisma.CompanyCreateWithoutPricingSnapshotsInput, Prisma.CompanyUncheckedCreateWithoutPricingSnapshotsInput>
+  connectOrCreate?: Prisma.CompanyCreateOrConnectWithoutPricingSnapshotsInput
+  upsert?: Prisma.CompanyUpsertWithoutPricingSnapshotsInput
+  connect?: Prisma.CompanyWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.CompanyUpdateToOneWithWhereWithoutPricingSnapshotsInput, Prisma.CompanyUpdateWithoutPricingSnapshotsInput>, Prisma.CompanyUncheckedUpdateWithoutPricingSnapshotsInput>
+}
+
 export type CompanyCreateWithoutContactsInput = {
   id?: string
   name: string
@@ -507,6 +549,8 @@ export type CompanyCreateWithoutContactsInput = {
   ownershipHistory?: Prisma.CompanyOwnershipAuditCreateNestedManyWithoutCompanyInput
   accessGrants?: Prisma.CompanyAccessGrantCreateNestedManyWithoutCompanyInput
   inquiries?: Prisma.InquiryCreateNestedManyWithoutCompanyInput
+  customerAgreements?: Prisma.CustomerAgreementCreateNestedManyWithoutCompanyInput
+  pricingSnapshots?: Prisma.PricingSnapshotCreateNestedManyWithoutCompanyInput
 }
 
 export type CompanyUncheckedCreateWithoutContactsInput = {
@@ -520,6 +564,8 @@ export type CompanyUncheckedCreateWithoutContactsInput = {
   ownershipHistory?: Prisma.CompanyOwnershipAuditUncheckedCreateNestedManyWithoutCompanyInput
   accessGrants?: Prisma.CompanyAccessGrantUncheckedCreateNestedManyWithoutCompanyInput
   inquiries?: Prisma.InquiryUncheckedCreateNestedManyWithoutCompanyInput
+  customerAgreements?: Prisma.CustomerAgreementUncheckedCreateNestedManyWithoutCompanyInput
+  pricingSnapshots?: Prisma.PricingSnapshotUncheckedCreateNestedManyWithoutCompanyInput
 }
 
 export type CompanyCreateOrConnectWithoutContactsInput = {
@@ -549,6 +595,8 @@ export type CompanyUpdateWithoutContactsInput = {
   ownershipHistory?: Prisma.CompanyOwnershipAuditUpdateManyWithoutCompanyNestedInput
   accessGrants?: Prisma.CompanyAccessGrantUpdateManyWithoutCompanyNestedInput
   inquiries?: Prisma.InquiryUpdateManyWithoutCompanyNestedInput
+  customerAgreements?: Prisma.CustomerAgreementUpdateManyWithoutCompanyNestedInput
+  pricingSnapshots?: Prisma.PricingSnapshotUpdateManyWithoutCompanyNestedInput
 }
 
 export type CompanyUncheckedUpdateWithoutContactsInput = {
@@ -562,6 +610,8 @@ export type CompanyUncheckedUpdateWithoutContactsInput = {
   ownershipHistory?: Prisma.CompanyOwnershipAuditUncheckedUpdateManyWithoutCompanyNestedInput
   accessGrants?: Prisma.CompanyAccessGrantUncheckedUpdateManyWithoutCompanyNestedInput
   inquiries?: Prisma.InquiryUncheckedUpdateManyWithoutCompanyNestedInput
+  customerAgreements?: Prisma.CustomerAgreementUncheckedUpdateManyWithoutCompanyNestedInput
+  pricingSnapshots?: Prisma.PricingSnapshotUncheckedUpdateManyWithoutCompanyNestedInput
 }
 
 export type CompanyCreateWithoutInquiriesInput = {
@@ -575,6 +625,8 @@ export type CompanyCreateWithoutInquiriesInput = {
   ownershipHistory?: Prisma.CompanyOwnershipAuditCreateNestedManyWithoutCompanyInput
   accessGrants?: Prisma.CompanyAccessGrantCreateNestedManyWithoutCompanyInput
   contacts?: Prisma.ContactCreateNestedManyWithoutCompanyInput
+  customerAgreements?: Prisma.CustomerAgreementCreateNestedManyWithoutCompanyInput
+  pricingSnapshots?: Prisma.PricingSnapshotCreateNestedManyWithoutCompanyInput
 }
 
 export type CompanyUncheckedCreateWithoutInquiriesInput = {
@@ -588,6 +640,8 @@ export type CompanyUncheckedCreateWithoutInquiriesInput = {
   ownershipHistory?: Prisma.CompanyOwnershipAuditUncheckedCreateNestedManyWithoutCompanyInput
   accessGrants?: Prisma.CompanyAccessGrantUncheckedCreateNestedManyWithoutCompanyInput
   contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutCompanyInput
+  customerAgreements?: Prisma.CustomerAgreementUncheckedCreateNestedManyWithoutCompanyInput
+  pricingSnapshots?: Prisma.PricingSnapshotUncheckedCreateNestedManyWithoutCompanyInput
 }
 
 export type CompanyCreateOrConnectWithoutInquiriesInput = {
@@ -617,6 +671,8 @@ export type CompanyUpdateWithoutInquiriesInput = {
   ownershipHistory?: Prisma.CompanyOwnershipAuditUpdateManyWithoutCompanyNestedInput
   accessGrants?: Prisma.CompanyAccessGrantUpdateManyWithoutCompanyNestedInput
   contacts?: Prisma.ContactUpdateManyWithoutCompanyNestedInput
+  customerAgreements?: Prisma.CustomerAgreementUpdateManyWithoutCompanyNestedInput
+  pricingSnapshots?: Prisma.PricingSnapshotUpdateManyWithoutCompanyNestedInput
 }
 
 export type CompanyUncheckedUpdateWithoutInquiriesInput = {
@@ -630,6 +686,8 @@ export type CompanyUncheckedUpdateWithoutInquiriesInput = {
   ownershipHistory?: Prisma.CompanyOwnershipAuditUncheckedUpdateManyWithoutCompanyNestedInput
   accessGrants?: Prisma.CompanyAccessGrantUncheckedUpdateManyWithoutCompanyNestedInput
   contacts?: Prisma.ContactUncheckedUpdateManyWithoutCompanyNestedInput
+  customerAgreements?: Prisma.CustomerAgreementUncheckedUpdateManyWithoutCompanyNestedInput
+  pricingSnapshots?: Prisma.PricingSnapshotUncheckedUpdateManyWithoutCompanyNestedInput
 }
 
 export type CompanyCreateWithoutOwnerInput = {
@@ -643,6 +701,8 @@ export type CompanyCreateWithoutOwnerInput = {
   accessGrants?: Prisma.CompanyAccessGrantCreateNestedManyWithoutCompanyInput
   contacts?: Prisma.ContactCreateNestedManyWithoutCompanyInput
   inquiries?: Prisma.InquiryCreateNestedManyWithoutCompanyInput
+  customerAgreements?: Prisma.CustomerAgreementCreateNestedManyWithoutCompanyInput
+  pricingSnapshots?: Prisma.PricingSnapshotCreateNestedManyWithoutCompanyInput
 }
 
 export type CompanyUncheckedCreateWithoutOwnerInput = {
@@ -656,6 +716,8 @@ export type CompanyUncheckedCreateWithoutOwnerInput = {
   accessGrants?: Prisma.CompanyAccessGrantUncheckedCreateNestedManyWithoutCompanyInput
   contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutCompanyInput
   inquiries?: Prisma.InquiryUncheckedCreateNestedManyWithoutCompanyInput
+  customerAgreements?: Prisma.CustomerAgreementUncheckedCreateNestedManyWithoutCompanyInput
+  pricingSnapshots?: Prisma.PricingSnapshotUncheckedCreateNestedManyWithoutCompanyInput
 }
 
 export type CompanyCreateOrConnectWithoutOwnerInput = {
@@ -708,6 +770,8 @@ export type CompanyCreateWithoutOwnershipHistoryInput = {
   accessGrants?: Prisma.CompanyAccessGrantCreateNestedManyWithoutCompanyInput
   contacts?: Prisma.ContactCreateNestedManyWithoutCompanyInput
   inquiries?: Prisma.InquiryCreateNestedManyWithoutCompanyInput
+  customerAgreements?: Prisma.CustomerAgreementCreateNestedManyWithoutCompanyInput
+  pricingSnapshots?: Prisma.PricingSnapshotCreateNestedManyWithoutCompanyInput
 }
 
 export type CompanyUncheckedCreateWithoutOwnershipHistoryInput = {
@@ -721,6 +785,8 @@ export type CompanyUncheckedCreateWithoutOwnershipHistoryInput = {
   accessGrants?: Prisma.CompanyAccessGrantUncheckedCreateNestedManyWithoutCompanyInput
   contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutCompanyInput
   inquiries?: Prisma.InquiryUncheckedCreateNestedManyWithoutCompanyInput
+  customerAgreements?: Prisma.CustomerAgreementUncheckedCreateNestedManyWithoutCompanyInput
+  pricingSnapshots?: Prisma.PricingSnapshotUncheckedCreateNestedManyWithoutCompanyInput
 }
 
 export type CompanyCreateOrConnectWithoutOwnershipHistoryInput = {
@@ -750,6 +816,8 @@ export type CompanyUpdateWithoutOwnershipHistoryInput = {
   accessGrants?: Prisma.CompanyAccessGrantUpdateManyWithoutCompanyNestedInput
   contacts?: Prisma.ContactUpdateManyWithoutCompanyNestedInput
   inquiries?: Prisma.InquiryUpdateManyWithoutCompanyNestedInput
+  customerAgreements?: Prisma.CustomerAgreementUpdateManyWithoutCompanyNestedInput
+  pricingSnapshots?: Prisma.PricingSnapshotUpdateManyWithoutCompanyNestedInput
 }
 
 export type CompanyUncheckedUpdateWithoutOwnershipHistoryInput = {
@@ -763,6 +831,8 @@ export type CompanyUncheckedUpdateWithoutOwnershipHistoryInput = {
   accessGrants?: Prisma.CompanyAccessGrantUncheckedUpdateManyWithoutCompanyNestedInput
   contacts?: Prisma.ContactUncheckedUpdateManyWithoutCompanyNestedInput
   inquiries?: Prisma.InquiryUncheckedUpdateManyWithoutCompanyNestedInput
+  customerAgreements?: Prisma.CustomerAgreementUncheckedUpdateManyWithoutCompanyNestedInput
+  pricingSnapshots?: Prisma.PricingSnapshotUncheckedUpdateManyWithoutCompanyNestedInput
 }
 
 export type CompanyCreateWithoutAccessGrantsInput = {
@@ -776,6 +846,8 @@ export type CompanyCreateWithoutAccessGrantsInput = {
   ownershipHistory?: Prisma.CompanyOwnershipAuditCreateNestedManyWithoutCompanyInput
   contacts?: Prisma.ContactCreateNestedManyWithoutCompanyInput
   inquiries?: Prisma.InquiryCreateNestedManyWithoutCompanyInput
+  customerAgreements?: Prisma.CustomerAgreementCreateNestedManyWithoutCompanyInput
+  pricingSnapshots?: Prisma.PricingSnapshotCreateNestedManyWithoutCompanyInput
 }
 
 export type CompanyUncheckedCreateWithoutAccessGrantsInput = {
@@ -789,6 +861,8 @@ export type CompanyUncheckedCreateWithoutAccessGrantsInput = {
   ownershipHistory?: Prisma.CompanyOwnershipAuditUncheckedCreateNestedManyWithoutCompanyInput
   contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutCompanyInput
   inquiries?: Prisma.InquiryUncheckedCreateNestedManyWithoutCompanyInput
+  customerAgreements?: Prisma.CustomerAgreementUncheckedCreateNestedManyWithoutCompanyInput
+  pricingSnapshots?: Prisma.PricingSnapshotUncheckedCreateNestedManyWithoutCompanyInput
 }
 
 export type CompanyCreateOrConnectWithoutAccessGrantsInput = {
@@ -818,6 +892,8 @@ export type CompanyUpdateWithoutAccessGrantsInput = {
   ownershipHistory?: Prisma.CompanyOwnershipAuditUpdateManyWithoutCompanyNestedInput
   contacts?: Prisma.ContactUpdateManyWithoutCompanyNestedInput
   inquiries?: Prisma.InquiryUpdateManyWithoutCompanyNestedInput
+  customerAgreements?: Prisma.CustomerAgreementUpdateManyWithoutCompanyNestedInput
+  pricingSnapshots?: Prisma.PricingSnapshotUpdateManyWithoutCompanyNestedInput
 }
 
 export type CompanyUncheckedUpdateWithoutAccessGrantsInput = {
@@ -831,6 +907,160 @@ export type CompanyUncheckedUpdateWithoutAccessGrantsInput = {
   ownershipHistory?: Prisma.CompanyOwnershipAuditUncheckedUpdateManyWithoutCompanyNestedInput
   contacts?: Prisma.ContactUncheckedUpdateManyWithoutCompanyNestedInput
   inquiries?: Prisma.InquiryUncheckedUpdateManyWithoutCompanyNestedInput
+  customerAgreements?: Prisma.CustomerAgreementUncheckedUpdateManyWithoutCompanyNestedInput
+  pricingSnapshots?: Prisma.PricingSnapshotUncheckedUpdateManyWithoutCompanyNestedInput
+}
+
+export type CompanyCreateWithoutCustomerAgreementsInput = {
+  id?: string
+  name: string
+  country: string
+  status?: $Enums.CompanyStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  owner?: Prisma.UserCreateNestedOneWithoutOwnedCompaniesInput
+  ownershipHistory?: Prisma.CompanyOwnershipAuditCreateNestedManyWithoutCompanyInput
+  accessGrants?: Prisma.CompanyAccessGrantCreateNestedManyWithoutCompanyInput
+  contacts?: Prisma.ContactCreateNestedManyWithoutCompanyInput
+  inquiries?: Prisma.InquiryCreateNestedManyWithoutCompanyInput
+  pricingSnapshots?: Prisma.PricingSnapshotCreateNestedManyWithoutCompanyInput
+}
+
+export type CompanyUncheckedCreateWithoutCustomerAgreementsInput = {
+  id?: string
+  name: string
+  country: string
+  status?: $Enums.CompanyStatus
+  ownerId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  ownershipHistory?: Prisma.CompanyOwnershipAuditUncheckedCreateNestedManyWithoutCompanyInput
+  accessGrants?: Prisma.CompanyAccessGrantUncheckedCreateNestedManyWithoutCompanyInput
+  contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutCompanyInput
+  inquiries?: Prisma.InquiryUncheckedCreateNestedManyWithoutCompanyInput
+  pricingSnapshots?: Prisma.PricingSnapshotUncheckedCreateNestedManyWithoutCompanyInput
+}
+
+export type CompanyCreateOrConnectWithoutCustomerAgreementsInput = {
+  where: Prisma.CompanyWhereUniqueInput
+  create: Prisma.XOR<Prisma.CompanyCreateWithoutCustomerAgreementsInput, Prisma.CompanyUncheckedCreateWithoutCustomerAgreementsInput>
+}
+
+export type CompanyUpsertWithoutCustomerAgreementsInput = {
+  update: Prisma.XOR<Prisma.CompanyUpdateWithoutCustomerAgreementsInput, Prisma.CompanyUncheckedUpdateWithoutCustomerAgreementsInput>
+  create: Prisma.XOR<Prisma.CompanyCreateWithoutCustomerAgreementsInput, Prisma.CompanyUncheckedCreateWithoutCustomerAgreementsInput>
+  where?: Prisma.CompanyWhereInput
+}
+
+export type CompanyUpdateToOneWithWhereWithoutCustomerAgreementsInput = {
+  where?: Prisma.CompanyWhereInput
+  data: Prisma.XOR<Prisma.CompanyUpdateWithoutCustomerAgreementsInput, Prisma.CompanyUncheckedUpdateWithoutCustomerAgreementsInput>
+}
+
+export type CompanyUpdateWithoutCustomerAgreementsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  country?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumCompanyStatusFieldUpdateOperationsInput | $Enums.CompanyStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  owner?: Prisma.UserUpdateOneWithoutOwnedCompaniesNestedInput
+  ownershipHistory?: Prisma.CompanyOwnershipAuditUpdateManyWithoutCompanyNestedInput
+  accessGrants?: Prisma.CompanyAccessGrantUpdateManyWithoutCompanyNestedInput
+  contacts?: Prisma.ContactUpdateManyWithoutCompanyNestedInput
+  inquiries?: Prisma.InquiryUpdateManyWithoutCompanyNestedInput
+  pricingSnapshots?: Prisma.PricingSnapshotUpdateManyWithoutCompanyNestedInput
+}
+
+export type CompanyUncheckedUpdateWithoutCustomerAgreementsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  country?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumCompanyStatusFieldUpdateOperationsInput | $Enums.CompanyStatus
+  ownerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  ownershipHistory?: Prisma.CompanyOwnershipAuditUncheckedUpdateManyWithoutCompanyNestedInput
+  accessGrants?: Prisma.CompanyAccessGrantUncheckedUpdateManyWithoutCompanyNestedInput
+  contacts?: Prisma.ContactUncheckedUpdateManyWithoutCompanyNestedInput
+  inquiries?: Prisma.InquiryUncheckedUpdateManyWithoutCompanyNestedInput
+  pricingSnapshots?: Prisma.PricingSnapshotUncheckedUpdateManyWithoutCompanyNestedInput
+}
+
+export type CompanyCreateWithoutPricingSnapshotsInput = {
+  id?: string
+  name: string
+  country: string
+  status?: $Enums.CompanyStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  owner?: Prisma.UserCreateNestedOneWithoutOwnedCompaniesInput
+  ownershipHistory?: Prisma.CompanyOwnershipAuditCreateNestedManyWithoutCompanyInput
+  accessGrants?: Prisma.CompanyAccessGrantCreateNestedManyWithoutCompanyInput
+  contacts?: Prisma.ContactCreateNestedManyWithoutCompanyInput
+  inquiries?: Prisma.InquiryCreateNestedManyWithoutCompanyInput
+  customerAgreements?: Prisma.CustomerAgreementCreateNestedManyWithoutCompanyInput
+}
+
+export type CompanyUncheckedCreateWithoutPricingSnapshotsInput = {
+  id?: string
+  name: string
+  country: string
+  status?: $Enums.CompanyStatus
+  ownerId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  ownershipHistory?: Prisma.CompanyOwnershipAuditUncheckedCreateNestedManyWithoutCompanyInput
+  accessGrants?: Prisma.CompanyAccessGrantUncheckedCreateNestedManyWithoutCompanyInput
+  contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutCompanyInput
+  inquiries?: Prisma.InquiryUncheckedCreateNestedManyWithoutCompanyInput
+  customerAgreements?: Prisma.CustomerAgreementUncheckedCreateNestedManyWithoutCompanyInput
+}
+
+export type CompanyCreateOrConnectWithoutPricingSnapshotsInput = {
+  where: Prisma.CompanyWhereUniqueInput
+  create: Prisma.XOR<Prisma.CompanyCreateWithoutPricingSnapshotsInput, Prisma.CompanyUncheckedCreateWithoutPricingSnapshotsInput>
+}
+
+export type CompanyUpsertWithoutPricingSnapshotsInput = {
+  update: Prisma.XOR<Prisma.CompanyUpdateWithoutPricingSnapshotsInput, Prisma.CompanyUncheckedUpdateWithoutPricingSnapshotsInput>
+  create: Prisma.XOR<Prisma.CompanyCreateWithoutPricingSnapshotsInput, Prisma.CompanyUncheckedCreateWithoutPricingSnapshotsInput>
+  where?: Prisma.CompanyWhereInput
+}
+
+export type CompanyUpdateToOneWithWhereWithoutPricingSnapshotsInput = {
+  where?: Prisma.CompanyWhereInput
+  data: Prisma.XOR<Prisma.CompanyUpdateWithoutPricingSnapshotsInput, Prisma.CompanyUncheckedUpdateWithoutPricingSnapshotsInput>
+}
+
+export type CompanyUpdateWithoutPricingSnapshotsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  country?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumCompanyStatusFieldUpdateOperationsInput | $Enums.CompanyStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  owner?: Prisma.UserUpdateOneWithoutOwnedCompaniesNestedInput
+  ownershipHistory?: Prisma.CompanyOwnershipAuditUpdateManyWithoutCompanyNestedInput
+  accessGrants?: Prisma.CompanyAccessGrantUpdateManyWithoutCompanyNestedInput
+  contacts?: Prisma.ContactUpdateManyWithoutCompanyNestedInput
+  inquiries?: Prisma.InquiryUpdateManyWithoutCompanyNestedInput
+  customerAgreements?: Prisma.CustomerAgreementUpdateManyWithoutCompanyNestedInput
+}
+
+export type CompanyUncheckedUpdateWithoutPricingSnapshotsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  country?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumCompanyStatusFieldUpdateOperationsInput | $Enums.CompanyStatus
+  ownerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  ownershipHistory?: Prisma.CompanyOwnershipAuditUncheckedUpdateManyWithoutCompanyNestedInput
+  accessGrants?: Prisma.CompanyAccessGrantUncheckedUpdateManyWithoutCompanyNestedInput
+  contacts?: Prisma.ContactUncheckedUpdateManyWithoutCompanyNestedInput
+  inquiries?: Prisma.InquiryUncheckedUpdateManyWithoutCompanyNestedInput
+  customerAgreements?: Prisma.CustomerAgreementUncheckedUpdateManyWithoutCompanyNestedInput
 }
 
 export type CompanyCreateManyOwnerInput = {
@@ -853,6 +1083,8 @@ export type CompanyUpdateWithoutOwnerInput = {
   accessGrants?: Prisma.CompanyAccessGrantUpdateManyWithoutCompanyNestedInput
   contacts?: Prisma.ContactUpdateManyWithoutCompanyNestedInput
   inquiries?: Prisma.InquiryUpdateManyWithoutCompanyNestedInput
+  customerAgreements?: Prisma.CustomerAgreementUpdateManyWithoutCompanyNestedInput
+  pricingSnapshots?: Prisma.PricingSnapshotUpdateManyWithoutCompanyNestedInput
 }
 
 export type CompanyUncheckedUpdateWithoutOwnerInput = {
@@ -866,6 +1098,8 @@ export type CompanyUncheckedUpdateWithoutOwnerInput = {
   accessGrants?: Prisma.CompanyAccessGrantUncheckedUpdateManyWithoutCompanyNestedInput
   contacts?: Prisma.ContactUncheckedUpdateManyWithoutCompanyNestedInput
   inquiries?: Prisma.InquiryUncheckedUpdateManyWithoutCompanyNestedInput
+  customerAgreements?: Prisma.CustomerAgreementUncheckedUpdateManyWithoutCompanyNestedInput
+  pricingSnapshots?: Prisma.PricingSnapshotUncheckedUpdateManyWithoutCompanyNestedInput
 }
 
 export type CompanyUncheckedUpdateManyWithoutOwnerInput = {
@@ -887,6 +1121,8 @@ export type CompanyCountOutputType = {
   accessGrants: number
   contacts: number
   inquiries: number
+  customerAgreements: number
+  pricingSnapshots: number
 }
 
 export type CompanyCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -894,6 +1130,8 @@ export type CompanyCountOutputTypeSelect<ExtArgs extends runtime.Types.Extension
   accessGrants?: boolean | CompanyCountOutputTypeCountAccessGrantsArgs
   contacts?: boolean | CompanyCountOutputTypeCountContactsArgs
   inquiries?: boolean | CompanyCountOutputTypeCountInquiriesArgs
+  customerAgreements?: boolean | CompanyCountOutputTypeCountCustomerAgreementsArgs
+  pricingSnapshots?: boolean | CompanyCountOutputTypeCountPricingSnapshotsArgs
 }
 
 /**
@@ -934,6 +1172,20 @@ export type CompanyCountOutputTypeCountInquiriesArgs<ExtArgs extends runtime.Typ
   where?: Prisma.InquiryWhereInput
 }
 
+/**
+ * CompanyCountOutputType without action
+ */
+export type CompanyCountOutputTypeCountCustomerAgreementsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.CustomerAgreementWhereInput
+}
+
+/**
+ * CompanyCountOutputType without action
+ */
+export type CompanyCountOutputTypeCountPricingSnapshotsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.PricingSnapshotWhereInput
+}
+
 
 export type CompanySelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -948,6 +1200,8 @@ export type CompanySelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   accessGrants?: boolean | Prisma.Company$accessGrantsArgs<ExtArgs>
   contacts?: boolean | Prisma.Company$contactsArgs<ExtArgs>
   inquiries?: boolean | Prisma.Company$inquiriesArgs<ExtArgs>
+  customerAgreements?: boolean | Prisma.Company$customerAgreementsArgs<ExtArgs>
+  pricingSnapshots?: boolean | Prisma.Company$pricingSnapshotsArgs<ExtArgs>
   _count?: boolean | Prisma.CompanyCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["company"]>
 
@@ -990,6 +1244,8 @@ export type CompanyInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs
   accessGrants?: boolean | Prisma.Company$accessGrantsArgs<ExtArgs>
   contacts?: boolean | Prisma.Company$contactsArgs<ExtArgs>
   inquiries?: boolean | Prisma.Company$inquiriesArgs<ExtArgs>
+  customerAgreements?: boolean | Prisma.Company$customerAgreementsArgs<ExtArgs>
+  pricingSnapshots?: boolean | Prisma.Company$pricingSnapshotsArgs<ExtArgs>
   _count?: boolean | Prisma.CompanyCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type CompanyIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1007,6 +1263,8 @@ export type $CompanyPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     accessGrants: Prisma.$CompanyAccessGrantPayload<ExtArgs>[]
     contacts: Prisma.$ContactPayload<ExtArgs>[]
     inquiries: Prisma.$InquiryPayload<ExtArgs>[]
+    customerAgreements: Prisma.$CustomerAgreementPayload<ExtArgs>[]
+    pricingSnapshots: Prisma.$PricingSnapshotPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1415,6 +1673,8 @@ export interface Prisma__CompanyClient<T, Null = never, ExtArgs extends runtime.
   accessGrants<T extends Prisma.Company$accessGrantsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Company$accessGrantsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CompanyAccessGrantPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   contacts<T extends Prisma.Company$contactsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Company$contactsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ContactPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   inquiries<T extends Prisma.Company$inquiriesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Company$inquiriesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InquiryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  customerAgreements<T extends Prisma.Company$customerAgreementsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Company$customerAgreementsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CustomerAgreementPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  pricingSnapshots<T extends Prisma.Company$pricingSnapshotsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Company$pricingSnapshotsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PricingSnapshotPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1964,6 +2224,54 @@ export type Company$inquiriesArgs<ExtArgs extends runtime.Types.Extensions.Inter
   take?: number
   skip?: number
   distinct?: Prisma.InquiryScalarFieldEnum | Prisma.InquiryScalarFieldEnum[]
+}
+
+/**
+ * Company.customerAgreements
+ */
+export type Company$customerAgreementsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the CustomerAgreement
+   */
+  select?: Prisma.CustomerAgreementSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the CustomerAgreement
+   */
+  omit?: Prisma.CustomerAgreementOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CustomerAgreementInclude<ExtArgs> | null
+  where?: Prisma.CustomerAgreementWhereInput
+  orderBy?: Prisma.CustomerAgreementOrderByWithRelationInput | Prisma.CustomerAgreementOrderByWithRelationInput[]
+  cursor?: Prisma.CustomerAgreementWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.CustomerAgreementScalarFieldEnum | Prisma.CustomerAgreementScalarFieldEnum[]
+}
+
+/**
+ * Company.pricingSnapshots
+ */
+export type Company$pricingSnapshotsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PricingSnapshot
+   */
+  select?: Prisma.PricingSnapshotSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the PricingSnapshot
+   */
+  omit?: Prisma.PricingSnapshotOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PricingSnapshotInclude<ExtArgs> | null
+  where?: Prisma.PricingSnapshotWhereInput
+  orderBy?: Prisma.PricingSnapshotOrderByWithRelationInput | Prisma.PricingSnapshotOrderByWithRelationInput[]
+  cursor?: Prisma.PricingSnapshotWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.PricingSnapshotScalarFieldEnum | Prisma.PricingSnapshotScalarFieldEnum[]
 }
 
 /**
