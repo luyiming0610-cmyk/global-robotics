@@ -217,3 +217,18 @@ export type OperationalAlert = Prisma.OperationalAlertModel
  * 
  */
 export type BackupRecord = Prisma.BackupRecordModel
+/**
+ * Model ScheduledJob
+ * 
+ */
+export type ScheduledJob = Prisma.ScheduledJobModel
+/**
+ * Model ScheduledJobRun
+ * 
+ */
+export type ScheduledJobRun = Prisma.ScheduledJobRunModel
+/**
+ * Model SchedulerJobAudit
+ * 
+ */
+export type SchedulerJobAudit = Prisma.SchedulerJobAuditModel

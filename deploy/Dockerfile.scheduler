@@ -5,5 +5,7 @@ COPY --from=release /usr/local/bin/node /usr/local/bin/node
 COPY --from=release /app /app
 WORKDIR /app
 USER 1000:1000
+ENV SCHEDULER_HEALTH_FILE=/tmp/global-robotics-scheduler-health.json
+HEALTHCHECK --interval=15s --timeout=8s --start-period=60s --retries=3 CMD ["node", "scripts/scheduler-health.mjs"]
 ENTRYPOINT ["node"]
 CMD ["scripts/scheduler.mjs"]

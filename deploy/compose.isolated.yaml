@@ -87,13 +87,20 @@ services:
       DATABASE_URL: postgresql://staging:${STAGING_POSTGRES_PASSWORD:?Set a staging-only database password}@db:5432/global_robotics_staging
       MAIL_NOTIFICATIONS_ENABLED: "false"
       OPS_ALERT_WEBHOOK_URL: ${OPS_ALERT_WEBHOOK_URL:-}
+      SCHEDULER_HEALTH_FILE: /tmp/global-robotics-scheduler-health.json
       BACKUP_MAX_AGE_HOURS: ${BACKUP_MAX_AGE_HOURS:-26}
     networks: [private]
     depends_on:
       db:
         condition: service_healthy
     healthcheck:
-      disable: true
+      test: ["CMD", "node", "scripts/scheduler-health.mjs"]
+      interval: 15s
+      timeout: 8s
+      start_period: 60s
+      retries: 3
+    stop_grace_period: 45s
+    tmpfs: ["/tmp:rw,noexec,nosuid,nodev,mode=1777"]
     cap_drop: ["ALL"]
     read_only: true
     security_opt: ["no-new-privileges:true"]

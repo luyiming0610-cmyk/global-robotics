@@ -82,7 +82,7 @@ services:
       - ${BACKUP_DIR:?Set BACKUP_DIR}:/backup
       - ${OFFSITE_MOUNT:?Set OFFSITE_MOUNT}:/offsite
     networks: [private, frontend]
-    healthcheck: {disable: true}
+    stop_grace_period: 45s
 networks:
   private: {internal: true}
   frontend: {}

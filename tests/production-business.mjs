@@ -6,6 +6,32 @@ import { randomBytes } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { chromium } from "playwright-core";
 
+const schedulerStatusSelector = page => page.getByRole("combobox", { name: "Status", exact: true });
+function chromiumPath() {
+  const executablePath = [process.env.CHROMIUM_PATH, chromium.executablePath(),
+    "C:/Program Files/Google/Chrome/Application/chrome.exe",
+    "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
+    "/usr/bin/chromium", "/usr/bin/chromium-browser"].find(p => p && existsSync(p));
+  assert.ok(executablePath, "Chromium unavailable");
+  return executablePath;
+}
+// Runs independently of Compose and cannot touch a database. The nested label
+// matches the actual P22.4 JSX. getByLabel(exact) includes option text in this
+// structure; the combobox's accessible name correctly remains Status.
+if (process.argv.includes("--scheduler-selector-check")) {
+  const checkBrowser = await chromium.launch({ executablePath: chromiumPath(), headless: true });
+  try {
+    const checkPage = await checkBrowser.newPage();
+    await checkPage.setContent('<form><label>Task<select name="job"><option value="">All tasks</option><option value="system.monitor">Operational monitoring</option></select></label><label>Status<select name="status"><option value="">All statuses</option><option value="RUNNING">RUNNING</option><option value="SUCCEEDED">SUCCEEDED</option><option value="FAILED">FAILED</option><option value="TIMED_OUT">TIMED_OUT</option></select></label><button type="submit">Apply filters</button></form>');
+    assert.equal(await schedulerStatusSelector(checkPage).count(), 1, "history status combobox must be unique");
+    await schedulerStatusSelector(checkPage).selectOption("SUCCEEDED");
+    assert.equal(await checkPage.locator('select[name="status"]').inputValue(), "SUCCEEDED");
+    assert.equal(await checkPage.getByRole("button", {name:"Apply filters",exact:true}).count(),1);
+    console.log("P22.6 CHROMIUM SCHEDULER FILTER SELECTOR REGRESSION PASS");
+  } finally { await checkBrowser.close(); }
+  process.exit(0);
+}
+
 const stages = ["login", "rfq", "quotation", "feedback", "order"];
 const target = process.env.GR_TEST_STAGE || "order";
 const expectedDecision = process.env.GR_TEST_BUYER_DECISION || "ACCEPTED";
@@ -62,11 +88,7 @@ try {
   const health = await fetch(origin + "/api/health"); // Node trusts the supplied isolated Caddy CA.
   assert.equal(health.status, 200, "trusted HTTPS health");
   const seed = fixture("setup");
-  const executablePath = [process.env.CHROMIUM_PATH, chromium.executablePath(),
-    "C:/Program Files/Google/Chrome/Application/chrome.exe",
-    "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe"].find(p => p && existsSync(p));
-  assert.ok(executablePath, "Chromium unavailable");
-  browser = await chromium.launch({ executablePath, headless: true });
+  browser = await chromium.launch({ executablePath: chromiumPath(), headless: true });
   // Caddy CA was verified above with Node TLS. This separate browser context
   // uses the disposable Caddy certificate for UI operations only.
   const staff = await browser.newContext({ baseURL: origin, ignoreHTTPSErrors: true, acceptDownloads: true });
@@ -186,6 +208,88 @@ try {
     restrictedAccessDenied: true,
     privateDataExposed: false
   });
+  stage = "scheduler-admin";
+  lastHttpStatus = null;
+  const schedulerPage = await staff.newPage();
+  // Name each UI operation, never print a full DOM, cookie or URL query.
+  async function schedulerStep(name, operation) {
+    step = name;
+    console.log("SCHEDULER BROWSER STEP:", name);
+    try {
+      await operation();
+    } catch (error) {
+      const pathname = new URL(schedulerPage.url()).pathname;
+      const safePath = /^\/admin\/system\/(?:status|jobs(?:\/(?:system\.(?:monitor|cleanup|backup)|runs))?)$/.test(pathname) || pathname === "/" || pathname === "/admin/login" ? pathname : "other";
+      console.error(JSON.stringify({check:"scheduler-browser",step:name,path:safePath,dataUnavailable:await schedulerPage.getByText("Scheduler data is unavailable.",{exact:false}).count().catch(()=>0)>0,errorType:error?.name||"Error"}));
+      throw error;
+    }
+  }
+  async function schedulerHeading(page, title) {
+    await page.getByRole("heading", {name:title,exact:true}).waitFor();
+    assert.equal(await page.getByText("Scheduler data is unavailable.",{exact:false}).count(),0,"Scheduler data unavailable");
+  }
+  await schedulerStep("system-status-entry", async () => {
+    const response = await schedulerPage.goto("/admin/system/status");
+    lastHttpStatus = response?.status() ?? null;
+    assert.equal(lastHttpStatus,200,"system status HTTP response");
+    await schedulerPage.getByRole("link", {name:"Scheduler management",exact:true}).click();
+    await schedulerPage.waitForURL(url=>url.origin===origin&&url.pathname==="/admin/system/jobs");
+  });
+  await schedulerStep("scheduler-overview-data", async () => {
+    await schedulerHeading(schedulerPage,"Scheduler");
+    await schedulerHeading(schedulerPage,"Scheduled tasks");
+    await schedulerPage.getByRole("img", {name:"Execution status counts by UTC day, last seven calendar days",exact:true}).waitFor();
+    await schedulerHeading(schedulerPage,"Worker instances");
+    for (const name of ["Operational monitoring","Traffic retention","Database backup"]) {
+      await schedulerPage.getByRole("link",{name,exact:true}).first().waitFor();
+    }
+  });
+  await schedulerStep("scheduler-monitor-detail", async () => {
+    await schedulerPage.getByRole("link", {name:"Operational monitoring",exact:true}).first().click();
+    await schedulerPage.waitForURL(url=>url.pathname==="/admin/system/jobs/system.monitor");
+    await schedulerHeading(schedulerPage,"Task configuration");
+    await schedulerHeading(schedulerPage,"Scheduling controls");
+    await schedulerPage.getByRole("link", {name:"View all runs",exact:true}).click();
+    await schedulerPage.waitForURL(url=>url.pathname==="/admin/system/jobs/runs"&&url.searchParams.get("job")==="system.monitor");
+  });
+  await schedulerStep("scheduler-history-status-filter", async () => {
+    await schedulerHeading(schedulerPage,"Run history");
+    await schedulerStatusSelector(schedulerPage).selectOption("SUCCEEDED");
+    assert.equal(await schedulerStatusSelector(schedulerPage).inputValue(),"SUCCEEDED");
+    await schedulerPage.getByRole("button", {name:"Apply filters",exact:true}).click();
+    await schedulerPage.waitForURL(url=>url.pathname==="/admin/system/jobs/runs"&&url.searchParams.get("job")==="system.monitor"&&url.searchParams.get("status")==="SUCCEEDED");
+    await schedulerHeading(schedulerPage,"Run history");
+    // Confirm real matching data was rendered, not merely a heading or URL.
+    const matching = schedulerPage.getByRole("row").filter({has:schedulerPage.getByRole("link",{name:"Operational monitoring",exact:true})});
+    await matching.first().waitFor();
+    const statuses = await matching.locator("td:nth-child(2)").allTextContents();
+    assert.ok(statuses.length>0&&statuses.every(status=>status.trim()==="SUCCEEDED"),"Filtered history contains an unexpected run status");
+    assert.equal(await schedulerStatusSelector(schedulerPage).inputValue(),"SUCCEEDED");
+  });
+  await schedulerStep("scheduler-mobile-history", async () => {
+    await schedulerPage.setViewportSize({width:390,height:844});
+    await schedulerHeading(schedulerPage,"Run history");
+    await schedulerStatusSelector(schedulerPage).waitFor();
+    assert.equal(await schedulerStatusSelector(schedulerPage).inputValue(),"SUCCEEDED");
+  });
+  await schedulerPage.close();
+  for (const route of ["/admin/system/jobs","/admin/system/jobs/system.monitor","/admin/system/jobs/runs"]) {
+    step = "scheduler-restricted:" + route;
+    console.log("SCHEDULER BROWSER STEP:",step);
+    const denied = await limited.newPage();
+    try {
+      const direct = await limited.request.get(route,{maxRedirects:0});
+      assert.ok([200,301,302,303,307,308,403].includes(direct.status()));
+      const body = await direct.text();
+      assert.ok(!body.includes("Scheduled tasks")&&!body.includes("Scheduling controls")&&!body.includes("Execution status counts by UTC day"),"Restricted scheduler response exposes management data");
+      await denied.goto(route);
+      await denied.waitForURL(url=>url.origin===origin&&url.pathname==="/",{timeout:15000});
+      assert.equal(await denied.getByRole("heading",{name:"Scheduling controls",exact:true}).count(),0);
+      assert.equal(await denied.getByRole("heading",{name:"Scheduled tasks",exact:true}).count(),0);
+    } finally { await denied.close(); }
+  }
+  record(stage,{passed:true,historyFiltered:true,mobileViewport:true,restrictedAccessDenied:true});
+  console.log("P22.4 SCHEDULER ADMIN NAVIGATION + FILTERS + MOBILE VIEWPORT + RESTRICTED ACCESS PASS");
   if (target === "login") break workflow;
 
   stage = "rfq";

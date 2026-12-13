@@ -436,7 +436,10 @@ export const ModelName = {
   CompanyAccessGrant: 'CompanyAccessGrant',
   WorkerHeartbeat: 'WorkerHeartbeat',
   OperationalAlert: 'OperationalAlert',
-  BackupRecord: 'BackupRecord'
+  BackupRecord: 'BackupRecord',
+  ScheduledJob: 'ScheduledJob',
+  ScheduledJobRun: 'ScheduledJobRun',
+  SchedulerJobAudit: 'SchedulerJobAudit'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -452,7 +455,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "product" | "productAttributeDefinition" | "productAttributeValue" | "productMetricValue" | "productMarket" | "productMedia" | "marketingCampaign" | "trafficVisitor" | "marketingKeyword" | "resourceArticle" | "trafficEvent" | "trafficConversion" | "trafficAttributionJob" | "company" | "contact" | "inquiry" | "inquiryItem" | "inquiryFollowUp" | "quotation" | "quotationLine" | "quotationRevision" | "salesOrder" | "quotationCustomerLink" | "quotationDeliveryEvent" | "quotationActivity" | "quotationApproval" | "user" | "session" | "account" | "verification" | "requestBudget" | "mailEvent" | "adminRoleAudit" | "salesTeamMember" | "companyOwnershipAudit" | "salesTeam" | "companyAccessGrant" | "workerHeartbeat" | "operationalAlert" | "backupRecord"
+    modelProps: "product" | "productAttributeDefinition" | "productAttributeValue" | "productMetricValue" | "productMarket" | "productMedia" | "marketingCampaign" | "trafficVisitor" | "marketingKeyword" | "resourceArticle" | "trafficEvent" | "trafficConversion" | "trafficAttributionJob" | "company" | "contact" | "inquiry" | "inquiryItem" | "inquiryFollowUp" | "quotation" | "quotationLine" | "quotationRevision" | "salesOrder" | "quotationCustomerLink" | "quotationDeliveryEvent" | "quotationActivity" | "quotationApproval" | "user" | "session" | "account" | "verification" | "requestBudget" | "mailEvent" | "adminRoleAudit" | "salesTeamMember" | "companyOwnershipAudit" | "salesTeam" | "companyAccessGrant" | "workerHeartbeat" | "operationalAlert" | "backupRecord" | "scheduledJob" | "scheduledJobRun" | "schedulerJobAudit"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -3416,6 +3419,228 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    ScheduledJob: {
+      payload: Prisma.$ScheduledJobPayload<ExtArgs>
+      fields: Prisma.ScheduledJobFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ScheduledJobFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ScheduledJobPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ScheduledJobFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ScheduledJobPayload>
+        }
+        findFirst: {
+          args: Prisma.ScheduledJobFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ScheduledJobPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ScheduledJobFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ScheduledJobPayload>
+        }
+        findMany: {
+          args: Prisma.ScheduledJobFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ScheduledJobPayload>[]
+        }
+        create: {
+          args: Prisma.ScheduledJobCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ScheduledJobPayload>
+        }
+        createMany: {
+          args: Prisma.ScheduledJobCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ScheduledJobCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ScheduledJobPayload>[]
+        }
+        delete: {
+          args: Prisma.ScheduledJobDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ScheduledJobPayload>
+        }
+        update: {
+          args: Prisma.ScheduledJobUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ScheduledJobPayload>
+        }
+        deleteMany: {
+          args: Prisma.ScheduledJobDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ScheduledJobUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ScheduledJobUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ScheduledJobPayload>[]
+        }
+        upsert: {
+          args: Prisma.ScheduledJobUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ScheduledJobPayload>
+        }
+        aggregate: {
+          args: Prisma.ScheduledJobAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateScheduledJob>
+        }
+        groupBy: {
+          args: Prisma.ScheduledJobGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ScheduledJobGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ScheduledJobCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ScheduledJobCountAggregateOutputType> | number
+        }
+      }
+    }
+    ScheduledJobRun: {
+      payload: Prisma.$ScheduledJobRunPayload<ExtArgs>
+      fields: Prisma.ScheduledJobRunFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ScheduledJobRunFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ScheduledJobRunPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ScheduledJobRunFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ScheduledJobRunPayload>
+        }
+        findFirst: {
+          args: Prisma.ScheduledJobRunFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ScheduledJobRunPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ScheduledJobRunFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ScheduledJobRunPayload>
+        }
+        findMany: {
+          args: Prisma.ScheduledJobRunFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ScheduledJobRunPayload>[]
+        }
+        create: {
+          args: Prisma.ScheduledJobRunCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ScheduledJobRunPayload>
+        }
+        createMany: {
+          args: Prisma.ScheduledJobRunCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ScheduledJobRunCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ScheduledJobRunPayload>[]
+        }
+        delete: {
+          args: Prisma.ScheduledJobRunDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ScheduledJobRunPayload>
+        }
+        update: {
+          args: Prisma.ScheduledJobRunUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ScheduledJobRunPayload>
+        }
+        deleteMany: {
+          args: Prisma.ScheduledJobRunDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ScheduledJobRunUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ScheduledJobRunUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ScheduledJobRunPayload>[]
+        }
+        upsert: {
+          args: Prisma.ScheduledJobRunUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ScheduledJobRunPayload>
+        }
+        aggregate: {
+          args: Prisma.ScheduledJobRunAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateScheduledJobRun>
+        }
+        groupBy: {
+          args: Prisma.ScheduledJobRunGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ScheduledJobRunGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ScheduledJobRunCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ScheduledJobRunCountAggregateOutputType> | number
+        }
+      }
+    }
+    SchedulerJobAudit: {
+      payload: Prisma.$SchedulerJobAuditPayload<ExtArgs>
+      fields: Prisma.SchedulerJobAuditFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.SchedulerJobAuditFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SchedulerJobAuditPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.SchedulerJobAuditFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SchedulerJobAuditPayload>
+        }
+        findFirst: {
+          args: Prisma.SchedulerJobAuditFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SchedulerJobAuditPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.SchedulerJobAuditFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SchedulerJobAuditPayload>
+        }
+        findMany: {
+          args: Prisma.SchedulerJobAuditFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SchedulerJobAuditPayload>[]
+        }
+        create: {
+          args: Prisma.SchedulerJobAuditCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SchedulerJobAuditPayload>
+        }
+        createMany: {
+          args: Prisma.SchedulerJobAuditCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.SchedulerJobAuditCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SchedulerJobAuditPayload>[]
+        }
+        delete: {
+          args: Prisma.SchedulerJobAuditDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SchedulerJobAuditPayload>
+        }
+        update: {
+          args: Prisma.SchedulerJobAuditUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SchedulerJobAuditPayload>
+        }
+        deleteMany: {
+          args: Prisma.SchedulerJobAuditDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.SchedulerJobAuditUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.SchedulerJobAuditUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SchedulerJobAuditPayload>[]
+        }
+        upsert: {
+          args: Prisma.SchedulerJobAuditUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SchedulerJobAuditPayload>
+        }
+        aggregate: {
+          args: Prisma.SchedulerJobAuditAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateSchedulerJobAudit>
+        }
+        groupBy: {
+          args: Prisma.SchedulerJobAuditGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SchedulerJobAuditGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.SchedulerJobAuditCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SchedulerJobAuditCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -4026,6 +4251,52 @@ export const BackupRecordScalarFieldEnum = {
 export type BackupRecordScalarFieldEnum = (typeof BackupRecordScalarFieldEnum)[keyof typeof BackupRecordScalarFieldEnum]
 
 
+export const ScheduledJobScalarFieldEnum = {
+  jobKey: 'jobKey',
+  intervalMs: 'intervalMs',
+  status: 'status',
+  nextRunAt: 'nextRunAt',
+  lastRunAt: 'lastRunAt',
+  lastFinishedAt: 'lastFinishedAt',
+  lastSuccessAt: 'lastSuccessAt',
+  leaseOwner: 'leaseOwner',
+  leaseExpiresAt: 'leaseExpiresAt',
+  fencingToken: 'fencingToken',
+  consecutiveFails: 'consecutiveFails',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ScheduledJobScalarFieldEnum = (typeof ScheduledJobScalarFieldEnum)[keyof typeof ScheduledJobScalarFieldEnum]
+
+
+export const ScheduledJobRunScalarFieldEnum = {
+  jobKey: 'jobKey',
+  fencingToken: 'fencingToken',
+  instanceId: 'instanceId',
+  status: 'status',
+  startedAt: 'startedAt',
+  finishedAt: 'finishedAt',
+  durationMs: 'durationMs',
+  summaryJson: 'summaryJson',
+  errorCode: 'errorCode'
+} as const
+
+export type ScheduledJobRunScalarFieldEnum = (typeof ScheduledJobRunScalarFieldEnum)[keyof typeof ScheduledJobRunScalarFieldEnum]
+
+
+export const SchedulerJobAuditScalarFieldEnum = {
+  id: 'id',
+  jobKey: 'jobKey',
+  actorId: 'actorId',
+  operation: 'operation',
+  beforeJson: 'beforeJson',
+  afterJson: 'afterJson',
+  createdAt: 'createdAt'
+} as const
+
+export type SchedulerJobAuditScalarFieldEnum = (typeof SchedulerJobAuditScalarFieldEnum)[keyof typeof SchedulerJobAuditScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -4298,6 +4569,34 @@ export type ListBigIntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaMod
 
 
 /**
+ * Reference to a field of type 'ScheduledJobStatus'
+ */
+export type EnumScheduledJobStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ScheduledJobStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'ScheduledJobStatus[]'
+ */
+export type ListEnumScheduledJobStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ScheduledJobStatus[]'>
+    
+
+
+/**
+ * Reference to a field of type 'ScheduledJobRunStatus'
+ */
+export type EnumScheduledJobRunStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ScheduledJobRunStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'ScheduledJobRunStatus[]'
+ */
+export type ListEnumScheduledJobRunStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ScheduledJobRunStatus[]'>
+    
+
+
+/**
  * Reference to a field of type 'Float'
  */
 export type FloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float'>
@@ -4501,6 +4800,9 @@ export type GlobalOmitConfig = {
   workerHeartbeat?: Prisma.WorkerHeartbeatOmit
   operationalAlert?: Prisma.OperationalAlertOmit
   backupRecord?: Prisma.BackupRecordOmit
+  scheduledJob?: Prisma.ScheduledJobOmit
+  scheduledJobRun?: Prisma.ScheduledJobRunOmit
+  schedulerJobAudit?: Prisma.SchedulerJobAuditOmit
 }
 
 /* Types for Logging */

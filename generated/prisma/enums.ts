@@ -93,3 +93,22 @@ export const StaffGrantPurpose = {
 } as const
 
 export type StaffGrantPurpose = (typeof StaffGrantPurpose)[keyof typeof StaffGrantPurpose]
+
+
+export const ScheduledJobStatus = {
+  IDLE: 'IDLE',
+  RUNNING: 'RUNNING',
+  DISABLED: 'DISABLED'
+} as const
+
+export type ScheduledJobStatus = (typeof ScheduledJobStatus)[keyof typeof ScheduledJobStatus]
+
+
+export const ScheduledJobRunStatus = {
+  RUNNING: 'RUNNING',
+  SUCCEEDED: 'SUCCEEDED',
+  FAILED: 'FAILED',
+  TIMED_OUT: 'TIMED_OUT'
+} as const
+
+export type ScheduledJobRunStatus = (typeof ScheduledJobRunStatus)[keyof typeof ScheduledJobRunStatus]

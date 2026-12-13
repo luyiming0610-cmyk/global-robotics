@@ -36,3 +36,25 @@ public/product-images/gr-*.webp
 !scripts/restore-drill.mjs
 !scripts/init-first-admin.mjs
 !scripts/db-utc.mjs
+
+# P22 distributed scheduler runtime
+!scripts/scheduler.mjs
+!scripts/scheduler-health.mjs
+!scripts/backup-postgres.mjs
+!scripts/restore-drill.mjs
+!scripts/db-utc.mjs
+!lib/scheduler-runtime.mjs
+!lib/scheduler-repository.mjs
+!lib/scheduler-job-registry.mjs
+!lib/scheduler-lease-heartbeat.mjs
+!lib/scheduler-worker-lifecycle.mjs
+!lib/scheduler-polling.mjs
+!lib/scheduler-idempotency.mjs
+!lib/scheduler-business.mjs
+!lib/scheduler-backup.mjs
+!lib/scheduler-health.mjs
+!lib/worker-heartbeat.mjs
+!lib/ops-monitor.mjs
+!lib/scheduler-admin.mjs
+!lib/scheduler-admin.d.mts
+!lib/scheduler-admin-server.ts

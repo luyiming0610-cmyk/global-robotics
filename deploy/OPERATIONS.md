@@ -85,3 +85,7 @@ Remove-Item Env:DATABASE_URL
 ```
 
 For the real upgrade, obtain explicit approval for global_robotics_dev, the verified archive hash, maintenance window and the three exact migration names first. Preserve the original cluster and archive. With the development migration URL loaded in a fresh protected shell, verify database identity and the 31 successful migration names using psql. Run `node node_modules/prisma/build/index.js migrate status`, then `node node_modules/prisma/build/index.js migrate deploy` and `node node_modules/prisma/build/index.js migrate status`. Repeat the fingerprint and health checks before reopening writes. The new enum, table alterations, constraints and ordinary index builds can acquire locks. If a step fails, preserve the failed state and recover to a separate cluster from the verified archive.
+
+## Distributed scheduler (V2)
+
+See [Scheduler release acceptance](../docs/SCHEDULER-RELEASE.md). Stop all legacy scheduler instances before applying the reviewed V2 migrations or starting the V2 scheduler. The database is authoritative for task intervals. Production scheduler health checks match a local process instance to a fresh database heartbeat; a 45-second stop grace period is configured. Do not infer successful task execution from container health alone.

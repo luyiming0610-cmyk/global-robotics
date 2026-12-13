@@ -829,3 +829,67 @@ model BackupRecord {
   @@index([status, createdAt])
   @@map("backup_records")
 }
+
+// =====================================
+// P22 DISTRIBUTED SCHEDULING
+// =====================================
+enum ScheduledJobStatus {
+  IDLE
+  RUNNING
+  DISABLED
+}
+enum ScheduledJobRunStatus {
+  RUNNING
+  SUCCEEDED
+  FAILED
+  TIMED_OUT
+}
+model ScheduledJob {
+  jobKey           String             @id @db.VarChar(64)
+  intervalMs       Int
+  status           ScheduledJobStatus @default(IDLE)
+  nextRunAt        DateTime  @default(now()) @db.Timestamptz(3)
+  lastRunAt        DateTime? @db.Timestamptz(3)
+  lastFinishedAt   DateTime? @db.Timestamptz(3)
+  lastSuccessAt    DateTime? @db.Timestamptz(3)
+  leaseOwner       String?   @db.Uuid
+  leaseExpiresAt   DateTime? @db.Timestamptz(3)
+  fencingToken     BigInt    @default(0)
+  consecutiveFails Int      @default(0)
+  updatedAt        DateTime @default(now()) @updatedAt @db.Timestamptz(3)
+  runs ScheduledJobRun[]
+  audits SchedulerJobAudit[]
+  @@index([status, nextRunAt])
+  @@index([status, leaseExpiresAt])
+  @@map("scheduled_jobs")
+}
+model ScheduledJobRun {
+  jobKey       String                @db.VarChar(64)
+  fencingToken BigInt
+  instanceId   String                @db.Uuid
+  status       ScheduledJobRunStatus @default(RUNNING)
+  startedAt    DateTime  @default(now()) @db.Timestamptz(3)
+  finishedAt   DateTime? @db.Timestamptz(3)
+  durationMs   BigInt?
+  summaryJson  Json?
+  errorCode    String?   @db.VarChar(64)
+  job ScheduledJob @relation(fields: [jobKey], references: [jobKey], onDelete: Restrict)
+  @@id([jobKey, fencingToken])
+  @@index([jobKey, startedAt(sort: Desc)])
+  @@map("scheduled_job_runs")
+}
+
+model SchedulerJobAudit {
+  id         String       @id @default(uuid()) @db.Uuid
+  jobKey     String       @db.VarChar(64)
+  actorId    String
+  operation  String       @db.VarChar(16)
+  beforeJson Json
+  afterJson  Json
+  createdAt  DateTime     @default(now()) @db.Timestamptz(3)
+  job        ScheduledJob @relation(fields: [jobKey], references: [jobKey], onDelete: Restrict)
+
+  @@index([jobKey, createdAt(sort: Desc)], map: "scheduler_job_audits_jobKey_createdAt_idx")
+  @@index([createdAt(sort: Desc)], map: "scheduler_job_audits_createdAt_idx")
+  @@map("scheduler_job_audits")
+}

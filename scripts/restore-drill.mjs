@@ -61,7 +61,9 @@ export async function runRestoreDrill({
   adminConnectionString,
   registryConnectionString,
   backupId,
+  verifyRestored,
 }) {
+  if (verifyRestored !== undefined && typeof verifyRestored !== "function") throw new TypeError("Invalid restore verifier");
   if (!archivePath || !adminConnectionString) throw new Error("Restore drill configuration missing");
   const info = await stat(archivePath);
   if (!info.isFile()) throw new Error("Backup archive not found");
@@ -128,6 +130,7 @@ export async function runRestoreDrill({
         `SELECT count(*) AS count FROM information_schema.tables WHERE table_schema = 'public' AND table_type = 'BASE TABLE'`,
       );
       tables = Number(tRes.rows[0]?.count ?? 0);
+      await verifyRestored?.(verify);
     } finally {
       await verify.end().catch(() => {});
     }
@@ -147,11 +150,11 @@ export async function runRestoreDrill({
 
     return { ok: true, sha256: actualSha, migrations, tables };
   } finally {
-    if (dbCreated) {
-      await admin.query(`DROP DATABASE IF EXISTS "${drillDb}" WITH (FORCE)`).catch(() => {});
+    try {
+      if (dbCreated) await admin.query(`DROP DATABASE IF EXISTS "${drillDb}" WITH (FORCE)`);
+    } finally {
+      try { await admin.end(); } finally { await rm(tempDir, { recursive: true, force: true }); }
     }
-    await admin.end().catch(() => {});
-    await rm(tempDir, { recursive: true, force: true }).catch(() => {});
   }
 }
 

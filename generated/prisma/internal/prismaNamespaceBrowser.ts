@@ -90,7 +90,10 @@ export const ModelName = {
   CompanyAccessGrant: 'CompanyAccessGrant',
   WorkerHeartbeat: 'WorkerHeartbeat',
   OperationalAlert: 'OperationalAlert',
-  BackupRecord: 'BackupRecord'
+  BackupRecord: 'BackupRecord',
+  ScheduledJob: 'ScheduledJob',
+  ScheduledJobRun: 'ScheduledJobRun',
+  SchedulerJobAudit: 'SchedulerJobAudit'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -678,6 +681,52 @@ export const BackupRecordScalarFieldEnum = {
 } as const
 
 export type BackupRecordScalarFieldEnum = (typeof BackupRecordScalarFieldEnum)[keyof typeof BackupRecordScalarFieldEnum]
+
+
+export const ScheduledJobScalarFieldEnum = {
+  jobKey: 'jobKey',
+  intervalMs: 'intervalMs',
+  status: 'status',
+  nextRunAt: 'nextRunAt',
+  lastRunAt: 'lastRunAt',
+  lastFinishedAt: 'lastFinishedAt',
+  lastSuccessAt: 'lastSuccessAt',
+  leaseOwner: 'leaseOwner',
+  leaseExpiresAt: 'leaseExpiresAt',
+  fencingToken: 'fencingToken',
+  consecutiveFails: 'consecutiveFails',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ScheduledJobScalarFieldEnum = (typeof ScheduledJobScalarFieldEnum)[keyof typeof ScheduledJobScalarFieldEnum]
+
+
+export const ScheduledJobRunScalarFieldEnum = {
+  jobKey: 'jobKey',
+  fencingToken: 'fencingToken',
+  instanceId: 'instanceId',
+  status: 'status',
+  startedAt: 'startedAt',
+  finishedAt: 'finishedAt',
+  durationMs: 'durationMs',
+  summaryJson: 'summaryJson',
+  errorCode: 'errorCode'
+} as const
+
+export type ScheduledJobRunScalarFieldEnum = (typeof ScheduledJobRunScalarFieldEnum)[keyof typeof ScheduledJobRunScalarFieldEnum]
+
+
+export const SchedulerJobAuditScalarFieldEnum = {
+  id: 'id',
+  jobKey: 'jobKey',
+  actorId: 'actorId',
+  operation: 'operation',
+  beforeJson: 'beforeJson',
+  afterJson: 'afterJson',
+  createdAt: 'createdAt'
+} as const
+
+export type SchedulerJobAuditScalarFieldEnum = (typeof SchedulerJobAuditScalarFieldEnum)[keyof typeof SchedulerJobAuditScalarFieldEnum]
 
 
 export const SortOrder = {

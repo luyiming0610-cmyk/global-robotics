@@ -578,6 +578,67 @@ export type BigIntWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedBigIntFilter<$PrismaModel>
 }
 
+export type EnumScheduledJobStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.ScheduledJobStatus | Prisma.EnumScheduledJobStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.ScheduledJobStatus[] | Prisma.ListEnumScheduledJobStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ScheduledJobStatus[] | Prisma.ListEnumScheduledJobStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumScheduledJobStatusFilter<$PrismaModel> | $Enums.ScheduledJobStatus
+}
+
+export type EnumScheduledJobStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.ScheduledJobStatus | Prisma.EnumScheduledJobStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.ScheduledJobStatus[] | Prisma.ListEnumScheduledJobStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ScheduledJobStatus[] | Prisma.ListEnumScheduledJobStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumScheduledJobStatusWithAggregatesFilter<$PrismaModel> | $Enums.ScheduledJobStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumScheduledJobStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumScheduledJobStatusFilter<$PrismaModel>
+}
+
+export type EnumScheduledJobRunStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.ScheduledJobRunStatus | Prisma.EnumScheduledJobRunStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.ScheduledJobRunStatus[] | Prisma.ListEnumScheduledJobRunStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ScheduledJobRunStatus[] | Prisma.ListEnumScheduledJobRunStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumScheduledJobRunStatusFilter<$PrismaModel> | $Enums.ScheduledJobRunStatus
+}
+
+export type BigIntNullableFilter<$PrismaModel = never> = {
+  equals?: bigint | number | Prisma.BigIntFieldRefInput<$PrismaModel> | null
+  in?: bigint[] | number[] | Prisma.ListBigIntFieldRefInput<$PrismaModel> | null
+  notIn?: bigint[] | number[] | Prisma.ListBigIntFieldRefInput<$PrismaModel> | null
+  lt?: bigint | number | Prisma.BigIntFieldRefInput<$PrismaModel>
+  lte?: bigint | number | Prisma.BigIntFieldRefInput<$PrismaModel>
+  gt?: bigint | number | Prisma.BigIntFieldRefInput<$PrismaModel>
+  gte?: bigint | number | Prisma.BigIntFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedBigIntNullableFilter<$PrismaModel> | bigint | number | null
+}
+
+export type EnumScheduledJobRunStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.ScheduledJobRunStatus | Prisma.EnumScheduledJobRunStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.ScheduledJobRunStatus[] | Prisma.ListEnumScheduledJobRunStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ScheduledJobRunStatus[] | Prisma.ListEnumScheduledJobRunStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumScheduledJobRunStatusWithAggregatesFilter<$PrismaModel> | $Enums.ScheduledJobRunStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumScheduledJobRunStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumScheduledJobRunStatusFilter<$PrismaModel>
+}
+
+export type BigIntNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: bigint | number | Prisma.BigIntFieldRefInput<$PrismaModel> | null
+  in?: bigint[] | number[] | Prisma.ListBigIntFieldRefInput<$PrismaModel> | null
+  notIn?: bigint[] | number[] | Prisma.ListBigIntFieldRefInput<$PrismaModel> | null
+  lt?: bigint | number | Prisma.BigIntFieldRefInput<$PrismaModel>
+  lte?: bigint | number | Prisma.BigIntFieldRefInput<$PrismaModel>
+  gt?: bigint | number | Prisma.BigIntFieldRefInput<$PrismaModel>
+  gte?: bigint | number | Prisma.BigIntFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedBigIntNullableWithAggregatesFilter<$PrismaModel> | bigint | number | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _avg?: Prisma.NestedFloatNullableFilter<$PrismaModel>
+  _sum?: Prisma.NestedBigIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedBigIntNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedBigIntNullableFilter<$PrismaModel>
+}
+
 export type NestedUuidFilter<$PrismaModel = never> = {
   equals?: string | Prisma.StringFieldRefInput<$PrismaModel>
   in?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel>
@@ -1095,6 +1156,78 @@ export type NestedBigIntWithAggregatesFilter<$PrismaModel = never> = {
   _sum?: Prisma.NestedBigIntFilter<$PrismaModel>
   _min?: Prisma.NestedBigIntFilter<$PrismaModel>
   _max?: Prisma.NestedBigIntFilter<$PrismaModel>
+}
+
+export type NestedEnumScheduledJobStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.ScheduledJobStatus | Prisma.EnumScheduledJobStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.ScheduledJobStatus[] | Prisma.ListEnumScheduledJobStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ScheduledJobStatus[] | Prisma.ListEnumScheduledJobStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumScheduledJobStatusFilter<$PrismaModel> | $Enums.ScheduledJobStatus
+}
+
+export type NestedEnumScheduledJobStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.ScheduledJobStatus | Prisma.EnumScheduledJobStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.ScheduledJobStatus[] | Prisma.ListEnumScheduledJobStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ScheduledJobStatus[] | Prisma.ListEnumScheduledJobStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumScheduledJobStatusWithAggregatesFilter<$PrismaModel> | $Enums.ScheduledJobStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumScheduledJobStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumScheduledJobStatusFilter<$PrismaModel>
+}
+
+export type NestedEnumScheduledJobRunStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.ScheduledJobRunStatus | Prisma.EnumScheduledJobRunStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.ScheduledJobRunStatus[] | Prisma.ListEnumScheduledJobRunStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ScheduledJobRunStatus[] | Prisma.ListEnumScheduledJobRunStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumScheduledJobRunStatusFilter<$PrismaModel> | $Enums.ScheduledJobRunStatus
+}
+
+export type NestedBigIntNullableFilter<$PrismaModel = never> = {
+  equals?: bigint | number | Prisma.BigIntFieldRefInput<$PrismaModel> | null
+  in?: bigint[] | number[] | Prisma.ListBigIntFieldRefInput<$PrismaModel> | null
+  notIn?: bigint[] | number[] | Prisma.ListBigIntFieldRefInput<$PrismaModel> | null
+  lt?: bigint | number | Prisma.BigIntFieldRefInput<$PrismaModel>
+  lte?: bigint | number | Prisma.BigIntFieldRefInput<$PrismaModel>
+  gt?: bigint | number | Prisma.BigIntFieldRefInput<$PrismaModel>
+  gte?: bigint | number | Prisma.BigIntFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedBigIntNullableFilter<$PrismaModel> | bigint | number | null
+}
+
+export type NestedEnumScheduledJobRunStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.ScheduledJobRunStatus | Prisma.EnumScheduledJobRunStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.ScheduledJobRunStatus[] | Prisma.ListEnumScheduledJobRunStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ScheduledJobRunStatus[] | Prisma.ListEnumScheduledJobRunStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumScheduledJobRunStatusWithAggregatesFilter<$PrismaModel> | $Enums.ScheduledJobRunStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumScheduledJobRunStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumScheduledJobRunStatusFilter<$PrismaModel>
+}
+
+export type NestedBigIntNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: bigint | number | Prisma.BigIntFieldRefInput<$PrismaModel> | null
+  in?: bigint[] | number[] | Prisma.ListBigIntFieldRefInput<$PrismaModel> | null
+  notIn?: bigint[] | number[] | Prisma.ListBigIntFieldRefInput<$PrismaModel> | null
+  lt?: bigint | number | Prisma.BigIntFieldRefInput<$PrismaModel>
+  lte?: bigint | number | Prisma.BigIntFieldRefInput<$PrismaModel>
+  gt?: bigint | number | Prisma.BigIntFieldRefInput<$PrismaModel>
+  gte?: bigint | number | Prisma.BigIntFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedBigIntNullableWithAggregatesFilter<$PrismaModel> | bigint | number | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _avg?: Prisma.NestedFloatNullableFilter<$PrismaModel>
+  _sum?: Prisma.NestedBigIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedBigIntNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedBigIntNullableFilter<$PrismaModel>
+}
+
+export type NestedFloatNullableFilter<$PrismaModel = never> = {
+  equals?: number | Prisma.FloatFieldRefInput<$PrismaModel> | null
+  in?: number[] | Prisma.ListFloatFieldRefInput<$PrismaModel> | null
+  notIn?: number[] | Prisma.ListFloatFieldRefInput<$PrismaModel> | null
+  lt?: number | Prisma.FloatFieldRefInput<$PrismaModel>
+  lte?: number | Prisma.FloatFieldRefInput<$PrismaModel>
+  gt?: number | Prisma.FloatFieldRefInput<$PrismaModel>
+  gte?: number | Prisma.FloatFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedFloatNullableFilter<$PrismaModel> | number | null
 }
 
 

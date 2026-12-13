@@ -1,4 +1,5 @@
-﻿import { T as AdminUiText } from "@/components/i18n/LanguageProvider";
+﻿import Link from "next/link";
+import { T as AdminUiText } from "@/components/i18n/LanguageProvider";
 import { T, Label } from "@/components/i18n/LanguageProvider";
 import { Suspense } from "react";
 import { performance } from "node:perf_hooks";
@@ -132,7 +133,7 @@ async function StatusContent() {
 
   return (
     <main className="mx-auto max-w-7xl p-4 sm:p-8">
-      <h1 className="text-3xl font-bold text-slate-900"><T k="System Status" /></h1>
+      <div className="flex flex-wrap items-center justify-between gap-3"><h1 className="text-3xl font-bold text-slate-900"><T k="System Status" /></h1><Link href="/admin/system/jobs" className="rounded-md bg-blue-700 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800">Scheduler management</Link></div>
       <div className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {cards.map(([label, value]) => (
           <section key={label} className="rounded-lg border bg-white p-5">
