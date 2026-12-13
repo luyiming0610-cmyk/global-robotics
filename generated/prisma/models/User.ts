@@ -238,6 +238,7 @@ export type UserWhereInput = {
   banExpires?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"User"> | Date | string
+  cpqAdminAudits?: Prisma.CpqAdminAuditListRelationFilter
   sessions?: Prisma.SessionListRelationFilter
   accounts?: Prisma.AccountListRelationFilter
   followUps?: Prisma.InquiryFollowUpListRelationFilter
@@ -267,6 +268,7 @@ export type UserOrderByWithRelationInput = {
   banExpires?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  cpqAdminAudits?: Prisma.CpqAdminAuditOrderByRelationAggregateInput
   sessions?: Prisma.SessionOrderByRelationAggregateInput
   accounts?: Prisma.AccountOrderByRelationAggregateInput
   followUps?: Prisma.InquiryFollowUpOrderByRelationAggregateInput
@@ -299,6 +301,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   banExpires?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"User"> | Date | string
+  cpqAdminAudits?: Prisma.CpqAdminAuditListRelationFilter
   sessions?: Prisma.SessionListRelationFilter
   accounts?: Prisma.AccountListRelationFilter
   followUps?: Prisma.InquiryFollowUpListRelationFilter
@@ -364,6 +367,7 @@ export type UserCreateInput = {
   banExpires?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  cpqAdminAudits?: Prisma.CpqAdminAuditCreateNestedManyWithoutActorInput
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
   followUps?: Prisma.InquiryFollowUpCreateNestedManyWithoutAuthorInput
@@ -393,6 +397,7 @@ export type UserUncheckedCreateInput = {
   banExpires?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  cpqAdminAudits?: Prisma.CpqAdminAuditUncheckedCreateNestedManyWithoutActorInput
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
   followUps?: Prisma.InquiryFollowUpUncheckedCreateNestedManyWithoutAuthorInput
@@ -422,6 +427,7 @@ export type UserUpdateInput = {
   banExpires?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  cpqAdminAudits?: Prisma.CpqAdminAuditUpdateManyWithoutActorNestedInput
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
   followUps?: Prisma.InquiryFollowUpUpdateManyWithoutAuthorNestedInput
@@ -451,6 +457,7 @@ export type UserUncheckedUpdateInput = {
   banExpires?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  cpqAdminAudits?: Prisma.CpqAdminAuditUncheckedUpdateManyWithoutActorNestedInput
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
   followUps?: Prisma.InquiryFollowUpUncheckedUpdateManyWithoutAuthorNestedInput
@@ -771,6 +778,20 @@ export type UserUpdateOneRequiredWithoutPricingSnapshotsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutPricingSnapshotsInput, Prisma.UserUpdateWithoutPricingSnapshotsInput>, Prisma.UserUncheckedUpdateWithoutPricingSnapshotsInput>
 }
 
+export type UserCreateNestedOneWithoutCpqAdminAuditsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutCpqAdminAuditsInput, Prisma.UserUncheckedCreateWithoutCpqAdminAuditsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutCpqAdminAuditsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutCpqAdminAuditsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutCpqAdminAuditsInput, Prisma.UserUncheckedCreateWithoutCpqAdminAuditsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutCpqAdminAuditsInput
+  upsert?: Prisma.UserUpsertWithoutCpqAdminAuditsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutCpqAdminAuditsInput, Prisma.UserUpdateWithoutCpqAdminAuditsInput>, Prisma.UserUncheckedUpdateWithoutCpqAdminAuditsInput>
+}
+
 export type UserCreateWithoutMarketingCampaignsInput = {
   id: string
   name: string
@@ -784,6 +805,7 @@ export type UserCreateWithoutMarketingCampaignsInput = {
   banExpires?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  cpqAdminAudits?: Prisma.CpqAdminAuditCreateNestedManyWithoutActorInput
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
   followUps?: Prisma.InquiryFollowUpCreateNestedManyWithoutAuthorInput
@@ -812,6 +834,7 @@ export type UserUncheckedCreateWithoutMarketingCampaignsInput = {
   banExpires?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  cpqAdminAudits?: Prisma.CpqAdminAuditUncheckedCreateNestedManyWithoutActorInput
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
   followUps?: Prisma.InquiryFollowUpUncheckedCreateNestedManyWithoutAuthorInput
@@ -856,6 +879,7 @@ export type UserUpdateWithoutMarketingCampaignsInput = {
   banExpires?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  cpqAdminAudits?: Prisma.CpqAdminAuditUpdateManyWithoutActorNestedInput
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
   followUps?: Prisma.InquiryFollowUpUpdateManyWithoutAuthorNestedInput
@@ -884,6 +908,7 @@ export type UserUncheckedUpdateWithoutMarketingCampaignsInput = {
   banExpires?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  cpqAdminAudits?: Prisma.CpqAdminAuditUncheckedUpdateManyWithoutActorNestedInput
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
   followUps?: Prisma.InquiryFollowUpUncheckedUpdateManyWithoutAuthorNestedInput
@@ -912,6 +937,7 @@ export type UserCreateWithoutOwnedCompaniesInput = {
   banExpires?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  cpqAdminAudits?: Prisma.CpqAdminAuditCreateNestedManyWithoutActorInput
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
   followUps?: Prisma.InquiryFollowUpCreateNestedManyWithoutAuthorInput
@@ -940,6 +966,7 @@ export type UserUncheckedCreateWithoutOwnedCompaniesInput = {
   banExpires?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  cpqAdminAudits?: Prisma.CpqAdminAuditUncheckedCreateNestedManyWithoutActorInput
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
   followUps?: Prisma.InquiryFollowUpUncheckedCreateNestedManyWithoutAuthorInput
@@ -984,6 +1011,7 @@ export type UserUpdateWithoutOwnedCompaniesInput = {
   banExpires?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  cpqAdminAudits?: Prisma.CpqAdminAuditUpdateManyWithoutActorNestedInput
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
   followUps?: Prisma.InquiryFollowUpUpdateManyWithoutAuthorNestedInput
@@ -1012,6 +1040,7 @@ export type UserUncheckedUpdateWithoutOwnedCompaniesInput = {
   banExpires?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  cpqAdminAudits?: Prisma.CpqAdminAuditUncheckedUpdateManyWithoutActorNestedInput
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
   followUps?: Prisma.InquiryFollowUpUncheckedUpdateManyWithoutAuthorNestedInput
@@ -1040,6 +1069,7 @@ export type UserCreateWithoutFollowUpsInput = {
   banExpires?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  cpqAdminAudits?: Prisma.CpqAdminAuditCreateNestedManyWithoutActorInput
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
   ownedCompanies?: Prisma.CompanyCreateNestedManyWithoutOwnerInput
@@ -1068,6 +1098,7 @@ export type UserUncheckedCreateWithoutFollowUpsInput = {
   banExpires?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  cpqAdminAudits?: Prisma.CpqAdminAuditUncheckedCreateNestedManyWithoutActorInput
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
   ownedCompanies?: Prisma.CompanyUncheckedCreateNestedManyWithoutOwnerInput
@@ -1112,6 +1143,7 @@ export type UserUpdateWithoutFollowUpsInput = {
   banExpires?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  cpqAdminAudits?: Prisma.CpqAdminAuditUpdateManyWithoutActorNestedInput
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
   ownedCompanies?: Prisma.CompanyUpdateManyWithoutOwnerNestedInput
@@ -1140,6 +1172,7 @@ export type UserUncheckedUpdateWithoutFollowUpsInput = {
   banExpires?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  cpqAdminAudits?: Prisma.CpqAdminAuditUncheckedUpdateManyWithoutActorNestedInput
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
   ownedCompanies?: Prisma.CompanyUncheckedUpdateManyWithoutOwnerNestedInput
@@ -1168,6 +1201,7 @@ export type UserCreateWithoutReviewedQuotationRevisionsInput = {
   banExpires?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  cpqAdminAudits?: Prisma.CpqAdminAuditCreateNestedManyWithoutActorInput
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
   followUps?: Prisma.InquiryFollowUpCreateNestedManyWithoutAuthorInput
@@ -1196,6 +1230,7 @@ export type UserUncheckedCreateWithoutReviewedQuotationRevisionsInput = {
   banExpires?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  cpqAdminAudits?: Prisma.CpqAdminAuditUncheckedCreateNestedManyWithoutActorInput
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
   followUps?: Prisma.InquiryFollowUpUncheckedCreateNestedManyWithoutAuthorInput
@@ -1240,6 +1275,7 @@ export type UserUpdateWithoutReviewedQuotationRevisionsInput = {
   banExpires?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  cpqAdminAudits?: Prisma.CpqAdminAuditUpdateManyWithoutActorNestedInput
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
   followUps?: Prisma.InquiryFollowUpUpdateManyWithoutAuthorNestedInput
@@ -1268,6 +1304,7 @@ export type UserUncheckedUpdateWithoutReviewedQuotationRevisionsInput = {
   banExpires?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  cpqAdminAudits?: Prisma.CpqAdminAuditUncheckedUpdateManyWithoutActorNestedInput
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
   followUps?: Prisma.InquiryFollowUpUncheckedUpdateManyWithoutAuthorNestedInput
@@ -1296,6 +1333,7 @@ export type UserCreateWithoutQuotationActivitiesInput = {
   banExpires?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  cpqAdminAudits?: Prisma.CpqAdminAuditCreateNestedManyWithoutActorInput
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
   followUps?: Prisma.InquiryFollowUpCreateNestedManyWithoutAuthorInput
@@ -1324,6 +1362,7 @@ export type UserUncheckedCreateWithoutQuotationActivitiesInput = {
   banExpires?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  cpqAdminAudits?: Prisma.CpqAdminAuditUncheckedCreateNestedManyWithoutActorInput
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
   followUps?: Prisma.InquiryFollowUpUncheckedCreateNestedManyWithoutAuthorInput
@@ -1368,6 +1407,7 @@ export type UserUpdateWithoutQuotationActivitiesInput = {
   banExpires?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  cpqAdminAudits?: Prisma.CpqAdminAuditUpdateManyWithoutActorNestedInput
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
   followUps?: Prisma.InquiryFollowUpUpdateManyWithoutAuthorNestedInput
@@ -1396,6 +1436,7 @@ export type UserUncheckedUpdateWithoutQuotationActivitiesInput = {
   banExpires?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  cpqAdminAudits?: Prisma.CpqAdminAuditUncheckedUpdateManyWithoutActorNestedInput
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
   followUps?: Prisma.InquiryFollowUpUncheckedUpdateManyWithoutAuthorNestedInput
@@ -1424,6 +1465,7 @@ export type UserCreateWithoutApprovalRequestsInput = {
   banExpires?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  cpqAdminAudits?: Prisma.CpqAdminAuditCreateNestedManyWithoutActorInput
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
   followUps?: Prisma.InquiryFollowUpCreateNestedManyWithoutAuthorInput
@@ -1452,6 +1494,7 @@ export type UserUncheckedCreateWithoutApprovalRequestsInput = {
   banExpires?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  cpqAdminAudits?: Prisma.CpqAdminAuditUncheckedCreateNestedManyWithoutActorInput
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
   followUps?: Prisma.InquiryFollowUpUncheckedCreateNestedManyWithoutAuthorInput
@@ -1485,6 +1528,7 @@ export type UserCreateWithoutApprovalDecisionsInput = {
   banExpires?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  cpqAdminAudits?: Prisma.CpqAdminAuditCreateNestedManyWithoutActorInput
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
   followUps?: Prisma.InquiryFollowUpCreateNestedManyWithoutAuthorInput
@@ -1513,6 +1557,7 @@ export type UserUncheckedCreateWithoutApprovalDecisionsInput = {
   banExpires?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  cpqAdminAudits?: Prisma.CpqAdminAuditUncheckedCreateNestedManyWithoutActorInput
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
   followUps?: Prisma.InquiryFollowUpUncheckedCreateNestedManyWithoutAuthorInput
@@ -1557,6 +1602,7 @@ export type UserUpdateWithoutApprovalRequestsInput = {
   banExpires?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  cpqAdminAudits?: Prisma.CpqAdminAuditUpdateManyWithoutActorNestedInput
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
   followUps?: Prisma.InquiryFollowUpUpdateManyWithoutAuthorNestedInput
@@ -1585,6 +1631,7 @@ export type UserUncheckedUpdateWithoutApprovalRequestsInput = {
   banExpires?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  cpqAdminAudits?: Prisma.CpqAdminAuditUncheckedUpdateManyWithoutActorNestedInput
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
   followUps?: Prisma.InquiryFollowUpUncheckedUpdateManyWithoutAuthorNestedInput
@@ -1624,6 +1671,7 @@ export type UserUpdateWithoutApprovalDecisionsInput = {
   banExpires?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  cpqAdminAudits?: Prisma.CpqAdminAuditUpdateManyWithoutActorNestedInput
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
   followUps?: Prisma.InquiryFollowUpUpdateManyWithoutAuthorNestedInput
@@ -1652,6 +1700,7 @@ export type UserUncheckedUpdateWithoutApprovalDecisionsInput = {
   banExpires?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  cpqAdminAudits?: Prisma.CpqAdminAuditUncheckedUpdateManyWithoutActorNestedInput
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
   followUps?: Prisma.InquiryFollowUpUncheckedUpdateManyWithoutAuthorNestedInput
@@ -1680,6 +1729,7 @@ export type UserCreateWithoutSessionsInput = {
   banExpires?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  cpqAdminAudits?: Prisma.CpqAdminAuditCreateNestedManyWithoutActorInput
   accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
   followUps?: Prisma.InquiryFollowUpCreateNestedManyWithoutAuthorInput
   ownedCompanies?: Prisma.CompanyCreateNestedManyWithoutOwnerInput
@@ -1708,6 +1758,7 @@ export type UserUncheckedCreateWithoutSessionsInput = {
   banExpires?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  cpqAdminAudits?: Prisma.CpqAdminAuditUncheckedCreateNestedManyWithoutActorInput
   accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
   followUps?: Prisma.InquiryFollowUpUncheckedCreateNestedManyWithoutAuthorInput
   ownedCompanies?: Prisma.CompanyUncheckedCreateNestedManyWithoutOwnerInput
@@ -1752,6 +1803,7 @@ export type UserUpdateWithoutSessionsInput = {
   banExpires?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  cpqAdminAudits?: Prisma.CpqAdminAuditUpdateManyWithoutActorNestedInput
   accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
   followUps?: Prisma.InquiryFollowUpUpdateManyWithoutAuthorNestedInput
   ownedCompanies?: Prisma.CompanyUpdateManyWithoutOwnerNestedInput
@@ -1780,6 +1832,7 @@ export type UserUncheckedUpdateWithoutSessionsInput = {
   banExpires?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  cpqAdminAudits?: Prisma.CpqAdminAuditUncheckedUpdateManyWithoutActorNestedInput
   accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
   followUps?: Prisma.InquiryFollowUpUncheckedUpdateManyWithoutAuthorNestedInput
   ownedCompanies?: Prisma.CompanyUncheckedUpdateManyWithoutOwnerNestedInput
@@ -1808,6 +1861,7 @@ export type UserCreateWithoutAccountsInput = {
   banExpires?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  cpqAdminAudits?: Prisma.CpqAdminAuditCreateNestedManyWithoutActorInput
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   followUps?: Prisma.InquiryFollowUpCreateNestedManyWithoutAuthorInput
   ownedCompanies?: Prisma.CompanyCreateNestedManyWithoutOwnerInput
@@ -1836,6 +1890,7 @@ export type UserUncheckedCreateWithoutAccountsInput = {
   banExpires?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  cpqAdminAudits?: Prisma.CpqAdminAuditUncheckedCreateNestedManyWithoutActorInput
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   followUps?: Prisma.InquiryFollowUpUncheckedCreateNestedManyWithoutAuthorInput
   ownedCompanies?: Prisma.CompanyUncheckedCreateNestedManyWithoutOwnerInput
@@ -1880,6 +1935,7 @@ export type UserUpdateWithoutAccountsInput = {
   banExpires?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  cpqAdminAudits?: Prisma.CpqAdminAuditUpdateManyWithoutActorNestedInput
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   followUps?: Prisma.InquiryFollowUpUpdateManyWithoutAuthorNestedInput
   ownedCompanies?: Prisma.CompanyUpdateManyWithoutOwnerNestedInput
@@ -1908,6 +1964,7 @@ export type UserUncheckedUpdateWithoutAccountsInput = {
   banExpires?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  cpqAdminAudits?: Prisma.CpqAdminAuditUncheckedUpdateManyWithoutActorNestedInput
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   followUps?: Prisma.InquiryFollowUpUncheckedUpdateManyWithoutAuthorNestedInput
   ownedCompanies?: Prisma.CompanyUncheckedUpdateManyWithoutOwnerNestedInput
@@ -1936,6 +1993,7 @@ export type UserCreateWithoutManagedMembersInput = {
   banExpires?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  cpqAdminAudits?: Prisma.CpqAdminAuditCreateNestedManyWithoutActorInput
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
   followUps?: Prisma.InquiryFollowUpCreateNestedManyWithoutAuthorInput
@@ -1964,6 +2022,7 @@ export type UserUncheckedCreateWithoutManagedMembersInput = {
   banExpires?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  cpqAdminAudits?: Prisma.CpqAdminAuditUncheckedCreateNestedManyWithoutActorInput
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
   followUps?: Prisma.InquiryFollowUpUncheckedCreateNestedManyWithoutAuthorInput
@@ -1997,6 +2056,7 @@ export type UserCreateWithoutTeamMembershipsInput = {
   banExpires?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  cpqAdminAudits?: Prisma.CpqAdminAuditCreateNestedManyWithoutActorInput
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
   followUps?: Prisma.InquiryFollowUpCreateNestedManyWithoutAuthorInput
@@ -2025,6 +2085,7 @@ export type UserUncheckedCreateWithoutTeamMembershipsInput = {
   banExpires?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  cpqAdminAudits?: Prisma.CpqAdminAuditUncheckedCreateNestedManyWithoutActorInput
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
   followUps?: Prisma.InquiryFollowUpUncheckedCreateNestedManyWithoutAuthorInput
@@ -2069,6 +2130,7 @@ export type UserUpdateWithoutManagedMembersInput = {
   banExpires?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  cpqAdminAudits?: Prisma.CpqAdminAuditUpdateManyWithoutActorNestedInput
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
   followUps?: Prisma.InquiryFollowUpUpdateManyWithoutAuthorNestedInput
@@ -2097,6 +2159,7 @@ export type UserUncheckedUpdateWithoutManagedMembersInput = {
   banExpires?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  cpqAdminAudits?: Prisma.CpqAdminAuditUncheckedUpdateManyWithoutActorNestedInput
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
   followUps?: Prisma.InquiryFollowUpUncheckedUpdateManyWithoutAuthorNestedInput
@@ -2136,6 +2199,7 @@ export type UserUpdateWithoutTeamMembershipsInput = {
   banExpires?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  cpqAdminAudits?: Prisma.CpqAdminAuditUpdateManyWithoutActorNestedInput
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
   followUps?: Prisma.InquiryFollowUpUpdateManyWithoutAuthorNestedInput
@@ -2164,6 +2228,7 @@ export type UserUncheckedUpdateWithoutTeamMembershipsInput = {
   banExpires?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  cpqAdminAudits?: Prisma.CpqAdminAuditUncheckedUpdateManyWithoutActorNestedInput
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
   followUps?: Prisma.InquiryFollowUpUncheckedUpdateManyWithoutAuthorNestedInput
@@ -2192,6 +2257,7 @@ export type UserCreateWithoutManagedTeamInput = {
   banExpires?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  cpqAdminAudits?: Prisma.CpqAdminAuditCreateNestedManyWithoutActorInput
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
   followUps?: Prisma.InquiryFollowUpCreateNestedManyWithoutAuthorInput
@@ -2220,6 +2286,7 @@ export type UserUncheckedCreateWithoutManagedTeamInput = {
   banExpires?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  cpqAdminAudits?: Prisma.CpqAdminAuditUncheckedCreateNestedManyWithoutActorInput
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
   followUps?: Prisma.InquiryFollowUpUncheckedCreateNestedManyWithoutAuthorInput
@@ -2264,6 +2331,7 @@ export type UserUpdateWithoutManagedTeamInput = {
   banExpires?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  cpqAdminAudits?: Prisma.CpqAdminAuditUpdateManyWithoutActorNestedInput
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
   followUps?: Prisma.InquiryFollowUpUpdateManyWithoutAuthorNestedInput
@@ -2292,6 +2360,7 @@ export type UserUncheckedUpdateWithoutManagedTeamInput = {
   banExpires?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  cpqAdminAudits?: Prisma.CpqAdminAuditUncheckedUpdateManyWithoutActorNestedInput
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
   followUps?: Prisma.InquiryFollowUpUncheckedUpdateManyWithoutAuthorNestedInput
@@ -2320,6 +2389,7 @@ export type UserCreateWithoutCompanyGrantsInput = {
   banExpires?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  cpqAdminAudits?: Prisma.CpqAdminAuditCreateNestedManyWithoutActorInput
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
   followUps?: Prisma.InquiryFollowUpCreateNestedManyWithoutAuthorInput
@@ -2348,6 +2418,7 @@ export type UserUncheckedCreateWithoutCompanyGrantsInput = {
   banExpires?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  cpqAdminAudits?: Prisma.CpqAdminAuditUncheckedCreateNestedManyWithoutActorInput
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
   followUps?: Prisma.InquiryFollowUpUncheckedCreateNestedManyWithoutAuthorInput
@@ -2392,6 +2463,7 @@ export type UserUpdateWithoutCompanyGrantsInput = {
   banExpires?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  cpqAdminAudits?: Prisma.CpqAdminAuditUpdateManyWithoutActorNestedInput
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
   followUps?: Prisma.InquiryFollowUpUpdateManyWithoutAuthorNestedInput
@@ -2420,6 +2492,7 @@ export type UserUncheckedUpdateWithoutCompanyGrantsInput = {
   banExpires?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  cpqAdminAudits?: Prisma.CpqAdminAuditUncheckedUpdateManyWithoutActorNestedInput
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
   followUps?: Prisma.InquiryFollowUpUncheckedUpdateManyWithoutAuthorNestedInput
@@ -2448,6 +2521,7 @@ export type UserCreateWithoutPricingSnapshotsInput = {
   banExpires?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  cpqAdminAudits?: Prisma.CpqAdminAuditCreateNestedManyWithoutActorInput
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
   followUps?: Prisma.InquiryFollowUpCreateNestedManyWithoutAuthorInput
@@ -2476,6 +2550,7 @@ export type UserUncheckedCreateWithoutPricingSnapshotsInput = {
   banExpires?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  cpqAdminAudits?: Prisma.CpqAdminAuditUncheckedCreateNestedManyWithoutActorInput
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
   followUps?: Prisma.InquiryFollowUpUncheckedCreateNestedManyWithoutAuthorInput
@@ -2520,6 +2595,7 @@ export type UserUpdateWithoutPricingSnapshotsInput = {
   banExpires?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  cpqAdminAudits?: Prisma.CpqAdminAuditUpdateManyWithoutActorNestedInput
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
   followUps?: Prisma.InquiryFollowUpUpdateManyWithoutAuthorNestedInput
@@ -2548,6 +2624,7 @@ export type UserUncheckedUpdateWithoutPricingSnapshotsInput = {
   banExpires?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  cpqAdminAudits?: Prisma.CpqAdminAuditUncheckedUpdateManyWithoutActorNestedInput
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
   followUps?: Prisma.InquiryFollowUpUncheckedUpdateManyWithoutAuthorNestedInput
@@ -2563,12 +2640,145 @@ export type UserUncheckedUpdateWithoutPricingSnapshotsInput = {
   approvalDecisions?: Prisma.QuotationApprovalUncheckedUpdateManyWithoutReviewedByNestedInput
 }
 
+export type UserCreateWithoutCpqAdminAuditsInput = {
+  id: string
+  name: string
+  email: string
+  emailVerified?: boolean
+  image?: string | null
+  role?: string | null
+  quotationApprovalRole?: $Enums.QuotationApprovalRole | null
+  banned?: boolean | null
+  banReason?: string | null
+  banExpires?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
+  followUps?: Prisma.InquiryFollowUpCreateNestedManyWithoutAuthorInput
+  ownedCompanies?: Prisma.CompanyCreateNestedManyWithoutOwnerInput
+  companyGrants?: Prisma.CompanyAccessGrantCreateNestedManyWithoutUserInput
+  managedMembers?: Prisma.SalesTeamMemberCreateNestedManyWithoutManagerInput
+  managedTeam?: Prisma.SalesTeamCreateNestedOneWithoutManagerInput
+  teamMemberships?: Prisma.SalesTeamMemberCreateNestedManyWithoutMemberInput
+  marketingCampaigns?: Prisma.MarketingCampaignCreateNestedManyWithoutCreatedByInput
+  reviewedQuotationRevisions?: Prisma.QuotationRevisionCreateNestedManyWithoutReviewedByInput
+  quotationActivities?: Prisma.QuotationActivityCreateNestedManyWithoutActorInput
+  approvalRequests?: Prisma.QuotationApprovalCreateNestedManyWithoutRequestedByInput
+  approvalDecisions?: Prisma.QuotationApprovalCreateNestedManyWithoutReviewedByInput
+  pricingSnapshots?: Prisma.PricingSnapshotCreateNestedManyWithoutActorInput
+}
+
+export type UserUncheckedCreateWithoutCpqAdminAuditsInput = {
+  id: string
+  name: string
+  email: string
+  emailVerified?: boolean
+  image?: string | null
+  role?: string | null
+  quotationApprovalRole?: $Enums.QuotationApprovalRole | null
+  banned?: boolean | null
+  banReason?: string | null
+  banExpires?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
+  followUps?: Prisma.InquiryFollowUpUncheckedCreateNestedManyWithoutAuthorInput
+  ownedCompanies?: Prisma.CompanyUncheckedCreateNestedManyWithoutOwnerInput
+  companyGrants?: Prisma.CompanyAccessGrantUncheckedCreateNestedManyWithoutUserInput
+  managedMembers?: Prisma.SalesTeamMemberUncheckedCreateNestedManyWithoutManagerInput
+  managedTeam?: Prisma.SalesTeamUncheckedCreateNestedOneWithoutManagerInput
+  teamMemberships?: Prisma.SalesTeamMemberUncheckedCreateNestedManyWithoutMemberInput
+  marketingCampaigns?: Prisma.MarketingCampaignUncheckedCreateNestedManyWithoutCreatedByInput
+  reviewedQuotationRevisions?: Prisma.QuotationRevisionUncheckedCreateNestedManyWithoutReviewedByInput
+  quotationActivities?: Prisma.QuotationActivityUncheckedCreateNestedManyWithoutActorInput
+  approvalRequests?: Prisma.QuotationApprovalUncheckedCreateNestedManyWithoutRequestedByInput
+  approvalDecisions?: Prisma.QuotationApprovalUncheckedCreateNestedManyWithoutReviewedByInput
+  pricingSnapshots?: Prisma.PricingSnapshotUncheckedCreateNestedManyWithoutActorInput
+}
+
+export type UserCreateOrConnectWithoutCpqAdminAuditsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutCpqAdminAuditsInput, Prisma.UserUncheckedCreateWithoutCpqAdminAuditsInput>
+}
+
+export type UserUpsertWithoutCpqAdminAuditsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutCpqAdminAuditsInput, Prisma.UserUncheckedUpdateWithoutCpqAdminAuditsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutCpqAdminAuditsInput, Prisma.UserUncheckedCreateWithoutCpqAdminAuditsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutCpqAdminAuditsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutCpqAdminAuditsInput, Prisma.UserUncheckedUpdateWithoutCpqAdminAuditsInput>
+}
+
+export type UserUpdateWithoutCpqAdminAuditsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quotationApprovalRole?: Prisma.NullableEnumQuotationApprovalRoleFieldUpdateOperationsInput | $Enums.QuotationApprovalRole | null
+  banned?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  banReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  banExpires?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
+  followUps?: Prisma.InquiryFollowUpUpdateManyWithoutAuthorNestedInput
+  ownedCompanies?: Prisma.CompanyUpdateManyWithoutOwnerNestedInput
+  companyGrants?: Prisma.CompanyAccessGrantUpdateManyWithoutUserNestedInput
+  managedMembers?: Prisma.SalesTeamMemberUpdateManyWithoutManagerNestedInput
+  managedTeam?: Prisma.SalesTeamUpdateOneWithoutManagerNestedInput
+  teamMemberships?: Prisma.SalesTeamMemberUpdateManyWithoutMemberNestedInput
+  marketingCampaigns?: Prisma.MarketingCampaignUpdateManyWithoutCreatedByNestedInput
+  reviewedQuotationRevisions?: Prisma.QuotationRevisionUpdateManyWithoutReviewedByNestedInput
+  quotationActivities?: Prisma.QuotationActivityUpdateManyWithoutActorNestedInput
+  approvalRequests?: Prisma.QuotationApprovalUpdateManyWithoutRequestedByNestedInput
+  approvalDecisions?: Prisma.QuotationApprovalUpdateManyWithoutReviewedByNestedInput
+  pricingSnapshots?: Prisma.PricingSnapshotUpdateManyWithoutActorNestedInput
+}
+
+export type UserUncheckedUpdateWithoutCpqAdminAuditsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quotationApprovalRole?: Prisma.NullableEnumQuotationApprovalRoleFieldUpdateOperationsInput | $Enums.QuotationApprovalRole | null
+  banned?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  banReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  banExpires?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
+  followUps?: Prisma.InquiryFollowUpUncheckedUpdateManyWithoutAuthorNestedInput
+  ownedCompanies?: Prisma.CompanyUncheckedUpdateManyWithoutOwnerNestedInput
+  companyGrants?: Prisma.CompanyAccessGrantUncheckedUpdateManyWithoutUserNestedInput
+  managedMembers?: Prisma.SalesTeamMemberUncheckedUpdateManyWithoutManagerNestedInput
+  managedTeam?: Prisma.SalesTeamUncheckedUpdateOneWithoutManagerNestedInput
+  teamMemberships?: Prisma.SalesTeamMemberUncheckedUpdateManyWithoutMemberNestedInput
+  marketingCampaigns?: Prisma.MarketingCampaignUncheckedUpdateManyWithoutCreatedByNestedInput
+  reviewedQuotationRevisions?: Prisma.QuotationRevisionUncheckedUpdateManyWithoutReviewedByNestedInput
+  quotationActivities?: Prisma.QuotationActivityUncheckedUpdateManyWithoutActorNestedInput
+  approvalRequests?: Prisma.QuotationApprovalUncheckedUpdateManyWithoutRequestedByNestedInput
+  approvalDecisions?: Prisma.QuotationApprovalUncheckedUpdateManyWithoutReviewedByNestedInput
+  pricingSnapshots?: Prisma.PricingSnapshotUncheckedUpdateManyWithoutActorNestedInput
+}
+
 
 /**
  * Count Type UserCountOutputType
  */
 
 export type UserCountOutputType = {
+  cpqAdminAudits: number
   sessions: number
   accounts: number
   followUps: number
@@ -2585,6 +2795,7 @@ export type UserCountOutputType = {
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  cpqAdminAudits?: boolean | UserCountOutputTypeCountCpqAdminAuditsArgs
   sessions?: boolean | UserCountOutputTypeCountSessionsArgs
   accounts?: boolean | UserCountOutputTypeCountAccountsArgs
   followUps?: boolean | UserCountOutputTypeCountFollowUpsArgs
@@ -2608,6 +2819,13 @@ export type UserCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensi
    * Select specific fields to fetch from the UserCountOutputType
    */
   select?: Prisma.UserCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountCpqAdminAuditsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.CpqAdminAuditWhereInput
 }
 
 /**
@@ -2715,6 +2933,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   banExpires?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  cpqAdminAudits?: boolean | Prisma.User$cpqAdminAuditsArgs<ExtArgs>
   sessions?: boolean | Prisma.User$sessionsArgs<ExtArgs>
   accounts?: boolean | Prisma.User$accountsArgs<ExtArgs>
   followUps?: boolean | Prisma.User$followUpsArgs<ExtArgs>
@@ -2779,6 +2998,7 @@ export type UserSelectScalar = {
 
 export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "email" | "emailVerified" | "image" | "role" | "quotationApprovalRole" | "banned" | "banReason" | "banExpires" | "createdAt" | "updatedAt", ExtArgs["result"]["user"]>
 export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  cpqAdminAudits?: boolean | Prisma.User$cpqAdminAuditsArgs<ExtArgs>
   sessions?: boolean | Prisma.User$sessionsArgs<ExtArgs>
   accounts?: boolean | Prisma.User$accountsArgs<ExtArgs>
   followUps?: boolean | Prisma.User$followUpsArgs<ExtArgs>
@@ -2801,6 +3021,7 @@ export type UserIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensi
 export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "User"
   objects: {
+    cpqAdminAudits: Prisma.$CpqAdminAuditPayload<ExtArgs>[]
     sessions: Prisma.$SessionPayload<ExtArgs>[]
     accounts: Prisma.$AccountPayload<ExtArgs>[]
     followUps: Prisma.$InquiryFollowUpPayload<ExtArgs>[]
@@ -3223,6 +3444,7 @@ readonly fields: UserFieldRefs;
  */
 export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
+  cpqAdminAudits<T extends Prisma.User$cpqAdminAuditsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$cpqAdminAuditsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CpqAdminAuditPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   sessions<T extends Prisma.User$sessionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$sessionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SessionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   accounts<T extends Prisma.User$accountsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$accountsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AccountPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   followUps<T extends Prisma.User$followUpsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$followUpsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InquiryFollowUpPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -3668,6 +3890,30 @@ export type UserDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.Internal
    * Limit how many Users to delete.
    */
   limit?: number
+}
+
+/**
+ * User.cpqAdminAudits
+ */
+export type User$cpqAdminAuditsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the CpqAdminAudit
+   */
+  select?: Prisma.CpqAdminAuditSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the CpqAdminAudit
+   */
+  omit?: Prisma.CpqAdminAuditOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CpqAdminAuditInclude<ExtArgs> | null
+  where?: Prisma.CpqAdminAuditWhereInput
+  orderBy?: Prisma.CpqAdminAuditOrderByWithRelationInput | Prisma.CpqAdminAuditOrderByWithRelationInput[]
+  cursor?: Prisma.CpqAdminAuditWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.CpqAdminAuditScalarFieldEnum | Prisma.CpqAdminAuditScalarFieldEnum[]
 }
 
 /**

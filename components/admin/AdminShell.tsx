@@ -18,6 +18,7 @@ const modules: Module[] = [
   { name: "Sales", icon: ShoppingCart, permission: "inquiries.manage", items: [{ label: "Work Queue", href: "/admin/work-queue" }, { label: "RFQ Inquiries", href: "/admin/inquiries" }] },
   { name: "Analytics", icon: ChartNoAxesCombined, permission: "analytics.view", href: "/admin/analytics" },
   { name: "Marketing", icon: Megaphone, permission: "marketing.manage", items: [{ label: "SEO Configuration", href: "/admin/marketing/seo" }, { label: "GEO Checks", href: "/admin/marketing/geo" }, { label: "Keywords", href: "/admin/marketing/keywords" }, { label: "Content", href: "/admin/marketing/content" }, { label: "Campaign Links", href: "/admin/marketing/campaigns" }] },
+  { name: "CPQ", icon: Package, permission: "users.manage", href: "/admin/cpq" },
   { name: "System", icon: Settings, permission: "users.manage", items: [{ label: "Users & Roles", href: "/admin/system/users" }, { label: "System Status", href: "/admin/system/status" }] },
 ];
 export default function AdminShell({ children, role, userId }: { children: ReactNode; role: string; userId: string }) {

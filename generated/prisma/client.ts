@@ -306,3 +306,13 @@ export type PricingPolicy = Prisma.PricingPolicyModel
  * 
  */
 export type PricingSnapshot = Prisma.PricingSnapshotModel
+/**
+ * Model CpqAdminAudit
+ * 
+ */
+export type CpqAdminAudit = Prisma.CpqAdminAuditModel
+/**
+ * Model CpqInquiryConfiguration
+ * 
+ */
+export type CpqInquiryConfiguration = Prisma.CpqInquiryConfigurationModel

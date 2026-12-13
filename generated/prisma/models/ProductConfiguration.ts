@@ -240,6 +240,7 @@ export type ProductConfigurationWhereInput = {
   minQuantity?: Prisma.IntFilter<"ProductConfiguration"> | number
   maxQuantity?: Prisma.IntFilter<"ProductConfiguration"> | number
   createdAt?: Prisma.DateTimeFilter<"ProductConfiguration"> | Date | string
+  inquiryConfigurations?: Prisma.CpqInquiryConfigurationListRelationFilter
   product?: Prisma.XOR<Prisma.ProductScalarRelationFilter, Prisma.ProductWhereInput>
   groups?: Prisma.ProductOptionGroupListRelationFilter
   options?: Prisma.ProductOptionListRelationFilter
@@ -256,6 +257,7 @@ export type ProductConfigurationOrderByWithRelationInput = {
   minQuantity?: Prisma.SortOrder
   maxQuantity?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  inquiryConfigurations?: Prisma.CpqInquiryConfigurationOrderByRelationAggregateInput
   product?: Prisma.ProductOrderByWithRelationInput
   groups?: Prisma.ProductOptionGroupOrderByRelationAggregateInput
   options?: Prisma.ProductOptionOrderByRelationAggregateInput
@@ -276,6 +278,7 @@ export type ProductConfigurationWhereUniqueInput = Prisma.AtLeast<{
   minQuantity?: Prisma.IntFilter<"ProductConfiguration"> | number
   maxQuantity?: Prisma.IntFilter<"ProductConfiguration"> | number
   createdAt?: Prisma.DateTimeFilter<"ProductConfiguration"> | Date | string
+  inquiryConfigurations?: Prisma.CpqInquiryConfigurationListRelationFilter
   product?: Prisma.XOR<Prisma.ProductScalarRelationFilter, Prisma.ProductWhereInput>
   groups?: Prisma.ProductOptionGroupListRelationFilter
   options?: Prisma.ProductOptionListRelationFilter
@@ -319,6 +322,7 @@ export type ProductConfigurationCreateInput = {
   minQuantity: number
   maxQuantity: number
   createdAt?: Date | string
+  inquiryConfigurations?: Prisma.CpqInquiryConfigurationCreateNestedManyWithoutConfigurationInput
   product: Prisma.ProductCreateNestedOneWithoutCpqConfigurationsInput
   groups?: Prisma.ProductOptionGroupCreateNestedManyWithoutConfigurationInput
   options?: Prisma.ProductOptionCreateNestedManyWithoutConfigurationInput
@@ -335,6 +339,7 @@ export type ProductConfigurationUncheckedCreateInput = {
   minQuantity: number
   maxQuantity: number
   createdAt?: Date | string
+  inquiryConfigurations?: Prisma.CpqInquiryConfigurationUncheckedCreateNestedManyWithoutConfigurationInput
   groups?: Prisma.ProductOptionGroupUncheckedCreateNestedManyWithoutConfigurationInput
   options?: Prisma.ProductOptionUncheckedCreateNestedManyWithoutConfigurationInput
   rules?: Prisma.ConfigurationRuleUncheckedCreateNestedManyWithoutConfigurationInput
@@ -349,6 +354,7 @@ export type ProductConfigurationUpdateInput = {
   minQuantity?: Prisma.IntFieldUpdateOperationsInput | number
   maxQuantity?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  inquiryConfigurations?: Prisma.CpqInquiryConfigurationUpdateManyWithoutConfigurationNestedInput
   product?: Prisma.ProductUpdateOneRequiredWithoutCpqConfigurationsNestedInput
   groups?: Prisma.ProductOptionGroupUpdateManyWithoutConfigurationNestedInput
   options?: Prisma.ProductOptionUpdateManyWithoutConfigurationNestedInput
@@ -365,6 +371,7 @@ export type ProductConfigurationUncheckedUpdateInput = {
   minQuantity?: Prisma.IntFieldUpdateOperationsInput | number
   maxQuantity?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  inquiryConfigurations?: Prisma.CpqInquiryConfigurationUncheckedUpdateManyWithoutConfigurationNestedInput
   groups?: Prisma.ProductOptionGroupUncheckedUpdateManyWithoutConfigurationNestedInput
   options?: Prisma.ProductOptionUncheckedUpdateManyWithoutConfigurationNestedInput
   rules?: Prisma.ConfigurationRuleUncheckedUpdateManyWithoutConfigurationNestedInput
@@ -575,6 +582,20 @@ export type ProductConfigurationUpdateOneRequiredWithoutSnapshotsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.ProductConfigurationUpdateToOneWithWhereWithoutSnapshotsInput, Prisma.ProductConfigurationUpdateWithoutSnapshotsInput>, Prisma.ProductConfigurationUncheckedUpdateWithoutSnapshotsInput>
 }
 
+export type ProductConfigurationCreateNestedOneWithoutInquiryConfigurationsInput = {
+  create?: Prisma.XOR<Prisma.ProductConfigurationCreateWithoutInquiryConfigurationsInput, Prisma.ProductConfigurationUncheckedCreateWithoutInquiryConfigurationsInput>
+  connectOrCreate?: Prisma.ProductConfigurationCreateOrConnectWithoutInquiryConfigurationsInput
+  connect?: Prisma.ProductConfigurationWhereUniqueInput
+}
+
+export type ProductConfigurationUpdateOneRequiredWithoutInquiryConfigurationsNestedInput = {
+  create?: Prisma.XOR<Prisma.ProductConfigurationCreateWithoutInquiryConfigurationsInput, Prisma.ProductConfigurationUncheckedCreateWithoutInquiryConfigurationsInput>
+  connectOrCreate?: Prisma.ProductConfigurationCreateOrConnectWithoutInquiryConfigurationsInput
+  upsert?: Prisma.ProductConfigurationUpsertWithoutInquiryConfigurationsInput
+  connect?: Prisma.ProductConfigurationWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ProductConfigurationUpdateToOneWithWhereWithoutInquiryConfigurationsInput, Prisma.ProductConfigurationUpdateWithoutInquiryConfigurationsInput>, Prisma.ProductConfigurationUncheckedUpdateWithoutInquiryConfigurationsInput>
+}
+
 export type ProductConfigurationCreateWithoutProductInput = {
   id?: string
   version: number
@@ -582,6 +603,7 @@ export type ProductConfigurationCreateWithoutProductInput = {
   minQuantity: number
   maxQuantity: number
   createdAt?: Date | string
+  inquiryConfigurations?: Prisma.CpqInquiryConfigurationCreateNestedManyWithoutConfigurationInput
   groups?: Prisma.ProductOptionGroupCreateNestedManyWithoutConfigurationInput
   options?: Prisma.ProductOptionCreateNestedManyWithoutConfigurationInput
   rules?: Prisma.ConfigurationRuleCreateNestedManyWithoutConfigurationInput
@@ -596,6 +618,7 @@ export type ProductConfigurationUncheckedCreateWithoutProductInput = {
   minQuantity: number
   maxQuantity: number
   createdAt?: Date | string
+  inquiryConfigurations?: Prisma.CpqInquiryConfigurationUncheckedCreateNestedManyWithoutConfigurationInput
   groups?: Prisma.ProductOptionGroupUncheckedCreateNestedManyWithoutConfigurationInput
   options?: Prisma.ProductOptionUncheckedCreateNestedManyWithoutConfigurationInput
   rules?: Prisma.ConfigurationRuleUncheckedCreateNestedManyWithoutConfigurationInput
@@ -649,6 +672,7 @@ export type ProductConfigurationCreateWithoutGroupsInput = {
   minQuantity: number
   maxQuantity: number
   createdAt?: Date | string
+  inquiryConfigurations?: Prisma.CpqInquiryConfigurationCreateNestedManyWithoutConfigurationInput
   product: Prisma.ProductCreateNestedOneWithoutCpqConfigurationsInput
   options?: Prisma.ProductOptionCreateNestedManyWithoutConfigurationInput
   rules?: Prisma.ConfigurationRuleCreateNestedManyWithoutConfigurationInput
@@ -664,6 +688,7 @@ export type ProductConfigurationUncheckedCreateWithoutGroupsInput = {
   minQuantity: number
   maxQuantity: number
   createdAt?: Date | string
+  inquiryConfigurations?: Prisma.CpqInquiryConfigurationUncheckedCreateNestedManyWithoutConfigurationInput
   options?: Prisma.ProductOptionUncheckedCreateNestedManyWithoutConfigurationInput
   rules?: Prisma.ConfigurationRuleUncheckedCreateNestedManyWithoutConfigurationInput
   priceBooks?: Prisma.PriceBookUncheckedCreateNestedManyWithoutConfigurationInput
@@ -693,6 +718,7 @@ export type ProductConfigurationUpdateWithoutGroupsInput = {
   minQuantity?: Prisma.IntFieldUpdateOperationsInput | number
   maxQuantity?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  inquiryConfigurations?: Prisma.CpqInquiryConfigurationUpdateManyWithoutConfigurationNestedInput
   product?: Prisma.ProductUpdateOneRequiredWithoutCpqConfigurationsNestedInput
   options?: Prisma.ProductOptionUpdateManyWithoutConfigurationNestedInput
   rules?: Prisma.ConfigurationRuleUpdateManyWithoutConfigurationNestedInput
@@ -708,6 +734,7 @@ export type ProductConfigurationUncheckedUpdateWithoutGroupsInput = {
   minQuantity?: Prisma.IntFieldUpdateOperationsInput | number
   maxQuantity?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  inquiryConfigurations?: Prisma.CpqInquiryConfigurationUncheckedUpdateManyWithoutConfigurationNestedInput
   options?: Prisma.ProductOptionUncheckedUpdateManyWithoutConfigurationNestedInput
   rules?: Prisma.ConfigurationRuleUncheckedUpdateManyWithoutConfigurationNestedInput
   priceBooks?: Prisma.PriceBookUncheckedUpdateManyWithoutConfigurationNestedInput
@@ -721,6 +748,7 @@ export type ProductConfigurationCreateWithoutOptionsInput = {
   minQuantity: number
   maxQuantity: number
   createdAt?: Date | string
+  inquiryConfigurations?: Prisma.CpqInquiryConfigurationCreateNestedManyWithoutConfigurationInput
   product: Prisma.ProductCreateNestedOneWithoutCpqConfigurationsInput
   groups?: Prisma.ProductOptionGroupCreateNestedManyWithoutConfigurationInput
   rules?: Prisma.ConfigurationRuleCreateNestedManyWithoutConfigurationInput
@@ -736,6 +764,7 @@ export type ProductConfigurationUncheckedCreateWithoutOptionsInput = {
   minQuantity: number
   maxQuantity: number
   createdAt?: Date | string
+  inquiryConfigurations?: Prisma.CpqInquiryConfigurationUncheckedCreateNestedManyWithoutConfigurationInput
   groups?: Prisma.ProductOptionGroupUncheckedCreateNestedManyWithoutConfigurationInput
   rules?: Prisma.ConfigurationRuleUncheckedCreateNestedManyWithoutConfigurationInput
   priceBooks?: Prisma.PriceBookUncheckedCreateNestedManyWithoutConfigurationInput
@@ -765,6 +794,7 @@ export type ProductConfigurationUpdateWithoutOptionsInput = {
   minQuantity?: Prisma.IntFieldUpdateOperationsInput | number
   maxQuantity?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  inquiryConfigurations?: Prisma.CpqInquiryConfigurationUpdateManyWithoutConfigurationNestedInput
   product?: Prisma.ProductUpdateOneRequiredWithoutCpqConfigurationsNestedInput
   groups?: Prisma.ProductOptionGroupUpdateManyWithoutConfigurationNestedInput
   rules?: Prisma.ConfigurationRuleUpdateManyWithoutConfigurationNestedInput
@@ -780,6 +810,7 @@ export type ProductConfigurationUncheckedUpdateWithoutOptionsInput = {
   minQuantity?: Prisma.IntFieldUpdateOperationsInput | number
   maxQuantity?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  inquiryConfigurations?: Prisma.CpqInquiryConfigurationUncheckedUpdateManyWithoutConfigurationNestedInput
   groups?: Prisma.ProductOptionGroupUncheckedUpdateManyWithoutConfigurationNestedInput
   rules?: Prisma.ConfigurationRuleUncheckedUpdateManyWithoutConfigurationNestedInput
   priceBooks?: Prisma.PriceBookUncheckedUpdateManyWithoutConfigurationNestedInput
@@ -793,6 +824,7 @@ export type ProductConfigurationCreateWithoutRulesInput = {
   minQuantity: number
   maxQuantity: number
   createdAt?: Date | string
+  inquiryConfigurations?: Prisma.CpqInquiryConfigurationCreateNestedManyWithoutConfigurationInput
   product: Prisma.ProductCreateNestedOneWithoutCpqConfigurationsInput
   groups?: Prisma.ProductOptionGroupCreateNestedManyWithoutConfigurationInput
   options?: Prisma.ProductOptionCreateNestedManyWithoutConfigurationInput
@@ -808,6 +840,7 @@ export type ProductConfigurationUncheckedCreateWithoutRulesInput = {
   minQuantity: number
   maxQuantity: number
   createdAt?: Date | string
+  inquiryConfigurations?: Prisma.CpqInquiryConfigurationUncheckedCreateNestedManyWithoutConfigurationInput
   groups?: Prisma.ProductOptionGroupUncheckedCreateNestedManyWithoutConfigurationInput
   options?: Prisma.ProductOptionUncheckedCreateNestedManyWithoutConfigurationInput
   priceBooks?: Prisma.PriceBookUncheckedCreateNestedManyWithoutConfigurationInput
@@ -837,6 +870,7 @@ export type ProductConfigurationUpdateWithoutRulesInput = {
   minQuantity?: Prisma.IntFieldUpdateOperationsInput | number
   maxQuantity?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  inquiryConfigurations?: Prisma.CpqInquiryConfigurationUpdateManyWithoutConfigurationNestedInput
   product?: Prisma.ProductUpdateOneRequiredWithoutCpqConfigurationsNestedInput
   groups?: Prisma.ProductOptionGroupUpdateManyWithoutConfigurationNestedInput
   options?: Prisma.ProductOptionUpdateManyWithoutConfigurationNestedInput
@@ -852,6 +886,7 @@ export type ProductConfigurationUncheckedUpdateWithoutRulesInput = {
   minQuantity?: Prisma.IntFieldUpdateOperationsInput | number
   maxQuantity?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  inquiryConfigurations?: Prisma.CpqInquiryConfigurationUncheckedUpdateManyWithoutConfigurationNestedInput
   groups?: Prisma.ProductOptionGroupUncheckedUpdateManyWithoutConfigurationNestedInput
   options?: Prisma.ProductOptionUncheckedUpdateManyWithoutConfigurationNestedInput
   priceBooks?: Prisma.PriceBookUncheckedUpdateManyWithoutConfigurationNestedInput
@@ -865,6 +900,7 @@ export type ProductConfigurationCreateWithoutPriceBooksInput = {
   minQuantity: number
   maxQuantity: number
   createdAt?: Date | string
+  inquiryConfigurations?: Prisma.CpqInquiryConfigurationCreateNestedManyWithoutConfigurationInput
   product: Prisma.ProductCreateNestedOneWithoutCpqConfigurationsInput
   groups?: Prisma.ProductOptionGroupCreateNestedManyWithoutConfigurationInput
   options?: Prisma.ProductOptionCreateNestedManyWithoutConfigurationInput
@@ -880,6 +916,7 @@ export type ProductConfigurationUncheckedCreateWithoutPriceBooksInput = {
   minQuantity: number
   maxQuantity: number
   createdAt?: Date | string
+  inquiryConfigurations?: Prisma.CpqInquiryConfigurationUncheckedCreateNestedManyWithoutConfigurationInput
   groups?: Prisma.ProductOptionGroupUncheckedCreateNestedManyWithoutConfigurationInput
   options?: Prisma.ProductOptionUncheckedCreateNestedManyWithoutConfigurationInput
   rules?: Prisma.ConfigurationRuleUncheckedCreateNestedManyWithoutConfigurationInput
@@ -909,6 +946,7 @@ export type ProductConfigurationUpdateWithoutPriceBooksInput = {
   minQuantity?: Prisma.IntFieldUpdateOperationsInput | number
   maxQuantity?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  inquiryConfigurations?: Prisma.CpqInquiryConfigurationUpdateManyWithoutConfigurationNestedInput
   product?: Prisma.ProductUpdateOneRequiredWithoutCpqConfigurationsNestedInput
   groups?: Prisma.ProductOptionGroupUpdateManyWithoutConfigurationNestedInput
   options?: Prisma.ProductOptionUpdateManyWithoutConfigurationNestedInput
@@ -924,6 +962,7 @@ export type ProductConfigurationUncheckedUpdateWithoutPriceBooksInput = {
   minQuantity?: Prisma.IntFieldUpdateOperationsInput | number
   maxQuantity?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  inquiryConfigurations?: Prisma.CpqInquiryConfigurationUncheckedUpdateManyWithoutConfigurationNestedInput
   groups?: Prisma.ProductOptionGroupUncheckedUpdateManyWithoutConfigurationNestedInput
   options?: Prisma.ProductOptionUncheckedUpdateManyWithoutConfigurationNestedInput
   rules?: Prisma.ConfigurationRuleUncheckedUpdateManyWithoutConfigurationNestedInput
@@ -937,6 +976,7 @@ export type ProductConfigurationCreateWithoutSnapshotsInput = {
   minQuantity: number
   maxQuantity: number
   createdAt?: Date | string
+  inquiryConfigurations?: Prisma.CpqInquiryConfigurationCreateNestedManyWithoutConfigurationInput
   product: Prisma.ProductCreateNestedOneWithoutCpqConfigurationsInput
   groups?: Prisma.ProductOptionGroupCreateNestedManyWithoutConfigurationInput
   options?: Prisma.ProductOptionCreateNestedManyWithoutConfigurationInput
@@ -952,6 +992,7 @@ export type ProductConfigurationUncheckedCreateWithoutSnapshotsInput = {
   minQuantity: number
   maxQuantity: number
   createdAt?: Date | string
+  inquiryConfigurations?: Prisma.CpqInquiryConfigurationUncheckedCreateNestedManyWithoutConfigurationInput
   groups?: Prisma.ProductOptionGroupUncheckedCreateNestedManyWithoutConfigurationInput
   options?: Prisma.ProductOptionUncheckedCreateNestedManyWithoutConfigurationInput
   rules?: Prisma.ConfigurationRuleUncheckedCreateNestedManyWithoutConfigurationInput
@@ -981,6 +1022,7 @@ export type ProductConfigurationUpdateWithoutSnapshotsInput = {
   minQuantity?: Prisma.IntFieldUpdateOperationsInput | number
   maxQuantity?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  inquiryConfigurations?: Prisma.CpqInquiryConfigurationUpdateManyWithoutConfigurationNestedInput
   product?: Prisma.ProductUpdateOneRequiredWithoutCpqConfigurationsNestedInput
   groups?: Prisma.ProductOptionGroupUpdateManyWithoutConfigurationNestedInput
   options?: Prisma.ProductOptionUpdateManyWithoutConfigurationNestedInput
@@ -996,10 +1038,87 @@ export type ProductConfigurationUncheckedUpdateWithoutSnapshotsInput = {
   minQuantity?: Prisma.IntFieldUpdateOperationsInput | number
   maxQuantity?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  inquiryConfigurations?: Prisma.CpqInquiryConfigurationUncheckedUpdateManyWithoutConfigurationNestedInput
   groups?: Prisma.ProductOptionGroupUncheckedUpdateManyWithoutConfigurationNestedInput
   options?: Prisma.ProductOptionUncheckedUpdateManyWithoutConfigurationNestedInput
   rules?: Prisma.ConfigurationRuleUncheckedUpdateManyWithoutConfigurationNestedInput
   priceBooks?: Prisma.PriceBookUncheckedUpdateManyWithoutConfigurationNestedInput
+}
+
+export type ProductConfigurationCreateWithoutInquiryConfigurationsInput = {
+  id?: string
+  version: number
+  status?: string
+  minQuantity: number
+  maxQuantity: number
+  createdAt?: Date | string
+  product: Prisma.ProductCreateNestedOneWithoutCpqConfigurationsInput
+  groups?: Prisma.ProductOptionGroupCreateNestedManyWithoutConfigurationInput
+  options?: Prisma.ProductOptionCreateNestedManyWithoutConfigurationInput
+  rules?: Prisma.ConfigurationRuleCreateNestedManyWithoutConfigurationInput
+  priceBooks?: Prisma.PriceBookCreateNestedManyWithoutConfigurationInput
+  snapshots?: Prisma.PricingSnapshotCreateNestedManyWithoutConfigurationInput
+}
+
+export type ProductConfigurationUncheckedCreateWithoutInquiryConfigurationsInput = {
+  id?: string
+  productId: string
+  version: number
+  status?: string
+  minQuantity: number
+  maxQuantity: number
+  createdAt?: Date | string
+  groups?: Prisma.ProductOptionGroupUncheckedCreateNestedManyWithoutConfigurationInput
+  options?: Prisma.ProductOptionUncheckedCreateNestedManyWithoutConfigurationInput
+  rules?: Prisma.ConfigurationRuleUncheckedCreateNestedManyWithoutConfigurationInput
+  priceBooks?: Prisma.PriceBookUncheckedCreateNestedManyWithoutConfigurationInput
+  snapshots?: Prisma.PricingSnapshotUncheckedCreateNestedManyWithoutConfigurationInput
+}
+
+export type ProductConfigurationCreateOrConnectWithoutInquiryConfigurationsInput = {
+  where: Prisma.ProductConfigurationWhereUniqueInput
+  create: Prisma.XOR<Prisma.ProductConfigurationCreateWithoutInquiryConfigurationsInput, Prisma.ProductConfigurationUncheckedCreateWithoutInquiryConfigurationsInput>
+}
+
+export type ProductConfigurationUpsertWithoutInquiryConfigurationsInput = {
+  update: Prisma.XOR<Prisma.ProductConfigurationUpdateWithoutInquiryConfigurationsInput, Prisma.ProductConfigurationUncheckedUpdateWithoutInquiryConfigurationsInput>
+  create: Prisma.XOR<Prisma.ProductConfigurationCreateWithoutInquiryConfigurationsInput, Prisma.ProductConfigurationUncheckedCreateWithoutInquiryConfigurationsInput>
+  where?: Prisma.ProductConfigurationWhereInput
+}
+
+export type ProductConfigurationUpdateToOneWithWhereWithoutInquiryConfigurationsInput = {
+  where?: Prisma.ProductConfigurationWhereInput
+  data: Prisma.XOR<Prisma.ProductConfigurationUpdateWithoutInquiryConfigurationsInput, Prisma.ProductConfigurationUncheckedUpdateWithoutInquiryConfigurationsInput>
+}
+
+export type ProductConfigurationUpdateWithoutInquiryConfigurationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  minQuantity?: Prisma.IntFieldUpdateOperationsInput | number
+  maxQuantity?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  product?: Prisma.ProductUpdateOneRequiredWithoutCpqConfigurationsNestedInput
+  groups?: Prisma.ProductOptionGroupUpdateManyWithoutConfigurationNestedInput
+  options?: Prisma.ProductOptionUpdateManyWithoutConfigurationNestedInput
+  rules?: Prisma.ConfigurationRuleUpdateManyWithoutConfigurationNestedInput
+  priceBooks?: Prisma.PriceBookUpdateManyWithoutConfigurationNestedInput
+  snapshots?: Prisma.PricingSnapshotUpdateManyWithoutConfigurationNestedInput
+}
+
+export type ProductConfigurationUncheckedUpdateWithoutInquiryConfigurationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  productId?: Prisma.StringFieldUpdateOperationsInput | string
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  minQuantity?: Prisma.IntFieldUpdateOperationsInput | number
+  maxQuantity?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  groups?: Prisma.ProductOptionGroupUncheckedUpdateManyWithoutConfigurationNestedInput
+  options?: Prisma.ProductOptionUncheckedUpdateManyWithoutConfigurationNestedInput
+  rules?: Prisma.ConfigurationRuleUncheckedUpdateManyWithoutConfigurationNestedInput
+  priceBooks?: Prisma.PriceBookUncheckedUpdateManyWithoutConfigurationNestedInput
+  snapshots?: Prisma.PricingSnapshotUncheckedUpdateManyWithoutConfigurationNestedInput
 }
 
 export type ProductConfigurationCreateManyProductInput = {
@@ -1018,6 +1137,7 @@ export type ProductConfigurationUpdateWithoutProductInput = {
   minQuantity?: Prisma.IntFieldUpdateOperationsInput | number
   maxQuantity?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  inquiryConfigurations?: Prisma.CpqInquiryConfigurationUpdateManyWithoutConfigurationNestedInput
   groups?: Prisma.ProductOptionGroupUpdateManyWithoutConfigurationNestedInput
   options?: Prisma.ProductOptionUpdateManyWithoutConfigurationNestedInput
   rules?: Prisma.ConfigurationRuleUpdateManyWithoutConfigurationNestedInput
@@ -1032,6 +1152,7 @@ export type ProductConfigurationUncheckedUpdateWithoutProductInput = {
   minQuantity?: Prisma.IntFieldUpdateOperationsInput | number
   maxQuantity?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  inquiryConfigurations?: Prisma.CpqInquiryConfigurationUncheckedUpdateManyWithoutConfigurationNestedInput
   groups?: Prisma.ProductOptionGroupUncheckedUpdateManyWithoutConfigurationNestedInput
   options?: Prisma.ProductOptionUncheckedUpdateManyWithoutConfigurationNestedInput
   rules?: Prisma.ConfigurationRuleUncheckedUpdateManyWithoutConfigurationNestedInput
@@ -1054,6 +1175,7 @@ export type ProductConfigurationUncheckedUpdateManyWithoutProductInput = {
  */
 
 export type ProductConfigurationCountOutputType = {
+  inquiryConfigurations: number
   groups: number
   options: number
   rules: number
@@ -1062,6 +1184,7 @@ export type ProductConfigurationCountOutputType = {
 }
 
 export type ProductConfigurationCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  inquiryConfigurations?: boolean | ProductConfigurationCountOutputTypeCountInquiryConfigurationsArgs
   groups?: boolean | ProductConfigurationCountOutputTypeCountGroupsArgs
   options?: boolean | ProductConfigurationCountOutputTypeCountOptionsArgs
   rules?: boolean | ProductConfigurationCountOutputTypeCountRulesArgs
@@ -1077,6 +1200,13 @@ export type ProductConfigurationCountOutputTypeDefaultArgs<ExtArgs extends runti
    * Select specific fields to fetch from the ProductConfigurationCountOutputType
    */
   select?: Prisma.ProductConfigurationCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * ProductConfigurationCountOutputType without action
+ */
+export type ProductConfigurationCountOutputTypeCountInquiryConfigurationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.CpqInquiryConfigurationWhereInput
 }
 
 /**
@@ -1123,6 +1253,7 @@ export type ProductConfigurationSelect<ExtArgs extends runtime.Types.Extensions.
   minQuantity?: boolean
   maxQuantity?: boolean
   createdAt?: boolean
+  inquiryConfigurations?: boolean | Prisma.ProductConfiguration$inquiryConfigurationsArgs<ExtArgs>
   product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
   groups?: boolean | Prisma.ProductConfiguration$groupsArgs<ExtArgs>
   options?: boolean | Prisma.ProductConfiguration$optionsArgs<ExtArgs>
@@ -1166,6 +1297,7 @@ export type ProductConfigurationSelectScalar = {
 
 export type ProductConfigurationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "productId" | "version" | "status" | "minQuantity" | "maxQuantity" | "createdAt", ExtArgs["result"]["productConfiguration"]>
 export type ProductConfigurationInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  inquiryConfigurations?: boolean | Prisma.ProductConfiguration$inquiryConfigurationsArgs<ExtArgs>
   product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
   groups?: boolean | Prisma.ProductConfiguration$groupsArgs<ExtArgs>
   options?: boolean | Prisma.ProductConfiguration$optionsArgs<ExtArgs>
@@ -1184,6 +1316,7 @@ export type ProductConfigurationIncludeUpdateManyAndReturn<ExtArgs extends runti
 export type $ProductConfigurationPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "ProductConfiguration"
   objects: {
+    inquiryConfigurations: Prisma.$CpqInquiryConfigurationPayload<ExtArgs>[]
     product: Prisma.$ProductPayload<ExtArgs>
     groups: Prisma.$ProductOptionGroupPayload<ExtArgs>[]
     options: Prisma.$ProductOptionPayload<ExtArgs>[]
@@ -1593,6 +1726,7 @@ readonly fields: ProductConfigurationFieldRefs;
  */
 export interface Prisma__ProductConfigurationClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
+  inquiryConfigurations<T extends Prisma.ProductConfiguration$inquiryConfigurationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ProductConfiguration$inquiryConfigurationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CpqInquiryConfigurationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   product<T extends Prisma.ProductDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ProductDefaultArgs<ExtArgs>>): Prisma.Prisma__ProductClient<runtime.Types.Result.GetResult<Prisma.$ProductPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   groups<T extends Prisma.ProductConfiguration$groupsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ProductConfiguration$groupsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProductOptionGroupPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   options<T extends Prisma.ProductConfiguration$optionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ProductConfiguration$optionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProductOptionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -2033,6 +2167,30 @@ export type ProductConfigurationDeleteManyArgs<ExtArgs extends runtime.Types.Ext
    * Limit how many ProductConfigurations to delete.
    */
   limit?: number
+}
+
+/**
+ * ProductConfiguration.inquiryConfigurations
+ */
+export type ProductConfiguration$inquiryConfigurationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the CpqInquiryConfiguration
+   */
+  select?: Prisma.CpqInquiryConfigurationSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the CpqInquiryConfiguration
+   */
+  omit?: Prisma.CpqInquiryConfigurationOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CpqInquiryConfigurationInclude<ExtArgs> | null
+  where?: Prisma.CpqInquiryConfigurationWhereInput
+  orderBy?: Prisma.CpqInquiryConfigurationOrderByWithRelationInput | Prisma.CpqInquiryConfigurationOrderByWithRelationInput[]
+  cursor?: Prisma.CpqInquiryConfigurationWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.CpqInquiryConfigurationScalarFieldEnum | Prisma.CpqInquiryConfigurationScalarFieldEnum[]
 }
 
 /**

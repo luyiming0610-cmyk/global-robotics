@@ -232,6 +232,7 @@ export type InquiryItemWhereInput = {
   productNameSnapshot?: Prisma.StringNullableFilter<"InquiryItem"> | string | null
   quantity?: Prisma.IntFilter<"InquiryItem"> | number
   requirements?: Prisma.StringNullableFilter<"InquiryItem"> | string | null
+  cpqConfiguration?: Prisma.XOR<Prisma.CpqInquiryConfigurationNullableScalarRelationFilter, Prisma.CpqInquiryConfigurationWhereInput> | null
   inquiry?: Prisma.XOR<Prisma.InquiryScalarRelationFilter, Prisma.InquiryWhereInput>
   product?: Prisma.XOR<Prisma.ProductNullableScalarRelationFilter, Prisma.ProductWhereInput> | null
   quotationLines?: Prisma.QuotationLineListRelationFilter
@@ -246,6 +247,7 @@ export type InquiryItemOrderByWithRelationInput = {
   productNameSnapshot?: Prisma.SortOrderInput | Prisma.SortOrder
   quantity?: Prisma.SortOrder
   requirements?: Prisma.SortOrderInput | Prisma.SortOrder
+  cpqConfiguration?: Prisma.CpqInquiryConfigurationOrderByWithRelationInput
   inquiry?: Prisma.InquiryOrderByWithRelationInput
   product?: Prisma.ProductOrderByWithRelationInput
   quotationLines?: Prisma.QuotationLineOrderByRelationAggregateInput
@@ -263,6 +265,7 @@ export type InquiryItemWhereUniqueInput = Prisma.AtLeast<{
   productNameSnapshot?: Prisma.StringNullableFilter<"InquiryItem"> | string | null
   quantity?: Prisma.IntFilter<"InquiryItem"> | number
   requirements?: Prisma.StringNullableFilter<"InquiryItem"> | string | null
+  cpqConfiguration?: Prisma.XOR<Prisma.CpqInquiryConfigurationNullableScalarRelationFilter, Prisma.CpqInquiryConfigurationWhereInput> | null
   inquiry?: Prisma.XOR<Prisma.InquiryScalarRelationFilter, Prisma.InquiryWhereInput>
   product?: Prisma.XOR<Prisma.ProductNullableScalarRelationFilter, Prisma.ProductWhereInput> | null
   quotationLines?: Prisma.QuotationLineListRelationFilter
@@ -303,6 +306,7 @@ export type InquiryItemCreateInput = {
   productNameSnapshot?: string | null
   quantity?: number
   requirements?: string | null
+  cpqConfiguration?: Prisma.CpqInquiryConfigurationCreateNestedOneWithoutInquiryItemInput
   inquiry: Prisma.InquiryCreateNestedOneWithoutItemsInput
   product?: Prisma.ProductCreateNestedOneWithoutInquiryItemsInput
   quotationLines?: Prisma.QuotationLineCreateNestedManyWithoutInquiryItemInput
@@ -317,6 +321,7 @@ export type InquiryItemUncheckedCreateInput = {
   productNameSnapshot?: string | null
   quantity?: number
   requirements?: string | null
+  cpqConfiguration?: Prisma.CpqInquiryConfigurationUncheckedCreateNestedOneWithoutInquiryItemInput
   quotationLines?: Prisma.QuotationLineUncheckedCreateNestedManyWithoutInquiryItemInput
   pricingSnapshots?: Prisma.PricingSnapshotUncheckedCreateNestedManyWithoutInquiryItemInput
 }
@@ -327,6 +332,7 @@ export type InquiryItemUpdateInput = {
   productNameSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
   requirements?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cpqConfiguration?: Prisma.CpqInquiryConfigurationUpdateOneWithoutInquiryItemNestedInput
   inquiry?: Prisma.InquiryUpdateOneRequiredWithoutItemsNestedInput
   product?: Prisma.ProductUpdateOneWithoutInquiryItemsNestedInput
   quotationLines?: Prisma.QuotationLineUpdateManyWithoutInquiryItemNestedInput
@@ -341,6 +347,7 @@ export type InquiryItemUncheckedUpdateInput = {
   productNameSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
   requirements?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cpqConfiguration?: Prisma.CpqInquiryConfigurationUncheckedUpdateOneWithoutInquiryItemNestedInput
   quotationLines?: Prisma.QuotationLineUncheckedUpdateManyWithoutInquiryItemNestedInput
   pricingSnapshots?: Prisma.PricingSnapshotUncheckedUpdateManyWithoutInquiryItemNestedInput
 }
@@ -545,12 +552,27 @@ export type InquiryItemUpdateOneRequiredWithoutPricingSnapshotsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.InquiryItemUpdateToOneWithWhereWithoutPricingSnapshotsInput, Prisma.InquiryItemUpdateWithoutPricingSnapshotsInput>, Prisma.InquiryItemUncheckedUpdateWithoutPricingSnapshotsInput>
 }
 
+export type InquiryItemCreateNestedOneWithoutCpqConfigurationInput = {
+  create?: Prisma.XOR<Prisma.InquiryItemCreateWithoutCpqConfigurationInput, Prisma.InquiryItemUncheckedCreateWithoutCpqConfigurationInput>
+  connectOrCreate?: Prisma.InquiryItemCreateOrConnectWithoutCpqConfigurationInput
+  connect?: Prisma.InquiryItemWhereUniqueInput
+}
+
+export type InquiryItemUpdateOneRequiredWithoutCpqConfigurationNestedInput = {
+  create?: Prisma.XOR<Prisma.InquiryItemCreateWithoutCpqConfigurationInput, Prisma.InquiryItemUncheckedCreateWithoutCpqConfigurationInput>
+  connectOrCreate?: Prisma.InquiryItemCreateOrConnectWithoutCpqConfigurationInput
+  upsert?: Prisma.InquiryItemUpsertWithoutCpqConfigurationInput
+  connect?: Prisma.InquiryItemWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.InquiryItemUpdateToOneWithWhereWithoutCpqConfigurationInput, Prisma.InquiryItemUpdateWithoutCpqConfigurationInput>, Prisma.InquiryItemUncheckedUpdateWithoutCpqConfigurationInput>
+}
+
 export type InquiryItemCreateWithoutProductInput = {
   id?: string
   modelSnapshot?: string | null
   productNameSnapshot?: string | null
   quantity?: number
   requirements?: string | null
+  cpqConfiguration?: Prisma.CpqInquiryConfigurationCreateNestedOneWithoutInquiryItemInput
   inquiry: Prisma.InquiryCreateNestedOneWithoutItemsInput
   quotationLines?: Prisma.QuotationLineCreateNestedManyWithoutInquiryItemInput
   pricingSnapshots?: Prisma.PricingSnapshotCreateNestedManyWithoutInquiryItemInput
@@ -563,6 +585,7 @@ export type InquiryItemUncheckedCreateWithoutProductInput = {
   productNameSnapshot?: string | null
   quantity?: number
   requirements?: string | null
+  cpqConfiguration?: Prisma.CpqInquiryConfigurationUncheckedCreateNestedOneWithoutInquiryItemInput
   quotationLines?: Prisma.QuotationLineUncheckedCreateNestedManyWithoutInquiryItemInput
   pricingSnapshots?: Prisma.PricingSnapshotUncheckedCreateNestedManyWithoutInquiryItemInput
 }
@@ -612,6 +635,7 @@ export type InquiryItemCreateWithoutInquiryInput = {
   productNameSnapshot?: string | null
   quantity?: number
   requirements?: string | null
+  cpqConfiguration?: Prisma.CpqInquiryConfigurationCreateNestedOneWithoutInquiryItemInput
   product?: Prisma.ProductCreateNestedOneWithoutInquiryItemsInput
   quotationLines?: Prisma.QuotationLineCreateNestedManyWithoutInquiryItemInput
   pricingSnapshots?: Prisma.PricingSnapshotCreateNestedManyWithoutInquiryItemInput
@@ -624,6 +648,7 @@ export type InquiryItemUncheckedCreateWithoutInquiryInput = {
   productNameSnapshot?: string | null
   quantity?: number
   requirements?: string | null
+  cpqConfiguration?: Prisma.CpqInquiryConfigurationUncheckedCreateNestedOneWithoutInquiryItemInput
   quotationLines?: Prisma.QuotationLineUncheckedCreateNestedManyWithoutInquiryItemInput
   pricingSnapshots?: Prisma.PricingSnapshotUncheckedCreateNestedManyWithoutInquiryItemInput
 }
@@ -660,6 +685,7 @@ export type InquiryItemCreateWithoutQuotationLinesInput = {
   productNameSnapshot?: string | null
   quantity?: number
   requirements?: string | null
+  cpqConfiguration?: Prisma.CpqInquiryConfigurationCreateNestedOneWithoutInquiryItemInput
   inquiry: Prisma.InquiryCreateNestedOneWithoutItemsInput
   product?: Prisma.ProductCreateNestedOneWithoutInquiryItemsInput
   pricingSnapshots?: Prisma.PricingSnapshotCreateNestedManyWithoutInquiryItemInput
@@ -673,6 +699,7 @@ export type InquiryItemUncheckedCreateWithoutQuotationLinesInput = {
   productNameSnapshot?: string | null
   quantity?: number
   requirements?: string | null
+  cpqConfiguration?: Prisma.CpqInquiryConfigurationUncheckedCreateNestedOneWithoutInquiryItemInput
   pricingSnapshots?: Prisma.PricingSnapshotUncheckedCreateNestedManyWithoutInquiryItemInput
 }
 
@@ -698,6 +725,7 @@ export type InquiryItemUpdateWithoutQuotationLinesInput = {
   productNameSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
   requirements?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cpqConfiguration?: Prisma.CpqInquiryConfigurationUpdateOneWithoutInquiryItemNestedInput
   inquiry?: Prisma.InquiryUpdateOneRequiredWithoutItemsNestedInput
   product?: Prisma.ProductUpdateOneWithoutInquiryItemsNestedInput
   pricingSnapshots?: Prisma.PricingSnapshotUpdateManyWithoutInquiryItemNestedInput
@@ -711,6 +739,7 @@ export type InquiryItemUncheckedUpdateWithoutQuotationLinesInput = {
   productNameSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
   requirements?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cpqConfiguration?: Prisma.CpqInquiryConfigurationUncheckedUpdateOneWithoutInquiryItemNestedInput
   pricingSnapshots?: Prisma.PricingSnapshotUncheckedUpdateManyWithoutInquiryItemNestedInput
 }
 
@@ -720,6 +749,7 @@ export type InquiryItemCreateWithoutPricingSnapshotsInput = {
   productNameSnapshot?: string | null
   quantity?: number
   requirements?: string | null
+  cpqConfiguration?: Prisma.CpqInquiryConfigurationCreateNestedOneWithoutInquiryItemInput
   inquiry: Prisma.InquiryCreateNestedOneWithoutItemsInput
   product?: Prisma.ProductCreateNestedOneWithoutInquiryItemsInput
   quotationLines?: Prisma.QuotationLineCreateNestedManyWithoutInquiryItemInput
@@ -733,6 +763,7 @@ export type InquiryItemUncheckedCreateWithoutPricingSnapshotsInput = {
   productNameSnapshot?: string | null
   quantity?: number
   requirements?: string | null
+  cpqConfiguration?: Prisma.CpqInquiryConfigurationUncheckedCreateNestedOneWithoutInquiryItemInput
   quotationLines?: Prisma.QuotationLineUncheckedCreateNestedManyWithoutInquiryItemInput
 }
 
@@ -758,6 +789,7 @@ export type InquiryItemUpdateWithoutPricingSnapshotsInput = {
   productNameSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
   requirements?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cpqConfiguration?: Prisma.CpqInquiryConfigurationUpdateOneWithoutInquiryItemNestedInput
   inquiry?: Prisma.InquiryUpdateOneRequiredWithoutItemsNestedInput
   product?: Prisma.ProductUpdateOneWithoutInquiryItemsNestedInput
   quotationLines?: Prisma.QuotationLineUpdateManyWithoutInquiryItemNestedInput
@@ -771,7 +803,72 @@ export type InquiryItemUncheckedUpdateWithoutPricingSnapshotsInput = {
   productNameSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
   requirements?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cpqConfiguration?: Prisma.CpqInquiryConfigurationUncheckedUpdateOneWithoutInquiryItemNestedInput
   quotationLines?: Prisma.QuotationLineUncheckedUpdateManyWithoutInquiryItemNestedInput
+}
+
+export type InquiryItemCreateWithoutCpqConfigurationInput = {
+  id?: string
+  modelSnapshot?: string | null
+  productNameSnapshot?: string | null
+  quantity?: number
+  requirements?: string | null
+  inquiry: Prisma.InquiryCreateNestedOneWithoutItemsInput
+  product?: Prisma.ProductCreateNestedOneWithoutInquiryItemsInput
+  quotationLines?: Prisma.QuotationLineCreateNestedManyWithoutInquiryItemInput
+  pricingSnapshots?: Prisma.PricingSnapshotCreateNestedManyWithoutInquiryItemInput
+}
+
+export type InquiryItemUncheckedCreateWithoutCpqConfigurationInput = {
+  id?: string
+  inquiryId: string
+  productId?: string | null
+  modelSnapshot?: string | null
+  productNameSnapshot?: string | null
+  quantity?: number
+  requirements?: string | null
+  quotationLines?: Prisma.QuotationLineUncheckedCreateNestedManyWithoutInquiryItemInput
+  pricingSnapshots?: Prisma.PricingSnapshotUncheckedCreateNestedManyWithoutInquiryItemInput
+}
+
+export type InquiryItemCreateOrConnectWithoutCpqConfigurationInput = {
+  where: Prisma.InquiryItemWhereUniqueInput
+  create: Prisma.XOR<Prisma.InquiryItemCreateWithoutCpqConfigurationInput, Prisma.InquiryItemUncheckedCreateWithoutCpqConfigurationInput>
+}
+
+export type InquiryItemUpsertWithoutCpqConfigurationInput = {
+  update: Prisma.XOR<Prisma.InquiryItemUpdateWithoutCpqConfigurationInput, Prisma.InquiryItemUncheckedUpdateWithoutCpqConfigurationInput>
+  create: Prisma.XOR<Prisma.InquiryItemCreateWithoutCpqConfigurationInput, Prisma.InquiryItemUncheckedCreateWithoutCpqConfigurationInput>
+  where?: Prisma.InquiryItemWhereInput
+}
+
+export type InquiryItemUpdateToOneWithWhereWithoutCpqConfigurationInput = {
+  where?: Prisma.InquiryItemWhereInput
+  data: Prisma.XOR<Prisma.InquiryItemUpdateWithoutCpqConfigurationInput, Prisma.InquiryItemUncheckedUpdateWithoutCpqConfigurationInput>
+}
+
+export type InquiryItemUpdateWithoutCpqConfigurationInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  modelSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  productNameSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quantity?: Prisma.IntFieldUpdateOperationsInput | number
+  requirements?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  inquiry?: Prisma.InquiryUpdateOneRequiredWithoutItemsNestedInput
+  product?: Prisma.ProductUpdateOneWithoutInquiryItemsNestedInput
+  quotationLines?: Prisma.QuotationLineUpdateManyWithoutInquiryItemNestedInput
+  pricingSnapshots?: Prisma.PricingSnapshotUpdateManyWithoutInquiryItemNestedInput
+}
+
+export type InquiryItemUncheckedUpdateWithoutCpqConfigurationInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  inquiryId?: Prisma.StringFieldUpdateOperationsInput | string
+  productId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  modelSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  productNameSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quantity?: Prisma.IntFieldUpdateOperationsInput | number
+  requirements?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quotationLines?: Prisma.QuotationLineUncheckedUpdateManyWithoutInquiryItemNestedInput
+  pricingSnapshots?: Prisma.PricingSnapshotUncheckedUpdateManyWithoutInquiryItemNestedInput
 }
 
 export type InquiryItemCreateManyProductInput = {
@@ -789,6 +886,7 @@ export type InquiryItemUpdateWithoutProductInput = {
   productNameSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
   requirements?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cpqConfiguration?: Prisma.CpqInquiryConfigurationUpdateOneWithoutInquiryItemNestedInput
   inquiry?: Prisma.InquiryUpdateOneRequiredWithoutItemsNestedInput
   quotationLines?: Prisma.QuotationLineUpdateManyWithoutInquiryItemNestedInput
   pricingSnapshots?: Prisma.PricingSnapshotUpdateManyWithoutInquiryItemNestedInput
@@ -801,6 +899,7 @@ export type InquiryItemUncheckedUpdateWithoutProductInput = {
   productNameSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
   requirements?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cpqConfiguration?: Prisma.CpqInquiryConfigurationUncheckedUpdateOneWithoutInquiryItemNestedInput
   quotationLines?: Prisma.QuotationLineUncheckedUpdateManyWithoutInquiryItemNestedInput
   pricingSnapshots?: Prisma.PricingSnapshotUncheckedUpdateManyWithoutInquiryItemNestedInput
 }
@@ -829,6 +928,7 @@ export type InquiryItemUpdateWithoutInquiryInput = {
   productNameSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
   requirements?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cpqConfiguration?: Prisma.CpqInquiryConfigurationUpdateOneWithoutInquiryItemNestedInput
   product?: Prisma.ProductUpdateOneWithoutInquiryItemsNestedInput
   quotationLines?: Prisma.QuotationLineUpdateManyWithoutInquiryItemNestedInput
   pricingSnapshots?: Prisma.PricingSnapshotUpdateManyWithoutInquiryItemNestedInput
@@ -841,6 +941,7 @@ export type InquiryItemUncheckedUpdateWithoutInquiryInput = {
   productNameSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
   requirements?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cpqConfiguration?: Prisma.CpqInquiryConfigurationUncheckedUpdateOneWithoutInquiryItemNestedInput
   quotationLines?: Prisma.QuotationLineUncheckedUpdateManyWithoutInquiryItemNestedInput
   pricingSnapshots?: Prisma.PricingSnapshotUncheckedUpdateManyWithoutInquiryItemNestedInput
 }
@@ -902,6 +1003,7 @@ export type InquiryItemSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   productNameSnapshot?: boolean
   quantity?: boolean
   requirements?: boolean
+  cpqConfiguration?: boolean | Prisma.InquiryItem$cpqConfigurationArgs<ExtArgs>
   inquiry?: boolean | Prisma.InquiryDefaultArgs<ExtArgs>
   product?: boolean | Prisma.InquiryItem$productArgs<ExtArgs>
   quotationLines?: boolean | Prisma.InquiryItem$quotationLinesArgs<ExtArgs>
@@ -945,6 +1047,7 @@ export type InquiryItemSelectScalar = {
 
 export type InquiryItemOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "inquiryId" | "productId" | "modelSnapshot" | "productNameSnapshot" | "quantity" | "requirements", ExtArgs["result"]["inquiryItem"]>
 export type InquiryItemInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  cpqConfiguration?: boolean | Prisma.InquiryItem$cpqConfigurationArgs<ExtArgs>
   inquiry?: boolean | Prisma.InquiryDefaultArgs<ExtArgs>
   product?: boolean | Prisma.InquiryItem$productArgs<ExtArgs>
   quotationLines?: boolean | Prisma.InquiryItem$quotationLinesArgs<ExtArgs>
@@ -963,6 +1066,7 @@ export type InquiryItemIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.
 export type $InquiryItemPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "InquiryItem"
   objects: {
+    cpqConfiguration: Prisma.$CpqInquiryConfigurationPayload<ExtArgs> | null
     inquiry: Prisma.$InquiryPayload<ExtArgs>
     product: Prisma.$ProductPayload<ExtArgs> | null
     quotationLines: Prisma.$QuotationLinePayload<ExtArgs>[]
@@ -1370,6 +1474,7 @@ readonly fields: InquiryItemFieldRefs;
  */
 export interface Prisma__InquiryItemClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
+  cpqConfiguration<T extends Prisma.InquiryItem$cpqConfigurationArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.InquiryItem$cpqConfigurationArgs<ExtArgs>>): Prisma.Prisma__CpqInquiryConfigurationClient<runtime.Types.Result.GetResult<Prisma.$CpqInquiryConfigurationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   inquiry<T extends Prisma.InquiryDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.InquiryDefaultArgs<ExtArgs>>): Prisma.Prisma__InquiryClient<runtime.Types.Result.GetResult<Prisma.$InquiryPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   product<T extends Prisma.InquiryItem$productArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.InquiryItem$productArgs<ExtArgs>>): Prisma.Prisma__ProductClient<runtime.Types.Result.GetResult<Prisma.$ProductPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   quotationLines<T extends Prisma.InquiryItem$quotationLinesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.InquiryItem$quotationLinesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$QuotationLinePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -1808,6 +1913,25 @@ export type InquiryItemDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.I
    * Limit how many InquiryItems to delete.
    */
   limit?: number
+}
+
+/**
+ * InquiryItem.cpqConfiguration
+ */
+export type InquiryItem$cpqConfigurationArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the CpqInquiryConfiguration
+   */
+  select?: Prisma.CpqInquiryConfigurationSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the CpqInquiryConfiguration
+   */
+  omit?: Prisma.CpqInquiryConfigurationOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CpqInquiryConfigurationInclude<ExtArgs> | null
+  where?: Prisma.CpqInquiryConfigurationWhereInput
 }
 
 /**

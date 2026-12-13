@@ -14,6 +14,7 @@ import { requirePermission } from "@/lib/require-admin";
 import { PRODUCT_CATEGORIES } from "@/types/product";
 import ProductGallery from "@/components/products/ProductGallery";
 import AddToInquiry from "@/components/products/AddToInquiry";
+import ProductConfigurator from "@/components/products/ProductConfigurator";
 
 type Props = {
   params: Promise<{ slug: string }>;
@@ -277,7 +278,7 @@ async function ProductContent({
             </p>
 
             <div className="mt-8">
-              {canRequest && <div className="mb-4"><AddToInquiry id={product.id} model={product.modelCode} name={product.name} /></div>}
+              {canRequest && <div className="mb-4"><AddToInquiry id={product.id} model={product.modelCode} name={product.name} /><ProductConfigurator id={product.id} model={product.modelCode} name={product.name} /></div>}
               {canRequest ? (
                 <Link
                   href={`/rfq?product=${encodeURIComponent(

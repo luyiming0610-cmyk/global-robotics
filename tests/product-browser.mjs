@@ -14,6 +14,22 @@ import { hashPassword } from "better-auth/crypto";
 import sharp from "sharp";
 import ExcelJS from "exceljs-community";
 
+// Assert the complete module inventory and every row, including an incomplete final row.
+function assertWorkspaceLayout(boxes, expectedModules, columns, width) {
+  assert.deepEqual(boxes.map(box => box.href).sort(), [...expectedModules].sort(), `workspace destinations ${width}`);
+  assert.equal(boxes.length, expectedModules.length, `workspace card count ${width}`);
+  const xs = [...new Set(boxes.map(box => box.x))].sort((a, b) => a - b);
+  const ys = [...new Set(boxes.map(box => box.y))].sort((a, b) => a - b);
+  assert.equal(xs.length, columns, `workspace columns ${width}`);
+  assert.equal(ys.length, Math.ceil(expectedModules.length / columns), `workspace rows ${width}`);
+  for (let index = 0; index < boxes.length; index++) {
+    const box = boxes[index];
+    assert.equal(box.x, xs[index % columns], `workspace cell column ${width}/${index}`);
+    assert.equal(box.y, ys[Math.floor(index / columns)], `workspace cell row ${width}/${index}`);
+    assert.ok(box.width > 0 && box.height > 0 && Math.abs(box.width - boxes[0].width) <= 1 && box.height === boxes[0].height, `workspace card dimensions ${width}/${index}`);
+  }
+}
+
 // Run the real Next app with its own source copy, caches, media, auth secret and database.
 export async function verifyProductWorkflow(prisma, registerCleanup) {
   const root = process.cwd();
@@ -339,16 +355,16 @@ export async function verifyProductWorkflow(prisma, registerCleanup) {
       await responsive(admin,route);
       if (route === "/admin") {
         const cards = admin.getByRole("navigation", { name: "Admin modules" }).getByRole("link");
+        const expectedModules = ["/admin/cpq", "/admin/customers", "/admin/inquiries", "/admin/orders", "/admin/work-queue", "/admin/products", "/admin/analytics"];
+        await cards.last().waitFor({ state: "visible" });
         for (const [width, columns] of [[390, 1], [768, 2], [1440, 3]]) {
           await admin.setViewportSize({ width, height: 900 });
           const boxes = await cards.evaluateAll(links => links.map(link => {
-            return { x: link.offsetLeft, y: link.offsetTop, width: link.offsetWidth, height: link.offsetHeight };
+            return { href: link.getAttribute("href"), x: link.offsetLeft, y: link.offsetTop, width: link.offsetWidth, height: link.offsetHeight };
           }));
-          assert.equal(boxes.length, 6);
-          assert.equal(new Set(boxes.map(box => box.x)).size, columns);
-          assert.equal(new Set(boxes.map(box => box.y)).size, 6 / columns, `workspace positions ${JSON.stringify(boxes)}`);
-          assert.ok(boxes.every(box => Math.abs(box.width - boxes[0].width) <= 1 && box.height === boxes[0].height));
+          assertWorkspaceLayout(boxes, expectedModules, columns, width);
         }
+        console.log("P23 ADMIN WORKSPACE: all 7 destinations + 1/2/3-column responsive layout PASS");
       }
     }
     const slug = "qa-browser-fixture";
@@ -954,6 +970,51 @@ export async function verifyProductWorkflow(prisma, registerCleanup) {
     } finally {
       await localePage.close();
     }
+
+    // P23.4–5 real Chromium authoring and configured RFQ, using this existing isolated fixture.
+    const cpqPage=await staff.newPage();await cpqPage.addInitScript(()=>localStorage.setItem("gr-locale","en"));const cpqBuyer=await browser.newContext({baseURL:base,viewport:{width:390,height:844}});
+    await cpqBuyer.addInitScript(()=>{localStorage.setItem("gr-locale","en");localStorage.setItem("gr-traffic-consent","no");});
+    const configuredBuyer=await cpqBuyer.newPage();
+    try{
+      console.log("CPQ BROWSER STEP: administrator overview and configuration authoring");
+      await cpqPage.goto("/admin/cpq");await cpqPage.getByRole("heading",{name:"Configure, Price & Quote",exact:true}).waitFor();
+      await cpqPage.goto("/admin/cpq/configurations");await cpqPage.getByRole("heading",{name:"New configuration version"}).waitFor();
+      const configForm=cpqPage.locator("form").filter({has:cpqPage.locator('input[value="configuration.create"]')});
+      await configForm.locator('select[name="productId"]').selectOption(filteredProduct.id);
+      await configForm.locator('textarea[name="groups"]').fill("controller | Controller | 1 | 1");
+      await configForm.locator('textarea[name="options"]').fill("advanced | controller | Advanced controller | 1 | 1\nbasic | controller | Standard controller | 1 | 1");
+      await configForm.getByRole("button",{name:"Save draft",exact:true}).click();
+      await cpqPage.getByText("Changes saved.",{exact:true}).waitFor();
+      const cfg=await prisma.productConfiguration.findFirstOrThrow({where:{productId:filteredProduct.id,status:"DRAFT"}});
+      await cpqPage.locator("article").filter({hasText:"MULTI-BROWSER-1"}).getByRole("button",{name:"Activate",exact:true}).click();
+      await cpqPage.waitForFunction(()=>Array.from(document.querySelectorAll("article")).some(e=>e.textContent.includes("MULTI-BROWSER-1")&&e.textContent.includes("ACTIVE")));
+      assert.equal((await prisma.productConfiguration.findUniqueOrThrow({where:{id:cfg.id}})).status,"ACTIVE");
+      console.log("CPQ BROWSER STEP: price book draft and publication");
+      await cpqPage.goto("/admin/cpq/price-books");await cpqPage.getByRole("heading",{name:"New price book version"}).waitFor();
+      const bookForm=cpqPage.locator("form").filter({has:cpqPage.locator('input[value="book.create"]')});
+      await bookForm.locator('select[name="configurationId"]').selectOption(cfg.id);
+      await bookForm.locator('input[name="basePrice"]').fill("100.00");await bookForm.locator('input[name="effectiveFrom"]').fill(new Date(Date.now()-86400000).toISOString());
+      await bookForm.locator('input[name="isPublic"]').check();await bookForm.locator('textarea[name="optionPrices"]').fill("advanced | 10.00\nbasic | 0.00");await bookForm.locator('textarea[name="tiers"]').fill("3 | 90.00");
+      await bookForm.getByRole("button",{name:"Save draft",exact:true}).click();await cpqPage.getByText("Changes saved.",{exact:true}).waitFor();
+      const book=await prisma.priceBook.findFirstOrThrow({where:{configurationId:cfg.id,status:"DRAFT"}});
+      await cpqPage.locator("article").filter({hasText:"MULTI-BROWSER-1"}).getByRole("button",{name:"Activate",exact:true}).click();
+      await cpqPage.waitForFunction(()=>Array.from(document.querySelectorAll("article")).some(e=>e.textContent.includes("MULTI-BROWSER-1")&&e.textContent.includes("ACTIVE")));
+      assert.equal((await prisma.priceBook.findUniqueOrThrow({where:{id:book.id}})).status,"ACTIVE");
+      console.log("CPQ BROWSER STEP: mobile configuration validation and public indicative total");
+      await configuredBuyer.goto("/products/multi-browser-1");const panel=configuredBuyer.getByRole("region",{name:"Product configuration",exact:true});await panel.getByRole("heading",{name:"Configure your product"}).waitFor();
+      const add=panel.getByRole("button",{name:"Add configuration to inquiry",exact:true});assert.equal(await add.isDisabled(),true);await panel.getByRole("checkbox",{name:"Advanced controller",exact:true}).check();
+      await panel.getByLabel("Purchase quantity",{exact:true}).fill("3");await panel.getByRole("button",{name:"Check indicative price",exact:true}).click();await panel.getByText("Estimated total USD 300.00",{exact:true}).waitFor();
+      assert.ok(await configuredBuyer.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),"CPQ mobile overflow");
+      await add.click();await panel.getByText("Configuration saved to inquiry list.",{exact:true}).waitFor();await panel.getByRole("link",{name:"Open inquiry list",exact:true}).click();
+      await configuredBuyer.getByText("Advanced controller × 1",{exact:true}).waitFor();
+      for(const [field,value] of Object.entries({company:"Configured QA buyer",contact:"Fixture",country:"DE",email:"cpq-browser@example.invalid",application:"Synthetic configured purchase requirement"}))await configuredBuyer.locator(field==="application"?"#application":`[name="${field}"]`).fill(value);
+      const cpqRequest=configuredBuyer.waitForRequest(r=>r.url().endsWith("/api/inquiries")&&r.method()==="POST");await configuredBuyer.getByRole("button",{name:/Submit Inquiry/}).click();const cpqKey=(await cpqRequest).headers()["idempotency-key"];
+      await configuredBuyer.getByText("Inquiry received",{exact:true}).waitFor();const cpqInquiry=await prisma.inquiry.findUniqueOrThrow({where:{submissionKey:cpqKey},include:{items:{include:{cpqConfiguration:true}}}});assert.equal(cpqInquiry.items[0].cpqConfiguration.payload.selections[0].label,"Advanced controller");assert.equal(cpqInquiry.items[0].quantity,3);
+      await cpqPage.goto(`/admin/inquiries/${cpqInquiry.id}`);await cpqPage.getByText("Advanced controller × 1",{exact:true}).waitFor();
+      await cpqPage.goto("/admin/cpq/audit");await cpqPage.getByText(/configuration\.create/).first().waitFor();
+      const denied=await cpqBuyer.request.get("/admin/cpq/customer-agreements",{maxRedirects:0});const deniedBody=await denied.text();assert.ok(!deniedBody.includes("New customer agreement"));
+      console.log("P23.4–5 CHROMIUM ADMIN FORMS + PUBLIC CONFIGURATOR + MOBILE + RFQ PERSISTENCE + GUEST DENIAL PASS");
+    }finally{await configuredBuyer.close();await cpqBuyer.close();await cpqPage.close();}
 
   } finally {
     try { await browser?.close(); await browserServer?.close(); } finally { stop(); registerCleanup(undefined); }

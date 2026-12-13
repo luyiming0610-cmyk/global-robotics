@@ -32,7 +32,7 @@ const first=async(p,q,v=[]) => (await p.query(q,v)).rows[0];
 const countSnapshots=async()=>Number((await first(admin,"SELECT count(*) AS n FROM cpq_pricing_snapshots")).n);
 async function sqlReject(fn,code){await assert.rejects(fn,e=>e.code===code);}
 async function cpqReject(fn,code){await assert.rejects(fn,e=>e.message===code||e.code===code);}
-async function fingerprints(){const tables=(await admin.query("SELECT tablename FROM pg_tables WHERE schemaname='public' AND tablename<>'_prisma_migrations' ORDER BY tablename")).rows.map(r=>r.tablename);const result={};for(const table of tables){const q='"'+table.replaceAll('"','""')+'"';result[table]=await first(admin,`SELECT count(*)::text AS n,md5(coalesce(string_agg(md5(to_jsonb(t)::text),'' ORDER BY md5(to_jsonb(t)::text)),'')) AS digest FROM ${q} t`);}return result;}
+async function fingerprints(dbPool=admin){const tables=(await dbPool.query("SELECT tablename FROM pg_tables WHERE schemaname='public' AND tablename<>'_prisma_migrations' ORDER BY tablename")).rows.map(r=>r.tablename);const result={};for(const table of tables){const q='"'+table.replaceAll('"','""')+'"';result[table]=await first(dbPool,`SELECT count(*)::text AS n,md5(coalesce(string_agg(md5(to_jsonb(t)::text),'' ORDER BY md5(to_jsonb(t)::text)),'')) AS digest FROM ${q} t`);}return result;}
 const uid=()=>randomUUID();
 const ids={product:uid(),company:uid(),company2:uid(),contact:uid(),contact2:uid(),inquiry:uid(),inquiry2:uid(),item:uid(),item2:uid(),quote:uid(),revision:uid(),actor:uid(),actor2:uid(),banned:uid(),analyst:uid(),config:uid(),otherConfig:uid(),book:uid(),agreement:uid()};
 try{
@@ -43,7 +43,7 @@ try{
   admin=pool(port,"postgres",ownerPassword);let identity;const deadline=Date.now()+60000;while(Date.now()<deadline){if(interrupted)throw Error("Interrupted");try{identity=await first(admin,"SELECT current_database() AS db,current_user AS role,current_setting('server_version_num')::int AS version");break;}catch{await sleep(250);}}
   assert.ok(identity);assert.equal(identity.db,db);assert.equal(identity.role,"postgres");assert.ok(identity.version>=170000&&identity.version<180000);
   step("actual Prisma deploy of 36 baseline migrations");
-  const migrationDir=path.join(parent,"migrations");fs.mkdirSync(migrationDir);const source=path.join(root,"prisma","migrations");const names=fs.readdirSync(source,{withFileTypes:true}).filter(e=>e.isDirectory()&&/^\d{14}_/.test(e.name)).map(e=>e.name).sort();assert.equal(names.length,37);assert.equal(names.at(-1),"20261213000300_cpq_foundation");
+  const migrationDir=path.join(parent,"migrations");fs.mkdirSync(migrationDir);const source=path.join(root,"prisma","migrations");const allNames=fs.readdirSync(source,{withFileTypes:true}).filter(e=>e.isDirectory()&&/^\d{14}_/.test(e.name)).map(e=>e.name).sort();const names=allNames.slice(0,37);assert.equal(names.length,37);assert.equal(names.at(-1),"20261213000300_cpq_foundation");const managementMigration=allNames[37];if(managementMigration)assert.equal(managementMigration,"20261213000400_cpq_management");
   fs.copyFileSync(path.join(source,"migration_lock.toml"),path.join(migrationDir,"migration_lock.toml"));for(const n of names.slice(0,-1))fs.cpSync(path.join(source,n),path.join(migrationDir,n),{recursive:true});
   const config=path.join(parent,"prisma.config.ts"),schema=path.join(parent,"schema.prisma");fs.copyFileSync(path.join(root,"prisma","schema.prisma"),schema);fs.writeFileSync(config,`export default {schema:${JSON.stringify(schema)},migrations:{path:${JSON.stringify(migrationDir)}},datasource:{url:process.env.DATABASE_URL}};\n`);
   const url=`postgresql://postgres:${ownerPassword}@127.0.0.1:${port}/${db}`,cli=path.join(root,"node_modules","prisma","build","index.js");
@@ -116,6 +116,46 @@ try{
   const parallel=await Promise.all([createInquiryPricingSnapshot(ids.actor,ids.inquiry,ids.item,raw),createInquiryPricingSnapshot(ids.actor,ids.inquiry,ids.item,raw)]);assert.notEqual(parallel[0].id,parallel[1].id);assert.equal(parallel[0].payload.total,parallel[1].payload.total);assert.notEqual(parallel[0].payload.total,quote.payload.total);
   const original=await prisma.pricingSnapshot.findUniqueOrThrow({where:{id:quote.id}});assert.equal(original.total.toFixed(2),"304.81");assert.equal(cpqSnapshotHash(original.payload),quote.contentHash);assert.equal((await prisma.quotationRevision.findUniqueOrThrow({where:{id:ids.revision}})).snapshot.lines[0].unitPrice,"19.95");
   console.log("P23.1–3 PERMISSION + FORGERY + CONSTRAINTS + OVERLAP + CONCURRENT SNAPSHOT + IMMUTABLE HISTORY PASS");
+  step("P23.4–5 upgrade 37→38 and verify old table fingerprints");
+  if(managementMigration){
+    const beforeManagement=await fingerprints();
+    // Verified migration backup inside this invocation-owned PostgreSQL container.
+    const archive="/tmp/cpq-management-pre-upgrade.dump",restoreDb="cpq_management_restore";
+    docker(["exec",name,"pg_dump","-U","postgres","-d",db,"-Fc","-f",archive],{timeout:120000});
+    docker(["exec",name,"pg_restore","--list",archive],{timeout:30000});
+    docker(["exec",name,"createdb","-U","postgres",restoreDb],{timeout:30000});
+    docker(["exec",name,"pg_restore","-U","postgres","-d",restoreDb,"--exit-on-error","--no-owner","--no-acl",archive],{timeout:120000});
+    const restored=new Pool({host:"127.0.0.1",port,database:restoreDb,user:"postgres",password:ownerPassword,ssl:false,connectionTimeoutMillis:2000,statement_timeout:20000,options:"-c TimeZone=UTC"});
+    try{assert.deepEqual(await fingerprints(restored),beforeManagement);assert.deepEqual((await restored.query("SELECT migration_name FROM _prisma_migrations WHERE finished_at IS NOT NULL AND rolled_back_at IS NULL ORDER BY migration_name")).rows.map(r=>r.migration_name),names);}finally{await restored.end();}
+    docker(["exec",name,"dropdb","-U","postgres",restoreDb],{timeout:30000});console.log("P23.4 PRE-UPGRADE ARCHIVE RESTORE + HISTORICAL FINGERPRINT PASS");
+    fs.cpSync(path.join(source,managementMigration),path.join(migrationDir,managementMigration),{recursive:true});migrate("deploy");migrate("status");assert.deepEqual(await history(),[...names,managementMigration]);const afterManagement=await fingerprints();for(const key of Object.keys(beforeManagement))assert.deepEqual(afterManagement[key],beforeManagement[key],`Historical table changed: ${key}`);assert.equal(Object.keys(afterManagement).length-Object.keys(beforeManagement).length,2);
+    // The admin authoring functions use the restricted runtime role.
+    const {mutateCpq,configurationEditToken}=require("../lib/cpq-admin.ts");const {publicDefinition,publicPrice}=require("../lib/cpq-public.ts");const {POST:rfq}=require("../app/api/inquiries/route.ts");
+    const adminId=uid();await prisma.user.create({data:{id:adminId,name:"CPQ admin",email:`${adminId}@example.invalid`,role:"admin"}});
+    const p2=await prisma.product.create({data:{slug:"cpq-management-fixture",modelCode:"CPQ-MGMT",name:"Configured robot",category:"robotic-arms",isPublished:true}});
+    const definition={minQuantity:1,maxQuantity:100,groups:[{key:"controller",label:"Controller",minSelections:1,maxSelections:1}],options:[{key:"advanced",groupKey:"controller",label:"Advanced",minUnits:1,maxUnits:1},{key:"basic",groupKey:"controller",label:"Basic",minUnits:1,maxUnits:1}],rules:[]};
+    for(const denied of [ids.actor,ids.analyst,ids.banned])await cpqReject(()=>mutateCpq(denied,"configuration.create",{productId:p2.id,definition}),"NOT_AUTHORIZED");
+    const cfg=await mutateCpq(adminId,"configuration.create",{productId:p2.id,definition});assert.equal(await publicDefinition(prisma,p2.id),null);
+    const draft=await prisma.productConfiguration.findUniqueOrThrow({where:{id:cfg},include:{groups:true,options:true,rules:true}});const editToken=configurationEditToken(draft);
+    await mutateCpq(adminId,"configuration.edit",{id:cfg,expectedHash:editToken,definition:{...definition,maxQuantity:200}});
+    await cpqReject(()=>mutateCpq(adminId,"configuration.edit",{id:cfg,expectedHash:editToken,definition}),"INVALID_INPUT");
+    await mutateCpq(adminId,"configuration.activate",{id:cfg,expectedStatus:"DRAFT"});assert.equal((await publicDefinition(prisma,p2.id)).maxQuantity,200);
+    const priceData={configurationId:cfg,currency:"USD",isPublic:false,basePrice:"100.00",effectiveFrom:start.toISOString(),effectiveUntil:end.toISOString(),optionPrices:[{key:"advanced",unitPrice:"10.00"},{key:"basic",unitPrice:"0.00"}],tiers:[{minQuantity:3,unitPrice:"90.00"}],policy:{productDiscountBps:0,taxBps:0,shippingFlat:"0.00",shippingPerUnit:"0.00",shippingTaxable:false}};
+    const book=await mutateCpq(adminId,"book.create",priceData);await mutateCpq(adminId,"book.activate",{id:book,expectedStatus:"DRAFT"});
+    const selection={configurationId:cfg,currency:"USD",selections:[{key:"advanced",units:1}]};assert.equal(await publicPrice(p2.id,3,selection),null);
+    const nextBook=await mutateCpq(adminId,"book.create",{...priceData,isPublic:true});await cpqReject(()=>mutateCpq(adminId,"book.activate",{id:nextBook,expectedStatus:"DRAFT"}),"INVALID_INPUT");
+    const draftPolicy=await prisma.pricingPolicy.findUniqueOrThrow({where:{bookId:nextBook}});await mutateCpq(adminId,"policy.edit",{bookId:nextBook,expectedHash:configurationEditToken(draftPolicy),policy:{...priceData.policy,shippingFlat:"5.00"}});
+    await mutateCpq(adminId,"book.retire",{id:book,expectedStatus:"ACTIVE"});await mutateCpq(adminId,"book.activate",{id:nextBook,expectedStatus:"DRAFT"});
+    const agreement=await mutateCpq(adminId,"agreement.create",{bookId:nextBook,companyId:ids.company,basePrice:"1.00",discountBps:0,effectiveFrom:start.toISOString(),effectiveUntil:end.toISOString()});await mutateCpq(adminId,"agreement.activate",{id:agreement,expectedStatus:"DRAFT"});
+    const publicResult=await publicPrice(p2.id,3,selection);assert.deepEqual(Object.keys(publicResult).sort(),["currency","quantity","total","unitPrice","validUntil"].sort());assert.equal(publicResult.total,"305.00");
+    const auditRows=await prisma.cpqAdminAudit.findMany({where:{actorId:adminId}});assert.equal(auditRows.length,11);await sqlReject(()=>app.query('DELETE FROM cpq_admin_audits WHERE id=$1',[auditRows[0].id]),"23514");
+    const submitKey=uid();const buyer={company:"CPQ fixture buyer",contact:"CPQ Contact",email:`${uid()}@example.invalid`,country:"DE",application:"Synthetic configuration inquiry",items:[{productId:p2.id,product:p2.modelCode,quantity:3,requirements:"Fixture",configuration:selection}]};
+    const submit=(body,key=submitKey)=>rfq(new Request("http://localhost:3000/api/inquiries",{method:"POST",headers:{"Content-Type":"application/json","Idempotency-Key":key,origin:"http://localhost:3000"},body:JSON.stringify(body)}));
+    const bad={...buyer,items:[{...buyer.items[0],configuration:{...selection,selections:[]}}]};assert.equal((await submit(bad,uid())).status,400);assert.equal(await prisma.company.count({where:{name:buyer.company}}),0);
+    assert.equal((await submit(buyer)).status,201);assert.equal((await submit({...buyer,items:[{...buyer.items[0],quantity:4}]})).status,409);const inquiry=await prisma.inquiry.findUniqueOrThrow({where:{submissionKey:submitKey},include:{items:{include:{cpqConfiguration:true}}}});assert.equal(inquiry.items[0].cpqConfiguration.payload.selections[0].label,"Advanced");assert.equal(inquiry.items[0].cpqConfiguration.quantity,3);
+    await mutateCpq(adminId,"configuration.retire",{id:cfg,expectedStatus:"ACTIVE"});assert.equal((await submit(buyer)).status,200);assert.equal((await submit(buyer,uid())).status,400);assert.equal(await prisma.cpqInquiryConfiguration.count(),1);
+    await sqlReject(()=>app.query('UPDATE cpq_inquiry_configurations SET quantity=1 WHERE "inquiryItemId"=$1',[inquiry.items[0].id]),"23514");console.log("P23.4–5 ADMIN AUTHORIZATION + DRAFT EDIT + PRICE PUBLICATION + AGREEMENT ISOLATION + AUDIT + RFQ IMMUTABILITY PASS");
+  }
 }catch(error){failed=true;console.error("CPQ INTEGRATION FAILED STEP:",phase);console.error("CPQ INTEGRATION ERROR:",redact(error?.message??error).slice(0,3500));console.error("CPQ ERROR LOCATION:",redact(String(error?.stack??"").split("\n").find(line=>line.includes("test-cpq-foundation-integration.mjs:"))??""));}
 finally{
   for(const close of [()=>prisma?.$disconnect(),()=>app?.end(),()=>admin?.end()])try{await close();}catch{failed=true;}

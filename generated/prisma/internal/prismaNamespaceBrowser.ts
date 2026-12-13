@@ -103,7 +103,9 @@ export const ModelName = {
   TierPrice: 'TierPrice',
   CustomerAgreement: 'CustomerAgreement',
   PricingPolicy: 'PricingPolicy',
-  PricingSnapshot: 'PricingSnapshot'
+  PricingSnapshot: 'PricingSnapshot',
+  CpqAdminAudit: 'CpqAdminAudit',
+  CpqInquiryConfiguration: 'CpqInquiryConfiguration'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -866,6 +868,31 @@ export const PricingSnapshotScalarFieldEnum = {
 } as const
 
 export type PricingSnapshotScalarFieldEnum = (typeof PricingSnapshotScalarFieldEnum)[keyof typeof PricingSnapshotScalarFieldEnum]
+
+
+export const CpqAdminAuditScalarFieldEnum = {
+  id: 'id',
+  actorId: 'actorId',
+  entity: 'entity',
+  entityId: 'entityId',
+  operation: 'operation',
+  beforeJson: 'beforeJson',
+  afterJson: 'afterJson',
+  createdAt: 'createdAt'
+} as const
+
+export type CpqAdminAuditScalarFieldEnum = (typeof CpqAdminAuditScalarFieldEnum)[keyof typeof CpqAdminAuditScalarFieldEnum]
+
+
+export const CpqInquiryConfigurationScalarFieldEnum = {
+  inquiryItemId: 'inquiryItemId',
+  configurationId: 'configurationId',
+  quantity: 'quantity',
+  payload: 'payload',
+  createdAt: 'createdAt'
+} as const
+
+export type CpqInquiryConfigurationScalarFieldEnum = (typeof CpqInquiryConfigurationScalarFieldEnum)[keyof typeof CpqInquiryConfigurationScalarFieldEnum]
 
 
 export const SortOrder = {

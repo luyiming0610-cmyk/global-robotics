@@ -10,6 +10,10 @@ import { prisma } from "@/lib/prisma";
 import { formatRfqReference } from "@/lib/rfq-reference";
 import { MAX_LINE_QUANTITY } from "@/lib/business-limits";
 import { validTrafficToken } from "@/lib/traffic-token";
+import { randomUUID } from "node:crypto";
+import { CpqError } from "@/lib/cpq-configuration";
+import { parseRequestedConfiguration, type RequestedConfiguration } from "@/lib/cpq-authoring";
+import { verifiedConfiguration } from "@/lib/cpq-public";
 
 const MAX_REQUEST_BYTES = 16000;
 const CUSTOM_PRODUCT = "Not sure yet";
@@ -122,7 +126,7 @@ export async function POST(
       return NextResponse.json({ success: false, error: "Invalid inquiry." }, { status: 400 });
     }
     // A multi-line inquiry is one submission; every catalog item is revalidated in the transaction.
-    type RequestedItem = { productId: string; product: string; quantity: number; requirements: string };
+    type RequestedItem = { productId: string; product: string; quantity: number; requirements: string; configuration?: RequestedConfiguration };
     let requestedItems: RequestedItem[] | null = null;
     if (data.items !== undefined) {
       if (!Array.isArray(data.items) || data.items.length < 1 || data.items.length > 10) return NextResponse.json({ success: false, error: "Select up to ten products." }, { status: 400 });
@@ -135,7 +139,9 @@ export async function POST(
         const quantity = typeof item.quantity === "number" ? item.quantity : NaN;
         const requirements = typeof item.requirements === "string" ? item.requirements.trim() : item.requirements === undefined ? "" : null;
         if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(id) || !model || model.length > 100 || model.includes("\u0000") || !Number.isInteger(quantity) || quantity < 1 || quantity > MAX_LINE_QUANTITY || requirements === null || requirements.length > 1000 || requirements.includes("\u0000") || items.some(existing => existing.productId === id)) return NextResponse.json({ success: false, error: "Invalid inquiry item." }, { status: 400 });
-        items.push({ productId: id, product: model, quantity, requirements });
+        let configuration: RequestedConfiguration | undefined;
+        if(item.configuration!==undefined){try{configuration=parseRequestedConfiguration(item.configuration);}catch{return NextResponse.json({success:false,error:"Invalid product configuration."},{status:400});}}
+        items.push({ productId: id, product: model, quantity, requirements, ...(configuration?{configuration}:{}) });
       }
       requestedItems = items;
     }
@@ -330,13 +336,17 @@ export async function POST(
         LIMIT 2 FOR SHARE
       `;
       const selectedProduct = matches.length === 1 ? matches[0] : null;
-      const selectedItems: { id: string; modelCode: string; name: string; quantity: number; requirements: string }[] = [];
+      const selectedItems: { id: string; modelCode: string; name: string; quantity: number; requirements: string; configuration?: Awaited<ReturnType<typeof verifiedConfiguration>> }[] = [];
+      // Same lock as CPQ publication and product administration; acquire before product row locks.
+      if(requestedItems?.some(item=>item.configuration))await tx.$executeRaw`SELECT pg_advisory_xact_lock(104283719)`;
       if (requestedItems) {
         // Lock rows in a deterministic order, then preserve the customer's input order in snapshots.
         for (const item of [...requestedItems].sort((a, b) => a.productId.localeCompare(b.productId))) {
           const found = await tx.$queryRaw<{ id: string; modelCode: string; name: string }[]>`SELECT id, "modelCode", name FROM products WHERE id = ${item.productId}::uuid AND lower("modelCode") = lower(${item.product}) AND "isPublished" AND NOT "isDemo" FOR SHARE`;
           if (found.length !== 1) return { error: "This product is unavailable or has not been published.", code: 400 } as const;
-          selectedItems.push({ ...found[0], quantity: item.quantity, requirements: item.requirements });
+          let configuration: Awaited<ReturnType<typeof verifiedConfiguration>> | undefined;
+          if(item.configuration){try{configuration=await verifiedConfiguration(tx,item.productId,item.quantity,item.configuration);}catch(error){if(error instanceof CpqError)return {error:"Product configuration is invalid or has changed. Please configure the product again.",code:400} as const;throw error;}}
+          selectedItems.push({ ...found[0], quantity: item.quantity, requirements: item.requirements, configuration });
         }
         selectedItems.sort((a, b) => requestedItems!.findIndex(item => item.productId === a.id) - requestedItems!.findIndex(item => item.productId === b.id));
       }
@@ -388,15 +398,19 @@ export async function POST(
         },
       });
 
+      const configuredRows = new Map<string,NonNullable<(typeof selectedItems)[number]["configuration"]>>();
       const inquiryItemsData = requestedItems
-        ? selectedItems.map(item => ({
+        ? selectedItems.map(item => {
+            const id=item.configuration?randomUUID():undefined;
+            if(id&&item.configuration)configuredRows.set(id,item.configuration);
+            return ({...(id?{id}:{}),
             inquiryId: inquiry.id,
             productId: item.id,
             modelSnapshot: item.modelCode,
             productNameSnapshot: item.name,
             quantity: item.quantity,
             requirements: item.requirements || null,
-          }))
+          });})
         : [
             {
               inquiryId: inquiry.id,
@@ -408,6 +422,7 @@ export async function POST(
             },
           ];
       await tx.inquiryItem.createMany({ data: inquiryItemsData });
+      if(configuredRows.size)await tx.cpqInquiryConfiguration.createMany({data:[...configuredRows].map(([inquiryItemId,payload])=>({inquiryItemId,configurationId:payload.configurationId,quantity:payload.quantity,payload}))});
       const reference = formatRfqReference(inquiry.referenceSeq, inquiry.createdAt);
       await queueNotice(tx, "rfq-admin", inquiry.id, reference);
       await queueNotice(tx, "rfq-receipt", inquiry.id, reference, email);

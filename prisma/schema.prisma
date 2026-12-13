@@ -373,6 +373,7 @@ model Inquiry {
 }
 
 model InquiryItem {
+  cpqConfiguration CpqInquiryConfiguration?
   id        String  @id @default(uuid()) @db.Uuid
   inquiryId String  @db.Uuid
   productId String? @db.Uuid
@@ -601,6 +602,7 @@ model QuotationApproval {
 // =====================================
 
 model User {
+  cpqAdminAudits CpqAdminAudit[]
   id            String  @id
   name          String
   email         String  @unique
@@ -906,6 +908,7 @@ model SchedulerJobAudit {
 
 // P23.1 CPQ foundation. Prices use exact decimal storage; all new tables are additive.
 model ProductConfiguration {
+  inquiryConfigurations CpqInquiryConfiguration[]
   id String @db.Uuid @id @default(uuid())
   productId String @db.Uuid
   version Int
@@ -1068,4 +1071,31 @@ model PricingSnapshot {
   @@index([productId], map: "cpq_pricing_snapshots_i5")
   @@index([actorId], map: "cpq_pricing_snapshots_i6")
   @@map("cpq_pricing_snapshots")
+}
+
+// P23.4–5 append-only management audit and validated RFQ configuration.
+model CpqAdminAudit {
+  id String @id @default(uuid()) @db.Uuid
+  actorId String
+  entity String @db.VarChar(24)
+  entityId String @db.Uuid
+  operation String @db.VarChar(40)
+  beforeJson Json
+  afterJson Json
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  actor User @relation(fields: [actorId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "cpq_admin_audits_actorId_fkey")
+  @@index([createdAt(sort: Desc)], map: "cpq_admin_audits_createdat_idx")
+  @@index([actorId], map: "cpq_admin_audits_actorid_idx")
+  @@map("cpq_admin_audits")
+}
+model CpqInquiryConfiguration {
+  inquiryItemId String @id @db.Uuid
+  configurationId String @db.Uuid
+  quantity Int
+  payload Json
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  inquiryItem InquiryItem @relation(fields: [inquiryItemId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "cpq_inquiry_configurations_inquiryItemId_fkey")
+  configuration ProductConfiguration @relation(fields: [configurationId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "cpq_inquiry_configurations_configurationId_fkey")
+  @@index([configurationId], map: "cpq_inquiry_configurations_configurationid_idx")
+  @@map("cpq_inquiry_configurations")
 }

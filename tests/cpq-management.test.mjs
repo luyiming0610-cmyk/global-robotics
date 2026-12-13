@@ -1,0 +1,21 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { randomUUID } from "node:crypto";
+import { createRequire } from "node:module";
+// Match the established CPQ foundation tests: tsx/cjs hooks require(),
+// not native ESM imports of TypeScript with extensionless dependencies.
+const require = createRequire(import.meta.url);
+const { definitionInput,bookInput,agreementInput,policyInput,parseRequestedConfiguration,overlaps,instant } = require("../lib/cpq-authoring.ts");
+const id=randomUUID(),companyId=randomUUID();
+const def={minQuantity:1,maxQuantity:20,groups:[{key:"controller",label:"Controller",minSelections:1,maxSelections:1}],options:[{key:"advanced",groupKey:"controller",label:"Advanced",minUnits:1,maxUnits:1},{key:"basic",groupKey:"controller",label:"Basic",minUnits:1,maxUnits:1}],rules:[]};
+const policy={productDiscountBps:500,taxBps:1000,shippingFlat:"5.00",shippingPerUnit:"1.00",shippingTaxable:true};
+const book={configurationId:id,currency:"USD",isPublic:false,basePrice:"100.00",effectiveFrom:"2026-01-01T00:00:00Z",effectiveUntil:"2027-01-01T00:00:00Z",optionPrices:[{key:"basic",unitPrice:"0.00"},{key:"advanced",unitPrice:"12.50"}],tiers:[{minQuantity:3,unitPrice:"90.00"}],policy};
+const agreement={bookId:id,companyId,basePrice:"80.00",discountBps:0,effectiveFrom:book.effectiveFrom,effectiveUntil:book.effectiveUntil};
+test("configuration authoring validates structural fields and canonicalizes exclusions",()=>{const result=definitionInput({...def,rules:[{kind:"EXCLUDES",sourceKey:"basic",targetKey:"advanced"}]},id,1);assert.deepEqual(result.rules,[{kind:"EXCLUDES",sourceKey:"advanced",targetKey:"basic"}]);assert.equal(result.version,1);});
+for(const [name,value] of [["invalid group",{...def,groups:[{...def.groups[0],minSelections:3}]}],["unknown option group",{...def,options:[{...def.options[0],groupKey:"missing"}]}],["forged status",{...def,status:"ACTIVE"}],["duplicate option",{...def,options:[def.options[0],def.options[0]]}],["bad quantity",{...def,maxQuantity:0}]])test(name,()=>assert.throws(()=>definitionInput(value,id,1)));
+test("price book stores explicit free options and exact currency",()=>{const b=bookInput(book);assert.equal(b.optionPrices[0].unitPrice,"0.00");assert.equal(b.isPublic,false);assert.equal(b.effectiveFrom.toISOString(),"2026-01-01T00:00:00.000Z");});
+for(const [name,value] of [["duplicate option prices",{...book,optionPrices:[book.optionPrices[0],book.optionPrices[0]]}],["duplicate tiers",{...book,tiers:[book.tiers[0],book.tiers[0]]}],["negative money",{...book,basePrice:"-1"}],["numeric price",{...book,basePrice:1.25}],["invalid currency",{...book,currency:"JPY"}],["bad public flag",{...book,isPublic:"true"}],["empty price interval",{...book,effectiveUntil:book.effectiveFrom}],["invalid calendar date",{...book,effectiveFrom:"2026-02-30T00:00:00Z"}]])test(name,()=>assert.throws(()=>bookInput(value)));
+test("agreement honors explicit zero, no price and discount both absent",()=>{assert.equal(agreementInput(agreement).discountBps,0);assert.throws(()=>agreementInput({...agreement,basePrice:null,discountBps:null}));});
+test("policy refuses impossible full discount and implicit shipping",()=>{assert.throws(()=>policyInput({...policy,productDiscountBps:10000}));assert.throws(()=>policyInput({...policy,shippingFlat:undefined}));assert.equal(policyInput(policy).shippingTaxable,true);});
+test("half-open effective intervals permit adjacency and reject overlaps",()=>{const a={effectiveFrom:instant("2026-01-01T00:00:00Z"),effectiveUntil:instant("2026-02-01T00:00:00Z")},b={effectiveFrom:a.effectiveUntil,effectiveUntil:null};assert.equal(overlaps(a,b),false);assert.equal(overlaps(a,{...b,effectiveFrom:a.effectiveFrom}),true);assert.equal(overlaps(b,{...b}),true);});
+test("RFQ configuration input canonicalizes selections but accepts no price or customer identity",()=>{const r={configurationId:id,currency:"USD",selections:[{key:"basic",units:1},{key:"advanced",units:1}]};assert.equal(parseRequestedConfiguration(r).selections[0].key,"advanced");for(const key of ["price","total","companyId","label","quantity","discountBps"])assert.throws(()=>parseRequestedConfiguration({...r,[key]:"forged"}));});

@@ -27,8 +27,8 @@ export function cpqSnapshotHash(payload: CpqSnapshotPayload): string {
 // product, configuration and every pricing input. LIMIT+1 detects oversized
 // definitions without silently truncating the calculation. Numeric amounts
 // are cast to text before JSON construction to avoid lossy driver conversion.
-async function loadContext(tx: Prisma.TransactionClient, item: ItemContext, currency: string): Promise<CpqPriceContext> {
-  const rows = await tx.$queryRaw<{ data: CpqPriceContext }[]>`
+export async function loadCpqContext(tx: Prisma.TransactionClient, item: ItemContext, currency: string, publicOnly=false): Promise<Omit<CpqPriceContext,"books"> & {books:(CpqPriceContext["books"][number]&{isPublic:boolean})[]}> {
+  const rows = await tx.$queryRaw<{ data: Omit<CpqPriceContext,"books"> & {books:(CpqPriceContext["books"][number]&{isPublic:boolean})[]} }[]>`
     WITH moment AS (SELECT date_trunc('milliseconds', statement_timestamp()) AS at)
     SELECT jsonb_build_object(
       'product', jsonb_build_object('id', p.id, 'modelCode', p."modelCode", 'name', p.name, 'category', p.category,
@@ -53,7 +53,7 @@ async function loadContext(tx: Prisma.TransactionClient, item: ItemContext, curr
       'companyId',${item.companyId}::uuid,'quantity',${item.quantity}::integer,'calculatedAt',moment.at,
       'books',COALESCE((SELECT jsonb_agg(b.data ORDER BY b.id) FROM (
         SELECT pb.id, jsonb_build_object('id',pb.id,'configurationId',pb."configurationId",'version',pb.version,'currency',pb.currency,'status',pb.status,
-          'basePrice',pb."basePrice"::text,'effectiveFrom',pb."effectiveFrom",'effectiveUntil',pb."effectiveUntil",
+          'isPublic',pb."isPublic",'basePrice',pb."basePrice"::text,'effectiveFrom',pb."effectiveFrom",'effectiveUntil',pb."effectiveUntil",
           'optionPrices',COALESCE((SELECT jsonb_agg(to_jsonb(op) ORDER BY op.key COLLATE "C") FROM (
             SELECT "optionKey" AS key,"unitPrice"::text AS "unitPrice" FROM cpq_option_prices WHERE "bookId"=pb.id ORDER BY "optionKey" COLLATE "C" LIMIT 121
           ) op),'[]'::jsonb),
@@ -62,7 +62,7 @@ async function loadContext(tx: Prisma.TransactionClient, item: ItemContext, curr
           ) t),'[]'::jsonb),
           'agreements',COALESCE((SELECT jsonb_agg(to_jsonb(a) ORDER BY a.id) FROM (
             SELECT id,"companyId",version,status,"basePrice"::text AS "basePrice","discountBps","effectiveFrom","effectiveUntil"
-            FROM cpq_customer_agreements WHERE "bookId"=pb.id AND "companyId"=${item.companyId}::uuid AND status='ACTIVE'
+            FROM cpq_customer_agreements WHERE NOT ${publicOnly}::boolean AND "bookId"=pb.id AND "companyId"=${item.companyId}::uuid AND status='ACTIVE'
               AND "effectiveFrom"<=moment.at AND ("effectiveUntil" IS NULL OR "effectiveUntil">moment.at) ORDER BY id LIMIT 2
           ) a),'[]'::jsonb),
           'policy',(SELECT jsonb_build_object('productDiscountBps',pp."productDiscountBps",'taxBps',pp."taxBps",'shippingFlat',pp."shippingFlat"::text,'shippingPerUnit',pp."shippingPerUnit"::text,'shippingTaxable',pp."shippingTaxable") FROM cpq_pricing_policies pp WHERE pp."bookId"=pb.id)
@@ -95,7 +95,7 @@ export async function createInquiryPricingSnapshot(actorId: string, inquiryId: s
     const item = rows[0];
     if (!item || !item.productId) throw new CpqError("INQUIRY_ITEM_NOT_AVAILABLE");
     await assertSalesAccess(tx, actorId, { inquiryId });
-    const context = await loadContext(tx,item,request.currency);
+    const context = await loadCpqContext(tx,item,request.currency);
     const calculation = calculateCpq(context,request);
     const payload: CpqSnapshotPayload = { ...calculation, inquiryId, inquiryItemId, actorId };
     const contentHash = cpqSnapshotHash(payload), id = randomUUID();

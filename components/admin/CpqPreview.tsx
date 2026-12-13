@@ -1,0 +1,8 @@
+"use client";
+import { useActionState } from "react";
+import { previewCpq,type PreviewState } from "@/app/admin/cpq/actions";
+const input="mt-1 block w-full rounded border border-slate-300 p-2 text-sm";
+export default function CpqPreview({products,companies}:{products:{id:string;name:string;modelCode:string}[];companies:{id:string;name:string}[]}){
+ const [state,action,pending]=useActionState(previewCpq,{} as PreviewState);
+ return <form action={action} className="space-y-4 rounded-xl border bg-white p-5"><div className="grid gap-4 sm:grid-cols-2"><label>Product<select name="productId" required className={input}>{products.map(p=><option key={p.id} value={p.id}>{p.modelCode} · {p.name}</option>)}</select></label><label>Company<select name="companyId" required className={input}>{companies.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></label><label>Quantity<input name="quantity" type="number" min="1" max="1000000" defaultValue="1" required className={input}/></label><label>Currency<select name="currency" className={input}>{["USD","EUR","GBP","CNY"].map(c=><option key={c}>{c}</option>)}</select></label></div><label className="block">Selected options (option key | units per product)<textarea name="selections" rows={5} className={input}/></label><button disabled={pending} className="rounded bg-blue-700 px-4 py-2 font-semibold text-white disabled:opacity-50">Calculate price</button>{state.error&&<p role="alert" className="text-red-700">{state.error}</p>}{state.result&&<div role="status" className="grid gap-3 rounded bg-slate-50 p-4 sm:grid-cols-2">{Object.entries(state.result).map(([k,v])=><div key={k}><span className="text-sm text-slate-600">{k}</span><p className="font-semibold">{v}</p></div>)}</div>}</form>;
+}

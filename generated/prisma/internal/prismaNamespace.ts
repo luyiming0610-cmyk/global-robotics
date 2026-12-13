@@ -449,7 +449,9 @@ export const ModelName = {
   TierPrice: 'TierPrice',
   CustomerAgreement: 'CustomerAgreement',
   PricingPolicy: 'PricingPolicy',
-  PricingSnapshot: 'PricingSnapshot'
+  PricingSnapshot: 'PricingSnapshot',
+  CpqAdminAudit: 'CpqAdminAudit',
+  CpqInquiryConfiguration: 'CpqInquiryConfiguration'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -465,7 +467,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "product" | "productAttributeDefinition" | "productAttributeValue" | "productMetricValue" | "productMarket" | "productMedia" | "marketingCampaign" | "trafficVisitor" | "marketingKeyword" | "resourceArticle" | "trafficEvent" | "trafficConversion" | "trafficAttributionJob" | "company" | "contact" | "inquiry" | "inquiryItem" | "inquiryFollowUp" | "quotation" | "quotationLine" | "quotationRevision" | "salesOrder" | "quotationCustomerLink" | "quotationDeliveryEvent" | "quotationActivity" | "quotationApproval" | "user" | "session" | "account" | "verification" | "requestBudget" | "mailEvent" | "adminRoleAudit" | "salesTeamMember" | "companyOwnershipAudit" | "salesTeam" | "companyAccessGrant" | "workerHeartbeat" | "operationalAlert" | "backupRecord" | "scheduledJob" | "scheduledJobRun" | "schedulerJobAudit" | "productConfiguration" | "productOptionGroup" | "productOption" | "configurationRule" | "priceBook" | "optionPrice" | "tierPrice" | "customerAgreement" | "pricingPolicy" | "pricingSnapshot"
+    modelProps: "product" | "productAttributeDefinition" | "productAttributeValue" | "productMetricValue" | "productMarket" | "productMedia" | "marketingCampaign" | "trafficVisitor" | "marketingKeyword" | "resourceArticle" | "trafficEvent" | "trafficConversion" | "trafficAttributionJob" | "company" | "contact" | "inquiry" | "inquiryItem" | "inquiryFollowUp" | "quotation" | "quotationLine" | "quotationRevision" | "salesOrder" | "quotationCustomerLink" | "quotationDeliveryEvent" | "quotationActivity" | "quotationApproval" | "user" | "session" | "account" | "verification" | "requestBudget" | "mailEvent" | "adminRoleAudit" | "salesTeamMember" | "companyOwnershipAudit" | "salesTeam" | "companyAccessGrant" | "workerHeartbeat" | "operationalAlert" | "backupRecord" | "scheduledJob" | "scheduledJobRun" | "schedulerJobAudit" | "productConfiguration" | "productOptionGroup" | "productOption" | "configurationRule" | "priceBook" | "optionPrice" | "tierPrice" | "customerAgreement" | "pricingPolicy" | "pricingSnapshot" | "cpqAdminAudit" | "cpqInquiryConfiguration"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -4391,6 +4393,154 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    CpqAdminAudit: {
+      payload: Prisma.$CpqAdminAuditPayload<ExtArgs>
+      fields: Prisma.CpqAdminAuditFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.CpqAdminAuditFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CpqAdminAuditPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.CpqAdminAuditFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CpqAdminAuditPayload>
+        }
+        findFirst: {
+          args: Prisma.CpqAdminAuditFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CpqAdminAuditPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.CpqAdminAuditFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CpqAdminAuditPayload>
+        }
+        findMany: {
+          args: Prisma.CpqAdminAuditFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CpqAdminAuditPayload>[]
+        }
+        create: {
+          args: Prisma.CpqAdminAuditCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CpqAdminAuditPayload>
+        }
+        createMany: {
+          args: Prisma.CpqAdminAuditCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.CpqAdminAuditCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CpqAdminAuditPayload>[]
+        }
+        delete: {
+          args: Prisma.CpqAdminAuditDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CpqAdminAuditPayload>
+        }
+        update: {
+          args: Prisma.CpqAdminAuditUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CpqAdminAuditPayload>
+        }
+        deleteMany: {
+          args: Prisma.CpqAdminAuditDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.CpqAdminAuditUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.CpqAdminAuditUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CpqAdminAuditPayload>[]
+        }
+        upsert: {
+          args: Prisma.CpqAdminAuditUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CpqAdminAuditPayload>
+        }
+        aggregate: {
+          args: Prisma.CpqAdminAuditAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateCpqAdminAudit>
+        }
+        groupBy: {
+          args: Prisma.CpqAdminAuditGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CpqAdminAuditGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.CpqAdminAuditCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CpqAdminAuditCountAggregateOutputType> | number
+        }
+      }
+    }
+    CpqInquiryConfiguration: {
+      payload: Prisma.$CpqInquiryConfigurationPayload<ExtArgs>
+      fields: Prisma.CpqInquiryConfigurationFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.CpqInquiryConfigurationFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CpqInquiryConfigurationPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.CpqInquiryConfigurationFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CpqInquiryConfigurationPayload>
+        }
+        findFirst: {
+          args: Prisma.CpqInquiryConfigurationFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CpqInquiryConfigurationPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.CpqInquiryConfigurationFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CpqInquiryConfigurationPayload>
+        }
+        findMany: {
+          args: Prisma.CpqInquiryConfigurationFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CpqInquiryConfigurationPayload>[]
+        }
+        create: {
+          args: Prisma.CpqInquiryConfigurationCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CpqInquiryConfigurationPayload>
+        }
+        createMany: {
+          args: Prisma.CpqInquiryConfigurationCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.CpqInquiryConfigurationCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CpqInquiryConfigurationPayload>[]
+        }
+        delete: {
+          args: Prisma.CpqInquiryConfigurationDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CpqInquiryConfigurationPayload>
+        }
+        update: {
+          args: Prisma.CpqInquiryConfigurationUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CpqInquiryConfigurationPayload>
+        }
+        deleteMany: {
+          args: Prisma.CpqInquiryConfigurationDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.CpqInquiryConfigurationUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.CpqInquiryConfigurationUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CpqInquiryConfigurationPayload>[]
+        }
+        upsert: {
+          args: Prisma.CpqInquiryConfigurationUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CpqInquiryConfigurationPayload>
+        }
+        aggregate: {
+          args: Prisma.CpqInquiryConfigurationAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateCpqInquiryConfiguration>
+        }
+        groupBy: {
+          args: Prisma.CpqInquiryConfigurationGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CpqInquiryConfigurationGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.CpqInquiryConfigurationCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CpqInquiryConfigurationCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -5176,6 +5326,31 @@ export const PricingSnapshotScalarFieldEnum = {
 export type PricingSnapshotScalarFieldEnum = (typeof PricingSnapshotScalarFieldEnum)[keyof typeof PricingSnapshotScalarFieldEnum]
 
 
+export const CpqAdminAuditScalarFieldEnum = {
+  id: 'id',
+  actorId: 'actorId',
+  entity: 'entity',
+  entityId: 'entityId',
+  operation: 'operation',
+  beforeJson: 'beforeJson',
+  afterJson: 'afterJson',
+  createdAt: 'createdAt'
+} as const
+
+export type CpqAdminAuditScalarFieldEnum = (typeof CpqAdminAuditScalarFieldEnum)[keyof typeof CpqAdminAuditScalarFieldEnum]
+
+
+export const CpqInquiryConfigurationScalarFieldEnum = {
+  inquiryItemId: 'inquiryItemId',
+  configurationId: 'configurationId',
+  quantity: 'quantity',
+  payload: 'payload',
+  createdAt: 'createdAt'
+} as const
+
+export type CpqInquiryConfigurationScalarFieldEnum = (typeof CpqInquiryConfigurationScalarFieldEnum)[keyof typeof CpqInquiryConfigurationScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -5692,6 +5867,8 @@ export type GlobalOmitConfig = {
   customerAgreement?: Prisma.CustomerAgreementOmit
   pricingPolicy?: Prisma.PricingPolicyOmit
   pricingSnapshot?: Prisma.PricingSnapshotOmit
+  cpqAdminAudit?: Prisma.CpqAdminAuditOmit
+  cpqInquiryConfiguration?: Prisma.CpqInquiryConfigurationOmit
 }
 
 /* Types for Logging */

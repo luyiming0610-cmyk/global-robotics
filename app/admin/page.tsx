@@ -37,6 +37,7 @@ type DueCategory = "overdue" | "today" | "upcoming";
 const BUSINESS_TIME_ZONE = "Asia/Shanghai";
 
 const modules = [
+  {code:"CPQ",title:"Configure, Price & Quote",href:"/admin/cpq",color:"bg-blue-50 text-blue-700"},
   {
     code: "CRM",
     title: "Customers",
@@ -395,7 +396,7 @@ async function DashboardContent() {
             aria-label="Admin modules"
             className="grid auto-rows-fr grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
           >
-            {modules.filter((module) => hasAdminPermission(session.user.role, module.code === "PRD" ? "products.manage" : module.code === "BI" ? "analytics.view" : module.code === "SO" ? "sales.manage" : "crm.manage")).map((module) => (
+            {modules.filter((module) => hasAdminPermission(session.user.role, module.code === "CPQ" ? "users.manage" : module.code === "PRD" ? "products.manage" : module.code === "BI" ? "analytics.view" : module.code === "SO" ? "sales.manage" : "crm.manage")).map((module) => (
               <Link
                 key={module.code}
                 href={module.href}

@@ -202,6 +202,11 @@ async function createFollowUp(formData: FormData) {
   );
 }
 
+function configurationLines(raw:unknown):string[]{
+  if(!raw||typeof raw!=="object"||!("selections" in raw)||!Array.isArray(raw.selections))return [];
+  return raw.selections.slice(0,60).flatMap((value:unknown)=>{if(!value||typeof value!=="object"||!("label" in value)||!("units" in value)||typeof value.label!=="string"||typeof value.units!=="number")return [];return [`${value.label} × ${value.units}`];});
+}
+
 async function InquiryDetailContent({
   params,
   searchParams,
@@ -221,7 +226,7 @@ async function InquiryDetailContent({
     include: {
       company: true,
       contact: true,
-      items: true,
+      items: {include:{cpqConfiguration:true}},
       followUps: {
         orderBy: {
           createdAt: "desc",
@@ -390,6 +395,7 @@ async function InquiryDetailContent({
                             <FinalUiText k={"No description available"} />}
                         </p>
                         {item.requirements && <p className="mt-2 whitespace-pre-wrap break-words text-sm text-slate-700">{item.requirements}</p>}
+                        {item.cpqConfiguration && <div className="mt-3 rounded border border-blue-200 bg-white p-3 text-sm"><h3 className="font-semibold">Requested configuration</h3>{configurationLines(item.cpqConfiguration.payload).map((line,index)=><p className="break-words" key={index}>{line}</p>)}</div>}
                       </div>
 
                       <div className="rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm font-bold text-[#102A43]"><AdminUiText k={"Qty:"} />{" "}{item.quantity}
