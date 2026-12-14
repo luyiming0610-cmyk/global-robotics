@@ -1234,7 +1234,28 @@ if (process.env.VERIFY_PRODUCTION_BUILD === "1") {
           const context=await browser.newContext({baseURL:base,viewport:{width,height:900}}),page=await context.newPage(),errors=[];
           page.on("pageerror",error=>{if(/hydrat/i.test(error.message))errors.push(error.message)});page.on("console",message=>{if(message.type()==="error"&&/hydrat/i.test(message.text()))errors.push(message.text())});
           await page.goto("/");const panel=page.getByRole("region",{name:"Analytics privacy"});await panel.getByRole("button",{name:"Decline"}).waitFor();await page.reload();await panel.getByRole("button",{name:"Decline"}).waitFor();
-          const box=await panel.boundingBox();assert.ok(Math.abs(box.x+box.width/2-width/2)<3);
+          // V2 consent is a bottom-right fixed panel; match the P25 layout contract.
+          const geometry = await panel.evaluate(async el => {
+            await document.fonts.ready;
+            await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+            const box = el.getBoundingClientRect(), style = getComputedStyle(el);
+            return { x: box.x, y: box.y, right: box.right, bottom: box.bottom,
+              width: box.width, height: box.height, viewportWidth: innerWidth,
+              viewportHeight: innerHeight, position: style.position,
+              stableClass: el.classList.contains("gr-consent-panel"), translate: style.translate,
+              identityTransform: style.transform === "none" || new DOMMatrixReadOnly(style.transform).isIdentity,
+              rotate: style.rotate, scale: style.scale };
+          });
+          const expectedBottom = width < 640 ? 16 : 76;
+          assert.ok(geometry.stableClass && geometry.position === "fixed" &&
+            geometry.viewportWidth === width && geometry.viewportHeight === 900 &&
+            geometry.translate === "none" && geometry.identityTransform &&
+            geometry.rotate === "none" && geometry.scale === "none" &&
+            geometry.x >= 0 && geometry.y >= 0 && geometry.width > 0 && geometry.width <= 336.5 &&
+            geometry.height > 0 && geometry.height <= 160.5 &&
+            Math.abs(geometry.viewportWidth - geometry.right - 16) <= 1 &&
+            Math.abs(geometry.viewportHeight - geometry.bottom - expectedBottom) <= 1,
+            `production consent bottom-right ${width}: ${JSON.stringify(geometry)}`);
           await panel.getByRole("button",{name:"Decline"}).click();await panel.waitFor({state:"detached"});
           await page.getByRole("button",{name:"Open AI chat"}).click();await page.getByRole("button",{name:"Close AI assistant"}).click();
           for(const route of ["/product-selection","/rfq"]){await page.goto(route);assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))}
