@@ -1,5 +1,13 @@
 # Global Robotics | ForgeCPQ 工业品 B2B 业务平台
 
+[//]: # (V2_VISUAL_START)
+
+![Global Robotics V2.0.0](./docs/project-cover.png)
+
+*封面为界面设计示意图，并非实拍系统截图；下方为隔离演示环境真实运行截图。业务数据均为合成数据，产品渲染图为概念素材。*
+
+[//]: # (V2_VISUAL_END)
+
 [English](README.md) | [简体中文](README.zh-CN.md)
 
 **面向工业设备外贸业务的全栈 B2B 平台与规则驱动 CPQ（配置、定价、报价）引擎。**
@@ -14,9 +22,9 @@
 
 | 工业品官网 | 产品目录 |
 | --- | --- |
-| ![首页](./public/demo-assets/home-1440.png) | ![五款演示产品](./public/demo-assets/catalog-1440.png) |
+| ![首页](./docs/showcase/01-homepage.png) | ![五款演示产品](./docs/showcase/02-product-catalog.png) |
 | **规则配置及报价** | **运营管理后台** |
-| ![CPQ 配置和参考价](./public/demo-assets/cpq-1440.png) | ![运营工作台](./public/demo-assets/admin-1440.png) |
+| ![CPQ 配置和参考价](./docs/showcase/14-cpq.png) | ![运营工作台](./docs/showcase/05-dashboard.png) |
 
 ## 核心能力
 
@@ -108,3 +116,19 @@ public/demo-assets/  合成产品素材及演示截图
 项目原创源码采用[商业评估许可证](LICENSE)。按协议允许个人非商业评估、学习及面试审查；商业部署、转售和托管服务需要另行书面授权。第三方依赖仍遵循各自许可证。商业授权联系：`lu1mingming@163.com`。
 
 本地候选版本尚未作为公网服务上线。不宣称存在在线演示链接、演示视频、真实客户成果、认证或远端 CI 绿标。版权所有者已批准公开完整项目源码与部署文档。本项目为源代码可用（Source-Available）项目，而非 OSI 认可的开源软件；商业使用仍需另行取得书面授权。
+
+## V2 核心交易链路
+
+| CPQ 配置与定价 | 已审批报价 |
+| --- | --- |
+| ![CPQ 配置与定价](./docs/showcase/14-cpq.png) | ![已审批报价](./docs/showcase/17-approved-quotation.png) |
+
+| 客户报价 | 已交付订单 |
+| --- | --- |
+| ![客户报价](./docs/showcase/09-customer-quotation.png) | ![已交付订单](./docs/showcase/18-order-delivered.png) |
+
+| 业务分析 | 任务调度 |
+| --- | --- |
+| ![业务分析](./docs/showcase/11-analytics.png) | ![任务调度](./docs/showcase/15-scheduler.png) |
+
+[全部 18 张真实运行截图](./docs/SHOWCASE.md)

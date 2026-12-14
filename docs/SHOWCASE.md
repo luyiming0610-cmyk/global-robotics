@@ -1,93 +1,79 @@
-# Application Showcase
+# V2 Application Showcase
 
-[Back to project overview](../README.md)
-These screenshots show the actual running application in an isolated
-demonstration environment.
-All business records, product configurations, specifications, monetary
-values and forecasts are synthetic. They are not evidence of commercial
-sales or verified supplier specifications.
-The environment includes 24 products and 120 seeded historical RFQs,
-plus one RFQ processed through the browser workflow.
+All screenshots below were captured from running isolated V2 demo environments. The business records are synthetic; they do not represent commercial customers, actual revenue or manufacturer-verified product specifications.
 
-## 01. Industrial Storefront
+The storefront and CPQ captures use a five-product local demo. The CPQ API verified 5 × USD 1,230.00 = USD 6,150.00. The separate production-image business capture seeded 60 companies, 90 contacts, 1,200 historical RFQs and 24 campaigns, then completed 20 independent approval / buyer acceptance / order delivery workflows using synthetic inputs. Sixteen completed demo orders had their analytics event dates assigned to distinct historical UTC days; four were left at their actual demo execution dates. Immutable revision snapshots and audit timestamps were not backdated. These dates are simulated training history, not evidence of historic commercial activity. Seed counts exclude subsequently created transaction records.
 
-Public navigation, industrial categories and product discovery.
+Both forecast panels show models actually fitted on the synthetic history; this is not a production forecast or a real sales-performance claim.
 
-![Industrial Storefront](showcase/01-homepage.png)
+## Industrial storefront
 
-## 02. Product Catalog
+![Industrial storefront](showcase/01-homepage.png)
 
-Twenty-four illustrative products across five categories.
+## Product catalog
 
-![Product Catalog](showcase/02-product-catalog.png)
+![Product catalog](showcase/02-product-catalog.png)
 
-## 03. Product Detail
+## Product details
 
-Illustrative product information, imagery and RFQ entry.
+![Product details](showcase/03-product-detail.png)
 
-![Product Detail](showcase/03-product-detail.png)
+## CPQ configuration and pricing
 
-## 04. Request for Quotation
+![CPQ configuration and pricing](showcase/14-cpq.png)
 
-Technical requirements and customer contact collection.
+## Request for quotation
 
-![Request for Quotation](showcase/04-rfq.png)
+![Request for quotation](showcase/04-rfq.png)
 
-## 05. Operations Dashboard
+## Operations dashboard
 
-Business indicators, workspace navigation and follow-up tasks.
+![Operations dashboard](showcase/05-dashboard.png)
 
-![Operations Dashboard](showcase/05-dashboard.png)
+## Customer management
 
-## 06. Customer Management
+![Customer management](showcase/06-crm.png)
 
-Company directory, country filters and customer records.
+## Quotation editor
 
-![Customer Management](showcase/06-crm.png)
+![Quotation editor](showcase/07-quotation.png)
 
-## 07. Quotation Workspace
+## Quotation review
 
-Commercial terms, line items, quantities and pricing.
+![Quotation review](showcase/16-quotation-review.png)
 
-![Quotation Workspace](showcase/07-quotation.png)
+## Independent approval
 
-## 08. Independent Approval
+![Independent approval](showcase/08-approval.png)
 
-Reviewed version, approval role and operation history.
+## Approved quotation
 
-![Independent Approval](showcase/08-approval.png)
+![Approved quotation](showcase/17-approved-quotation.png)
 
-## 09. Customer Quotation
+## Customer quotation
 
-Customer-facing commercial terms, PDF and feedback controls.
+![Customer quotation](showcase/09-customer-quotation.png)
 
-![Customer Quotation](showcase/09-customer-quotation.png)
+## Sales orders
 
-## 10. Sales Orders
+![Sales orders](showcase/10-orders.png)
 
-Confirmed, shipped and delivered order records.
+## Delivered order
 
-![Sales Orders](showcase/10-orders.png)
+![Delivered order](showcase/18-order-delivered.png)
 
-## 11. Business Analytics
+## Business analytics
 
-Business trends, conversion funnel and market distribution.
+![Business analytics](showcase/11-analytics.png)
 
-![Business Analytics](showcase/11-analytics.png)
+## Campaign management
 
-## 12. Campaign Management
+![Campaign management](showcase/12-marketing.png)
 
-Marketing campaign configuration and example records.
+## Statistical forecast
 
-![Campaign Management](showcase/12-marketing.png)
+![Statistical forecast](showcase/13-forecast.png)
 
-## 13. Forecasting
+## Scheduler operations
 
-Seven-day forecast with model selection, MAE and RMSE.
-
-![Forecasting](showcase/13-forecast.png)
-
-
-## Reproduce the demonstration
-
-See the [demonstration guide](DEMO.md).
+![Scheduler operations](showcase/15-scheduler.png)

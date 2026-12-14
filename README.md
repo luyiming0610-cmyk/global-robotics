@@ -1,5 +1,13 @@
 # Global Robotics | ForgeCPQ
 
+[//]: # (V2_VISUAL_START)
+
+![Global Robotics V2.0.0](./docs/project-cover.png)
+
+*The cover is an illustrative UI mockup, not a live application screenshot. The screenshots below come from running isolated V2 demo environments; all business records are synthetic and product renders are illustrative.*
+
+[//]: # (V2_VISUAL_END)
+
 [English](README.md) | [简体中文](README.zh-CN.md)
 
 **End-to-end industrial B2B commerce and rule-based Configure, Price & Quote (CPQ).**
@@ -14,9 +22,9 @@ The screenshots show isolated synthetic evaluation fixtures, not real customers,
 
 | Storefront | Product catalog |
 | --- | --- |
-| ![Industrial storefront](./public/demo-assets/home-1440.png) | ![Five synthetic catalog products](./public/demo-assets/catalog-1440.png) |
+| ![Industrial storefront](./docs/showcase/01-homepage.png) | ![Five synthetic catalog products](./docs/showcase/02-product-catalog.png) |
 | **Rule-validated CPQ** | **Operations workspace** |
-| ![CPQ configuration and indicative price](./public/demo-assets/cpq-1440.png) | ![Operations dashboard](./public/demo-assets/admin-1440.png) |
+| ![CPQ configuration and indicative price](./docs/showcase/14-cpq.png) | ![Operations dashboard](./docs/showcase/05-dashboard.png) |
 
 ## Core capabilities
 
@@ -108,3 +116,19 @@ public/demo-assets/  Synthetic visuals and evaluation screenshots
 Original project code is available only under the [Commercial Evaluation License](LICENSE). Non-commercial personal evaluation and interview review are permitted under its terms; commercial deployment, resale and hosted services require separate written permission. Third-party dependencies retain their respective licenses. Contact: `lu1mingming@163.com`.
 
 The local candidate is not yet a publicly deployed service. No live demo URL, video, commercial customer result, certification or green remote CI badge is asserted. The copyright holder has approved public access to the full project source and deployment documentation. This is a source-available project, not an OSI-approved open-source project. Commercial use requires separate written authorization.
+
+## V2 Transaction Workflow
+
+| CPQ configuration and pricing | Approved quotation |
+| --- | --- |
+| ![CPQ configuration and pricing](./docs/showcase/14-cpq.png) | ![Approved quotation](./docs/showcase/17-approved-quotation.png) |
+
+| Customer quotation | Delivered order |
+| --- | --- |
+| ![Customer quotation](./docs/showcase/09-customer-quotation.png) | ![Delivered order](./docs/showcase/18-order-delivered.png) |
+
+| Business analytics | Scheduler operations |
+| --- | --- |
+| ![Business analytics](./docs/showcase/11-analytics.png) | ![Scheduler operations](./docs/showcase/15-scheduler.png) |
+
+[View all 18 live application captures](./docs/SHOWCASE.md)
