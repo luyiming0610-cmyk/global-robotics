@@ -4,7 +4,7 @@
 
 ![Global Robotics V2.0.0](./docs/project-cover.png)
 
-*The cover is an illustrative UI mockup, not a live application screenshot. The screenshots below come from running isolated V2 demo environments; all business records are synthetic and product renders are illustrative.*
+*Cover graphic and product renders are illustrative. Application screenshots are captured from isolated V2.0.0 demo environments using synthetic data.*
 
 [//]: # (V2_VISUAL_END)
 
@@ -17,8 +17,6 @@ A full-stack application for evaluating industrial equipment export workflows, f
 [Architecture](docs/ARCHITECTURE.md) · [Benchmarks](docs/BENCHMARKS.md) · [Local evaluation & deployment](docs/DEPLOYMENT.md) · [License](LICENSE)
 
 ## Product walkthrough
-
-The screenshots show isolated synthetic evaluation fixtures, not real customers, manufacturer certifications, or a live public storefront.
 
 | Storefront | Product catalog |
 | --- | --- |
@@ -34,6 +32,22 @@ The screenshots show isolated synthetic evaluation fixtures, not real customers,
 - **Business operations:** idempotent multi-line RFQs, scoped CRM, lead follow-up, orders, analytics, forecasting and consent-based attribution.
 - **Operational reliability:** PostgreSQL-backed scheduler leases and fencing, bounded retries, transactional notification outbox, backup/restore and role-scoped audit records.
 - **Industrial interface:** responsive storefront and admin workspace, English-first UI and Simplified Chinese interface labels. Stored product descriptions may remain in their original language.
+
+## V2 Transaction Workflow
+
+| CPQ configuration and pricing | Approved quotation |
+| --- | --- |
+| ![CPQ configuration and pricing](./docs/showcase/14-cpq.png) | ![Approved quotation](./docs/showcase/17-approved-quotation.png) |
+
+| Customer quotation | Delivered order |
+| --- | --- |
+| ![Customer quotation](./docs/showcase/09-customer-quotation.png) | ![Delivered order](./docs/showcase/18-order-delivered.png) |
+
+| Business analytics | Scheduler operations |
+| --- | --- |
+| ![Business analytics](./docs/showcase/11-analytics.png) | ![Scheduler operations](./docs/showcase/15-scheduler.png) |
+
+[Browse full screenshot gallery (18 views)](./docs/SHOWCASE.md)
 
 ## Architecture
 
@@ -71,7 +85,7 @@ flowchart LR
 
 ## Verified engineering results
 
-P24 local production Docker baseline (1,001 synthetic products, 1,000 RFQs, 500 orders; 12 HTTP samples per scenario):
+### Performance benchmarks (P24)
 
 | Operation | P95 / 1 concurrency | P95 / 4 concurrency |
 | --- | ---: | ---: |
@@ -81,13 +95,20 @@ P24 local production Docker baseline (1,001 synthetic products, 1,000 RFQs, 500 
 | Public CPQ price | 23.6 ms | 43.7 ms |
 | Analytics service | 47.9 ms | Not measured |
 
-P26–P28 local engineering candidate, 2026-12-14: **363/363 regression tests across 20 files**, full lint and TypeScript checks, **40 database migrations**, successful production build (75/75 prerender generation steps), isolated demo login and CPQ validation. Eighteen local browser observations across six pages and three widths produced LCP 120–440 ms with zero recorded runtime/resource issues. The final targeted regression passed 115/115 tests. Three repeated production-mode product-detail visits per width measured CLS 0 at 390/768px and 0.006765 at 1440px (9/9 below 0.1); see [Benchmarks](docs/BENCHMARKS.md).
+*Measured in a local Docker production build (PostgreSQL 17; 1,001 synthetic products, 1,000 RFQs, 500 orders; 12 HTTP samples per scenario).*
 
-These are controlled local laboratory results, not public network measurements, customer traffic, an uptime guarantee or a GitHub CI run. The security and owner approval gates are separate from the engineering candidate.
+### Release validation (P26–P28, 2026-12-14)
+
+- **Automated verification:** **363/363** regression tests across **20** test files, **115/115** targeted release regressions, full ESLint and TypeScript checks.
+- **Database & build:** **40** database migrations; **75/75** Next.js production prerender generation steps completed; isolated demo login and CPQ validation passed.
+- **Frontend speed (LCP):** **120–440 ms** across six pages and three viewport widths (390px, 768px, 1440px), with **0** recorded runtime or resource issues in 18 local browser observations.
+- **Layout stability (CLS):** **0.000** at 390px/768px and **0.0068** at 1440px on product detail pages; **9/9** local production-mode runs below the 0.1 threshold.
+
+[Full benchmark methodology and results](docs/BENCHMARKS.md).
 
 ## Quick start (authorized source checkout)
 
-Prerequisites: Node.js 26.x, npm, Docker Desktop or Docker Engine, and a local Chrome/Edge for optional browser verification. From the source directory:
+Prerequisites: Node.js 26.x LTS (validated local demo and V2 core checks), npm, Docker Desktop or Docker Engine, and local Chrome/Edge for optional browser verification. The production Docker image uses Node.js 24.x LTS. From the source directory:
 
 ```sh
 npm ci
@@ -115,20 +136,4 @@ public/demo-assets/  Synthetic visuals and evaluation screenshots
 
 Original project code is available only under the [Commercial Evaluation License](LICENSE). Non-commercial personal evaluation and interview review are permitted under its terms; commercial deployment, resale and hosted services require separate written permission. Third-party dependencies retain their respective licenses. Contact: `lu1mingming@163.com`.
 
-The local candidate is not yet a publicly deployed service. No live demo URL, video, commercial customer result, certification or green remote CI badge is asserted. The copyright holder has approved public access to the full project source and deployment documentation. This is a source-available project, not an OSI-approved open-source project. Commercial use requires separate written authorization.
-
-## V2 Transaction Workflow
-
-| CPQ configuration and pricing | Approved quotation |
-| --- | --- |
-| ![CPQ configuration and pricing](./docs/showcase/14-cpq.png) | ![Approved quotation](./docs/showcase/17-approved-quotation.png) |
-
-| Customer quotation | Delivered order |
-| --- | --- |
-| ![Customer quotation](./docs/showcase/09-customer-quotation.png) | ![Delivered order](./docs/showcase/18-order-delivered.png) |
-
-| Business analytics | Scheduler operations |
-| --- | --- |
-| ![Business analytics](./docs/showcase/11-analytics.png) | ![Scheduler operations](./docs/showcase/15-scheduler.png) |
-
-[View all 18 live application captures](./docs/SHOWCASE.md)
+This is a source-available project with a reproducible local demo and [private deployment guidance](docs/DEPLOYMENT.md).
