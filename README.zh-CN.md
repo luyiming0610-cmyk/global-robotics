@@ -51,35 +51,9 @@
 
 ## 系统架构
 
-```mermaid
-flowchart LR
-  Buyer[海外买家] --> Web[Next.js App Router]
-  Staff[授权工作人员] --> Web
-  Web --> Auth[身份认证与权限]
-  Web --> CPQ[CPQ 规则与定价]
-  Web --> RFQ[询价与 CRM]
-  RFQ --> Quote[报价版本与审批]
-  CPQ --> Quote
-  Quote --> Order[买家确认与订单]
-  Auth --> DB[(PostgreSQL / Prisma)]
-  CPQ --> DB
-  RFQ --> DB
-  Quote --> DB
-  Order --> DB
-  Worker[租约调度与消息队列] <--> DB
-  BI[分析与报表] --> DB
-```
+系统采用一体化 Next.js 应用架构，将前后台交互、业务规则与交易流程、数据访问及后台任务分层组织。
 
-```mermaid
-flowchart LR
-  A[产品选型] --> B[配置校验]
-  B --> C[提交 RFQ]
-  C --> D[核价与冻结版本]
-  D --> E[独立审批]
-  E --> F[买家 PDF 与确认]
-  F --> G[销售订单及交付]
-  E -->|需要修改| D
-```
+![Global Robotics V2 系统架构图](./docs/architecture-overview.svg)
 
 **技术栈：** Next.js App Router、React、TypeScript、Tailwind CSS、Radix UI、PostgreSQL 17、Prisma、Better Auth、Docker、Node.js 测试运行器及 Chromium 集成验收。详见[系统架构](docs/ARCHITECTURE.md)。
 

@@ -51,35 +51,9 @@ A full-stack application for evaluating industrial equipment export workflows, f
 
 ## Architecture
 
-```mermaid
-flowchart LR
-  Buyer[Buyer storefront] --> Web[Next.js App Router]
-  Staff[Authorized staff] --> Web
-  Web --> Auth[Authentication and permissions]
-  Web --> CPQ[CPQ validation and pricing]
-  Web --> RFQ[RFQ and CRM]
-  RFQ --> Quote[Versioned quotation and approval]
-  CPQ --> Quote
-  Quote --> Order[Buyer acceptance and orders]
-  Auth --> DB[(PostgreSQL via Prisma)]
-  CPQ --> DB
-  RFQ --> DB
-  Quote --> DB
-  Order --> DB
-  Worker[Lease-fenced scheduler and outbox] <--> DB
-  BI[Analytics and reports] --> DB
-```
+An integrated Next.js application separates user interfaces, business workflows, persistence and durable background operations.
 
-```mermaid
-flowchart LR
-  A[Select product] --> B[Validate configuration]
-  B --> C[Submit RFQ]
-  C --> D[Price and freeze revision]
-  D --> E[Independent approval]
-  E --> F[Buyer PDF and acceptance]
-  F --> G[Sales order and delivery]
-  E -->|Revision required| D
-```
+![Global Robotics V2 system architecture](./docs/architecture-overview.svg)
 
 **Stack:** Next.js App Router, React, TypeScript, Tailwind CSS, Radix UI, PostgreSQL 17, Prisma, Better Auth, Docker and Node.js test runner with Chromium integration checks. See [architecture details](docs/ARCHITECTURE.md).
 
