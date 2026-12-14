@@ -1,12 +1,5 @@
 .dockerignore
 .gitattributes
-P10.2_PROGRESS.md
-P11.1_PROGRESS.md
-P11.2_PROGRESS.md
-P11_P12_RC.md
-P12.1_PROGRESS.md
-P12.2_PROGRESS.md
-P15_PROGRESS.md
 README.md
 app/(site)/compare-products/page.tsx
 app/(site)/layout.tsx

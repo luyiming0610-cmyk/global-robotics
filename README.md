@@ -10,7 +10,7 @@
 
 [English](README.md) | [简体中文](README.zh-CN.md)
 
-**End-to-end industrial B2B commerce and rule-based Configure, Price & Quote (CPQ).**
+**Rule-Based B2B CPQ & Quotation Workflow System**
 
 A full-stack application for evaluating industrial equipment export workflows, from engineering selection and configuration to RFQ, independent approval, buyer acceptance and sales-order fulfillment. It replaces disconnected spreadsheet quoting with versioned, server-validated commercial records.
 
@@ -57,9 +57,9 @@ An integrated Next.js application separates user interfaces, business workflows,
 
 **Stack:** Next.js App Router, React, TypeScript, Tailwind CSS, Radix UI, PostgreSQL 17, Prisma, Better Auth, Docker and Node.js test runner with Chromium integration checks. See [architecture details](docs/ARCHITECTURE.md).
 
-## Verified engineering results
+## Engineering validation
 
-### Performance benchmarks (P24)
+### Local laboratory baseline (Docker / PostgreSQL 17)
 
 | Operation | P95 / 1 concurrency | P95 / 4 concurrency |
 | --- | ---: | ---: |
@@ -69,9 +69,9 @@ An integrated Next.js application separates user interfaces, business workflows,
 | Public CPQ price | 23.6 ms | 43.7 ms |
 | Analytics service | 47.9 ms | Not measured |
 
-*Measured in a local Docker production build (PostgreSQL 17; 1,001 synthetic products, 1,000 RFQs, 500 orders; 12 HTTP samples per scenario).*
+*Measured in a local Docker production build (PostgreSQL 17; 1,001 synthetic products, 1,000 RFQs, 500 orders; 12 HTTP samples per scenario (smoke benchmark)).*
 
-### Release validation (P26–P28, 2026-12-14)
+### Release verification (2026-12-14)
 
 - **Automated verification:** **363/363** regression tests across **20** test files, **115/115** targeted release regressions, full ESLint and TypeScript checks.
 - **Database & build:** **40** database migrations; **75/75** Next.js production prerender generation steps completed; isolated demo login and CPQ validation passed.

@@ -124,7 +124,7 @@ The XLSX export uses `exceljs-community` ? `archiver` ? `readdir-glob` ? `minima
 
 `/api/live` checks Web process liveness; `/api/health` checks database readiness. Administrators can inspect queue aggregates in System ? System Status. Worker liveness and backup recency remain Unknown until a trusted monitoring source is configured.
 
-For an isolated local stack, see [staging operations](deploy/STAGING.md) and [P15 progress](P15_PROGRESS.md). `scripts/backup-postgres.mjs` uses a protected libpq service and `BACKUP_DIRECTORY`; it verifies its archive and writes SHA256 metadata. The scheduler supports automated backups and maintenance. Retention protects minimum recovery points. Encrypted archive deletion requires explicit authorization and a verified offsite copy. See deploy/OPERATIONS.md.
+For an isolated local stack, see [staging operations](deploy/STAGING.md). `scripts/backup-postgres.mjs` uses a protected libpq service and `BACKUP_DIRECTORY`; it verifies its archive and writes SHA256 metadata. The scheduler supports automated backups and maintenance. Retention protects minimum recovery points. Encrypted archive deletion requires explicit authorization and a verified offsite copy. See deploy/OPERATIONS.md.
 
 ## Production business acceptance
 Build the candidate with a matching local HTTPS origin.
