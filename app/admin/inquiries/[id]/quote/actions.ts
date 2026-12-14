@@ -1,6 +1,7 @@
 "use server";
 
 import { companyScope } from "@/lib/company-scope";
+import { hasConfiguredInquiry } from "@/lib/cpq-quotation-draft";
 import { assertSalesAccess } from "@/lib/sales-access";
 
 
@@ -316,6 +317,7 @@ export async function saveQuotation(
   try {
     await prisma.$transaction(async (tx) => {
       await assertSalesAccess(tx, session.user.id, {inquiryId});
+      if (await hasConfiguredInquiry(tx,inquiryId)) throw new Error("CPQ_DRAFT_REQUIRED");
       const itemIds = [...new Set(lines.flatMap(line => line.inquiryItemId ? [line.inquiryItemId] : []))];
       if (itemIds.length && await tx.inquiryItem.count({where:{inquiryId,id:{in:itemIds}}}) !== itemIds.length) throw new Error("INVALID_INQUIRY_ITEM");
       const existing = await tx.quotation.findUnique({
@@ -373,6 +375,7 @@ export async function saveQuotation(
       });
     });
   } catch (error) {
+    if (error instanceof Error && error.message === "CPQ_DRAFT_REQUIRED") return failure("Use the configured quotation draft workspace.");
     if (error instanceof Error && error.message === "INVALID_INQUIRY_ITEM") return failure("Invalid inquiry item.");
     if (
       error instanceof Error &&

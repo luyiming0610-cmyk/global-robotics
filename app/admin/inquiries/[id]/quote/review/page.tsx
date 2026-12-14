@@ -1,3 +1,6 @@
+import { loadConfiguredCommercial } from "@/lib/cpq-commercial-server";
+import { readSnapshot, subtotalLabel } from "@/lib/quotation-snapshot";
+import { hasConfiguredInquiry } from "@/lib/cpq-quotation-draft";
 import { companyScope } from "@/lib/company-scope";
 
 import type { Metadata } from "next";
@@ -144,6 +147,25 @@ async function ReviewContent({
 
   const editorUrl =
     `/admin/inquiries/${id}/quote`;
+
+  if (await hasConfiguredInquiry(prisma,id)) {
+    const q=inquiry.quotation;
+    const data=q?.status==="DRAFT"?await loadConfiguredCommercial(prisma,id).catch(()=>null):null;
+    const latest=q?.status==="READY"?await prisma.quotationRevision.findFirst({where:{quotationId:q.id},orderBy:{version:"desc"}}):null;
+    const frozen=latest?readSnapshot(latest.snapshot):null;
+    const rows=frozen?.lines??data?.lines??[];
+    const messages:Record<string,string>={ready:"Quotation ready for independent approval.",reopened:"Draft reopened; prior customer links revoked.",incomplete:"Save current prices and complete all commercial terms before review.","accepted-locked":"An accepted quotation or existing order cannot be reopened.","review-failed":"Unable to complete review. No partial changes were saved."};
+    return <main className="mx-auto max-w-5xl space-y-6 px-6 py-12"><Link href={editorUrl} className="text-blue-700 underline">Open configured draft</Link><h1 className="text-3xl font-bold">Configured quotation review</h1>
+      {query.notice&&messages[query.notice]&&<p role="status" className="rounded border p-3">{messages[query.notice]}</p>}
+      <section className="rounded-xl border bg-white p-6"><h2 className="text-xl font-bold">Status: {q?.status??"Not saved"}</h2>
+        {data?.override&&<p className="mt-3 text-sm">Manual override: {data.override.reason}</p>}
+        {rows.length>0&&<div className="mt-4 overflow-x-auto"><table className="w-full text-sm"><thead><tr><th className="text-left">Description</th><th>Quantity</th><th className="text-right">Unit price</th><th className="text-right">Amount</th></tr></thead><tbody>{rows.map((row,index)=><tr className="border-t" key={index}><td className="py-3">{row.description}</td><td className="text-center">{row.quantity}</td><td className="text-right">{q?.currency} {row.unitPrice}</td><td className="text-right">{formatQuotationMoney((priceToCents(row.unitPrice)??BigInt(0))*BigInt(row.quantity),q?.currency??"USD")}</td></tr>)}</tbody></table></div>}
+        {frozen?<p className="mt-5 text-right text-lg font-bold">Total {subtotalLabel(frozen)}</p>:data?<p className="mt-5 text-right text-lg font-bold">Total {q?.currency} {data.totals.total}</p>:<p role="alert" className="mt-3">Save a complete, valid draft before commercial review.</p>}
+        {data&&data.issues.length>0&&<ul className="mt-4 list-disc pl-6 text-amber-800">{data.issues.map(issue=><li key={issue}>{issue}</li>)}</ul>}
+        {q?.status==="DRAFT"&&data&&<form action={markQuotationReady} className="mt-5"><input type="hidden" name="inquiryId" value={id}/><input type="hidden" name="expectedToken" value={data.q.cpqDraft?.editToken}/><button type="submit" disabled={data.issues.length>0} className="rounded bg-blue-700 px-5 py-3 font-semibold text-white disabled:opacity-40">Mark as Ready</button></form>}
+        {q?.status==="READY"&&latest&&<div className="mt-5 flex flex-wrap gap-4"><Link className="font-semibold text-blue-700 underline" href={`${editorUrl}/approval`}>Internal approval</Link><Link className="font-semibold text-blue-700 underline" href={`${editorUrl}/buyer-preview?version=${latest.version}`}>View frozen quotation</Link><form action={reopenQuotationDraft}><input type="hidden" name="inquiryId" value={id}/><button className="rounded border px-4 py-2" type="submit">Reopen Draft</button></form></div>}
+      </section></main>;
+  }
 
   const quotation =
     inquiry.quotation;

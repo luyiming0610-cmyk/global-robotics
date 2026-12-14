@@ -60,7 +60,7 @@ export async function getAnalytics(query: Params, options: { maxOrders?: number;
     const reportRowLimit = options.maxRows === undefined ? Prisma.empty : Prisma.sql`LIMIT ${options.maxRows + 1}`;
     const [cohortRows, quotations, orders, pending, published, markets, demand, statuses, rfqDays, quoteDays, orderDays, countries, products, historicalProducts] = await sequential([
       () => tx.$queryRaw<[{ rfqs: bigint; quoted: bigint; approved: bigint; ordered: bigint }]>`SELECT count(*) AS rfqs, count(*) FILTER (WHERE q.id IS NOT NULL) AS quoted,
-        count(*) FILTER (WHERE EXISTS (SELECT 1 FROM quotation_revisions r JOIN quotation_approvals a ON a."revisionId"=r.id WHERE r."quotationId"=q.id AND a.status='INTERNAL_APPROVED')) AS approved,
+        count(*) FILTER (WHERE EXISTS (SELECT 1 FROM quotation_revisions r JOIN quotation_approvals a ON a."revisionId"=r.id WHERE r."quotationId"=q.id AND a.status='INTERNAL_APPROVED' AND (NOT (r.snapshot ? 'cpqCommercial') OR (q.status='READY' AND r.version=(SELECT max(rv.version) FROM quotation_revisions rv WHERE rv."quotationId"=q.id))))) AS approved,
         count(*) FILTER (WHERE o.id IS NOT NULL AND o.status <> 'CANCELLED') AS ordered
         FROM inquiries i JOIN companies c ON c.id=i."companyId" LEFT JOIN quotations q ON q."inquiryId"=i.id LEFT JOIN sales_orders o ON o."quotationId"=q.id WHERE ${period} ${matching}`,
       () => tx.$queryRaw<[{ count: bigint }]>`SELECT count(*) AS count FROM quotations q JOIN inquiries i ON i.id=q."inquiryId" JOIN companies c ON c.id=i."companyId" WHERE q."createdAt" >= ${start} AND q."createdAt" < ${end} ${matching}`,

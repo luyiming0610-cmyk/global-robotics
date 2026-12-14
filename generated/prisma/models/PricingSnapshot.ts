@@ -280,6 +280,7 @@ export type PricingSnapshotWhereInput = {
   payload?: Prisma.JsonFilter<"PricingSnapshot">
   contentHash?: Prisma.StringFilter<"PricingSnapshot"> | string
   createdAt?: Prisma.DateTimeFilter<"PricingSnapshot"> | Date | string
+  quotationDraftLine?: Prisma.XOR<Prisma.CpqQuotationDraftLineNullableScalarRelationFilter, Prisma.CpqQuotationDraftLineWhereInput> | null
   configuration?: Prisma.XOR<Prisma.ProductConfigurationScalarRelationFilter, Prisma.ProductConfigurationWhereInput>
   book?: Prisma.XOR<Prisma.PriceBookScalarRelationFilter, Prisma.PriceBookWhereInput>
   product?: Prisma.XOR<Prisma.ProductScalarRelationFilter, Prisma.ProductWhereInput>
@@ -302,6 +303,7 @@ export type PricingSnapshotOrderByWithRelationInput = {
   payload?: Prisma.SortOrder
   contentHash?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  quotationDraftLine?: Prisma.CpqQuotationDraftLineOrderByWithRelationInput
   configuration?: Prisma.ProductConfigurationOrderByWithRelationInput
   book?: Prisma.PriceBookOrderByWithRelationInput
   product?: Prisma.ProductOrderByWithRelationInput
@@ -327,6 +329,7 @@ export type PricingSnapshotWhereUniqueInput = Prisma.AtLeast<{
   payload?: Prisma.JsonFilter<"PricingSnapshot">
   contentHash?: Prisma.StringFilter<"PricingSnapshot"> | string
   createdAt?: Prisma.DateTimeFilter<"PricingSnapshot"> | Date | string
+  quotationDraftLine?: Prisma.XOR<Prisma.CpqQuotationDraftLineNullableScalarRelationFilter, Prisma.CpqQuotationDraftLineWhereInput> | null
   configuration?: Prisma.XOR<Prisma.ProductConfigurationScalarRelationFilter, Prisma.ProductConfigurationWhereInput>
   book?: Prisma.XOR<Prisma.PriceBookScalarRelationFilter, Prisma.PriceBookWhereInput>
   product?: Prisma.XOR<Prisma.ProductScalarRelationFilter, Prisma.ProductWhereInput>
@@ -383,6 +386,7 @@ export type PricingSnapshotCreateInput = {
   payload: Prisma.JsonNullValueInput | runtime.InputJsonValue
   contentHash: string
   createdAt?: Date | string
+  quotationDraftLine?: Prisma.CpqQuotationDraftLineCreateNestedOneWithoutPricingSnapshotInput
   configuration: Prisma.ProductConfigurationCreateNestedOneWithoutSnapshotsInput
   book: Prisma.PriceBookCreateNestedOneWithoutSnapshotsInput
   product: Prisma.ProductCreateNestedOneWithoutPricingSnapshotsInput
@@ -405,6 +409,7 @@ export type PricingSnapshotUncheckedCreateInput = {
   payload: Prisma.JsonNullValueInput | runtime.InputJsonValue
   contentHash: string
   createdAt?: Date | string
+  quotationDraftLine?: Prisma.CpqQuotationDraftLineUncheckedCreateNestedOneWithoutPricingSnapshotInput
 }
 
 export type PricingSnapshotUpdateInput = {
@@ -415,6 +420,7 @@ export type PricingSnapshotUpdateInput = {
   payload?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   contentHash?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  quotationDraftLine?: Prisma.CpqQuotationDraftLineUpdateOneWithoutPricingSnapshotNestedInput
   configuration?: Prisma.ProductConfigurationUpdateOneRequiredWithoutSnapshotsNestedInput
   book?: Prisma.PriceBookUpdateOneRequiredWithoutSnapshotsNestedInput
   product?: Prisma.ProductUpdateOneRequiredWithoutPricingSnapshotsNestedInput
@@ -437,6 +443,7 @@ export type PricingSnapshotUncheckedUpdateInput = {
   payload?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   contentHash?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  quotationDraftLine?: Prisma.CpqQuotationDraftLineUncheckedUpdateOneWithoutPricingSnapshotNestedInput
 }
 
 export type PricingSnapshotCreateManyInput = {
@@ -545,6 +552,11 @@ export type PricingSnapshotMinOrderByAggregateInput = {
 export type PricingSnapshotSumOrderByAggregateInput = {
   quantity?: Prisma.SortOrder
   total?: Prisma.SortOrder
+}
+
+export type PricingSnapshotScalarRelationFilter = {
+  is?: Prisma.PricingSnapshotWhereInput
+  isNot?: Prisma.PricingSnapshotWhereInput
 }
 
 export type PricingSnapshotCreateNestedManyWithoutProductInput = {
@@ -799,6 +811,20 @@ export type PricingSnapshotUncheckedUpdateManyWithoutBookNestedInput = {
   deleteMany?: Prisma.PricingSnapshotScalarWhereInput | Prisma.PricingSnapshotScalarWhereInput[]
 }
 
+export type PricingSnapshotCreateNestedOneWithoutQuotationDraftLineInput = {
+  create?: Prisma.XOR<Prisma.PricingSnapshotCreateWithoutQuotationDraftLineInput, Prisma.PricingSnapshotUncheckedCreateWithoutQuotationDraftLineInput>
+  connectOrCreate?: Prisma.PricingSnapshotCreateOrConnectWithoutQuotationDraftLineInput
+  connect?: Prisma.PricingSnapshotWhereUniqueInput
+}
+
+export type PricingSnapshotUpdateOneRequiredWithoutQuotationDraftLineNestedInput = {
+  create?: Prisma.XOR<Prisma.PricingSnapshotCreateWithoutQuotationDraftLineInput, Prisma.PricingSnapshotUncheckedCreateWithoutQuotationDraftLineInput>
+  connectOrCreate?: Prisma.PricingSnapshotCreateOrConnectWithoutQuotationDraftLineInput
+  upsert?: Prisma.PricingSnapshotUpsertWithoutQuotationDraftLineInput
+  connect?: Prisma.PricingSnapshotWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.PricingSnapshotUpdateToOneWithWhereWithoutQuotationDraftLineInput, Prisma.PricingSnapshotUpdateWithoutQuotationDraftLineInput>, Prisma.PricingSnapshotUncheckedUpdateWithoutQuotationDraftLineInput>
+}
+
 export type PricingSnapshotCreateWithoutProductInput = {
   id?: string
   currency: string
@@ -807,6 +833,7 @@ export type PricingSnapshotCreateWithoutProductInput = {
   payload: Prisma.JsonNullValueInput | runtime.InputJsonValue
   contentHash: string
   createdAt?: Date | string
+  quotationDraftLine?: Prisma.CpqQuotationDraftLineCreateNestedOneWithoutPricingSnapshotInput
   configuration: Prisma.ProductConfigurationCreateNestedOneWithoutSnapshotsInput
   book: Prisma.PriceBookCreateNestedOneWithoutSnapshotsInput
   company: Prisma.CompanyCreateNestedOneWithoutPricingSnapshotsInput
@@ -827,6 +854,7 @@ export type PricingSnapshotUncheckedCreateWithoutProductInput = {
   payload: Prisma.JsonNullValueInput | runtime.InputJsonValue
   contentHash: string
   createdAt?: Date | string
+  quotationDraftLine?: Prisma.CpqQuotationDraftLineUncheckedCreateNestedOneWithoutPricingSnapshotInput
 }
 
 export type PricingSnapshotCreateOrConnectWithoutProductInput = {
@@ -882,6 +910,7 @@ export type PricingSnapshotCreateWithoutCompanyInput = {
   payload: Prisma.JsonNullValueInput | runtime.InputJsonValue
   contentHash: string
   createdAt?: Date | string
+  quotationDraftLine?: Prisma.CpqQuotationDraftLineCreateNestedOneWithoutPricingSnapshotInput
   configuration: Prisma.ProductConfigurationCreateNestedOneWithoutSnapshotsInput
   book: Prisma.PriceBookCreateNestedOneWithoutSnapshotsInput
   product: Prisma.ProductCreateNestedOneWithoutPricingSnapshotsInput
@@ -902,6 +931,7 @@ export type PricingSnapshotUncheckedCreateWithoutCompanyInput = {
   payload: Prisma.JsonNullValueInput | runtime.InputJsonValue
   contentHash: string
   createdAt?: Date | string
+  quotationDraftLine?: Prisma.CpqQuotationDraftLineUncheckedCreateNestedOneWithoutPricingSnapshotInput
 }
 
 export type PricingSnapshotCreateOrConnectWithoutCompanyInput = {
@@ -938,6 +968,7 @@ export type PricingSnapshotCreateWithoutInquiryItemInput = {
   payload: Prisma.JsonNullValueInput | runtime.InputJsonValue
   contentHash: string
   createdAt?: Date | string
+  quotationDraftLine?: Prisma.CpqQuotationDraftLineCreateNestedOneWithoutPricingSnapshotInput
   configuration: Prisma.ProductConfigurationCreateNestedOneWithoutSnapshotsInput
   book: Prisma.PriceBookCreateNestedOneWithoutSnapshotsInput
   product: Prisma.ProductCreateNestedOneWithoutPricingSnapshotsInput
@@ -958,6 +989,7 @@ export type PricingSnapshotUncheckedCreateWithoutInquiryItemInput = {
   payload: Prisma.JsonNullValueInput | runtime.InputJsonValue
   contentHash: string
   createdAt?: Date | string
+  quotationDraftLine?: Prisma.CpqQuotationDraftLineUncheckedCreateNestedOneWithoutPricingSnapshotInput
 }
 
 export type PricingSnapshotCreateOrConnectWithoutInquiryItemInput = {
@@ -994,6 +1026,7 @@ export type PricingSnapshotCreateWithoutActorInput = {
   payload: Prisma.JsonNullValueInput | runtime.InputJsonValue
   contentHash: string
   createdAt?: Date | string
+  quotationDraftLine?: Prisma.CpqQuotationDraftLineCreateNestedOneWithoutPricingSnapshotInput
   configuration: Prisma.ProductConfigurationCreateNestedOneWithoutSnapshotsInput
   book: Prisma.PriceBookCreateNestedOneWithoutSnapshotsInput
   product: Prisma.ProductCreateNestedOneWithoutPricingSnapshotsInput
@@ -1014,6 +1047,7 @@ export type PricingSnapshotUncheckedCreateWithoutActorInput = {
   payload: Prisma.JsonNullValueInput | runtime.InputJsonValue
   contentHash: string
   createdAt?: Date | string
+  quotationDraftLine?: Prisma.CpqQuotationDraftLineUncheckedCreateNestedOneWithoutPricingSnapshotInput
 }
 
 export type PricingSnapshotCreateOrConnectWithoutActorInput = {
@@ -1050,6 +1084,7 @@ export type PricingSnapshotCreateWithoutConfigurationInput = {
   payload: Prisma.JsonNullValueInput | runtime.InputJsonValue
   contentHash: string
   createdAt?: Date | string
+  quotationDraftLine?: Prisma.CpqQuotationDraftLineCreateNestedOneWithoutPricingSnapshotInput
   book: Prisma.PriceBookCreateNestedOneWithoutSnapshotsInput
   product: Prisma.ProductCreateNestedOneWithoutPricingSnapshotsInput
   company: Prisma.CompanyCreateNestedOneWithoutPricingSnapshotsInput
@@ -1070,6 +1105,7 @@ export type PricingSnapshotUncheckedCreateWithoutConfigurationInput = {
   payload: Prisma.JsonNullValueInput | runtime.InputJsonValue
   contentHash: string
   createdAt?: Date | string
+  quotationDraftLine?: Prisma.CpqQuotationDraftLineUncheckedCreateNestedOneWithoutPricingSnapshotInput
 }
 
 export type PricingSnapshotCreateOrConnectWithoutConfigurationInput = {
@@ -1106,6 +1142,7 @@ export type PricingSnapshotCreateWithoutBookInput = {
   payload: Prisma.JsonNullValueInput | runtime.InputJsonValue
   contentHash: string
   createdAt?: Date | string
+  quotationDraftLine?: Prisma.CpqQuotationDraftLineCreateNestedOneWithoutPricingSnapshotInput
   configuration: Prisma.ProductConfigurationCreateNestedOneWithoutSnapshotsInput
   product: Prisma.ProductCreateNestedOneWithoutPricingSnapshotsInput
   company: Prisma.CompanyCreateNestedOneWithoutPricingSnapshotsInput
@@ -1126,6 +1163,7 @@ export type PricingSnapshotUncheckedCreateWithoutBookInput = {
   payload: Prisma.JsonNullValueInput | runtime.InputJsonValue
   contentHash: string
   createdAt?: Date | string
+  quotationDraftLine?: Prisma.CpqQuotationDraftLineUncheckedCreateNestedOneWithoutPricingSnapshotInput
 }
 
 export type PricingSnapshotCreateOrConnectWithoutBookInput = {
@@ -1154,6 +1192,86 @@ export type PricingSnapshotUpdateManyWithWhereWithoutBookInput = {
   data: Prisma.XOR<Prisma.PricingSnapshotUpdateManyMutationInput, Prisma.PricingSnapshotUncheckedUpdateManyWithoutBookInput>
 }
 
+export type PricingSnapshotCreateWithoutQuotationDraftLineInput = {
+  id?: string
+  currency: string
+  quantity: number
+  total: runtime.Decimal | runtime.DecimalJsLike | number | string
+  payload: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  contentHash: string
+  createdAt?: Date | string
+  configuration: Prisma.ProductConfigurationCreateNestedOneWithoutSnapshotsInput
+  book: Prisma.PriceBookCreateNestedOneWithoutSnapshotsInput
+  product: Prisma.ProductCreateNestedOneWithoutPricingSnapshotsInput
+  company: Prisma.CompanyCreateNestedOneWithoutPricingSnapshotsInput
+  inquiryItem: Prisma.InquiryItemCreateNestedOneWithoutPricingSnapshotsInput
+  actor: Prisma.UserCreateNestedOneWithoutPricingSnapshotsInput
+}
+
+export type PricingSnapshotUncheckedCreateWithoutQuotationDraftLineInput = {
+  id?: string
+  configurationId: string
+  bookId: string
+  productId: string
+  companyId: string
+  inquiryItemId: string
+  actorId: string
+  currency: string
+  quantity: number
+  total: runtime.Decimal | runtime.DecimalJsLike | number | string
+  payload: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  contentHash: string
+  createdAt?: Date | string
+}
+
+export type PricingSnapshotCreateOrConnectWithoutQuotationDraftLineInput = {
+  where: Prisma.PricingSnapshotWhereUniqueInput
+  create: Prisma.XOR<Prisma.PricingSnapshotCreateWithoutQuotationDraftLineInput, Prisma.PricingSnapshotUncheckedCreateWithoutQuotationDraftLineInput>
+}
+
+export type PricingSnapshotUpsertWithoutQuotationDraftLineInput = {
+  update: Prisma.XOR<Prisma.PricingSnapshotUpdateWithoutQuotationDraftLineInput, Prisma.PricingSnapshotUncheckedUpdateWithoutQuotationDraftLineInput>
+  create: Prisma.XOR<Prisma.PricingSnapshotCreateWithoutQuotationDraftLineInput, Prisma.PricingSnapshotUncheckedCreateWithoutQuotationDraftLineInput>
+  where?: Prisma.PricingSnapshotWhereInput
+}
+
+export type PricingSnapshotUpdateToOneWithWhereWithoutQuotationDraftLineInput = {
+  where?: Prisma.PricingSnapshotWhereInput
+  data: Prisma.XOR<Prisma.PricingSnapshotUpdateWithoutQuotationDraftLineInput, Prisma.PricingSnapshotUncheckedUpdateWithoutQuotationDraftLineInput>
+}
+
+export type PricingSnapshotUpdateWithoutQuotationDraftLineInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  quantity?: Prisma.IntFieldUpdateOperationsInput | number
+  total?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  payload?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  contentHash?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  configuration?: Prisma.ProductConfigurationUpdateOneRequiredWithoutSnapshotsNestedInput
+  book?: Prisma.PriceBookUpdateOneRequiredWithoutSnapshotsNestedInput
+  product?: Prisma.ProductUpdateOneRequiredWithoutPricingSnapshotsNestedInput
+  company?: Prisma.CompanyUpdateOneRequiredWithoutPricingSnapshotsNestedInput
+  inquiryItem?: Prisma.InquiryItemUpdateOneRequiredWithoutPricingSnapshotsNestedInput
+  actor?: Prisma.UserUpdateOneRequiredWithoutPricingSnapshotsNestedInput
+}
+
+export type PricingSnapshotUncheckedUpdateWithoutQuotationDraftLineInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  configurationId?: Prisma.StringFieldUpdateOperationsInput | string
+  bookId?: Prisma.StringFieldUpdateOperationsInput | string
+  productId?: Prisma.StringFieldUpdateOperationsInput | string
+  companyId?: Prisma.StringFieldUpdateOperationsInput | string
+  inquiryItemId?: Prisma.StringFieldUpdateOperationsInput | string
+  actorId?: Prisma.StringFieldUpdateOperationsInput | string
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  quantity?: Prisma.IntFieldUpdateOperationsInput | number
+  total?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  payload?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  contentHash?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
 export type PricingSnapshotCreateManyProductInput = {
   id?: string
   configurationId: string
@@ -1177,6 +1295,7 @@ export type PricingSnapshotUpdateWithoutProductInput = {
   payload?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   contentHash?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  quotationDraftLine?: Prisma.CpqQuotationDraftLineUpdateOneWithoutPricingSnapshotNestedInput
   configuration?: Prisma.ProductConfigurationUpdateOneRequiredWithoutSnapshotsNestedInput
   book?: Prisma.PriceBookUpdateOneRequiredWithoutSnapshotsNestedInput
   company?: Prisma.CompanyUpdateOneRequiredWithoutPricingSnapshotsNestedInput
@@ -1197,6 +1316,7 @@ export type PricingSnapshotUncheckedUpdateWithoutProductInput = {
   payload?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   contentHash?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  quotationDraftLine?: Prisma.CpqQuotationDraftLineUncheckedUpdateOneWithoutPricingSnapshotNestedInput
 }
 
 export type PricingSnapshotUncheckedUpdateManyWithoutProductInput = {
@@ -1237,6 +1357,7 @@ export type PricingSnapshotUpdateWithoutCompanyInput = {
   payload?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   contentHash?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  quotationDraftLine?: Prisma.CpqQuotationDraftLineUpdateOneWithoutPricingSnapshotNestedInput
   configuration?: Prisma.ProductConfigurationUpdateOneRequiredWithoutSnapshotsNestedInput
   book?: Prisma.PriceBookUpdateOneRequiredWithoutSnapshotsNestedInput
   product?: Prisma.ProductUpdateOneRequiredWithoutPricingSnapshotsNestedInput
@@ -1257,6 +1378,7 @@ export type PricingSnapshotUncheckedUpdateWithoutCompanyInput = {
   payload?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   contentHash?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  quotationDraftLine?: Prisma.CpqQuotationDraftLineUncheckedUpdateOneWithoutPricingSnapshotNestedInput
 }
 
 export type PricingSnapshotUncheckedUpdateManyWithoutCompanyInput = {
@@ -1297,6 +1419,7 @@ export type PricingSnapshotUpdateWithoutInquiryItemInput = {
   payload?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   contentHash?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  quotationDraftLine?: Prisma.CpqQuotationDraftLineUpdateOneWithoutPricingSnapshotNestedInput
   configuration?: Prisma.ProductConfigurationUpdateOneRequiredWithoutSnapshotsNestedInput
   book?: Prisma.PriceBookUpdateOneRequiredWithoutSnapshotsNestedInput
   product?: Prisma.ProductUpdateOneRequiredWithoutPricingSnapshotsNestedInput
@@ -1317,6 +1440,7 @@ export type PricingSnapshotUncheckedUpdateWithoutInquiryItemInput = {
   payload?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   contentHash?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  quotationDraftLine?: Prisma.CpqQuotationDraftLineUncheckedUpdateOneWithoutPricingSnapshotNestedInput
 }
 
 export type PricingSnapshotUncheckedUpdateManyWithoutInquiryItemInput = {
@@ -1357,6 +1481,7 @@ export type PricingSnapshotUpdateWithoutActorInput = {
   payload?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   contentHash?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  quotationDraftLine?: Prisma.CpqQuotationDraftLineUpdateOneWithoutPricingSnapshotNestedInput
   configuration?: Prisma.ProductConfigurationUpdateOneRequiredWithoutSnapshotsNestedInput
   book?: Prisma.PriceBookUpdateOneRequiredWithoutSnapshotsNestedInput
   product?: Prisma.ProductUpdateOneRequiredWithoutPricingSnapshotsNestedInput
@@ -1377,6 +1502,7 @@ export type PricingSnapshotUncheckedUpdateWithoutActorInput = {
   payload?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   contentHash?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  quotationDraftLine?: Prisma.CpqQuotationDraftLineUncheckedUpdateOneWithoutPricingSnapshotNestedInput
 }
 
 export type PricingSnapshotUncheckedUpdateManyWithoutActorInput = {
@@ -1417,6 +1543,7 @@ export type PricingSnapshotUpdateWithoutConfigurationInput = {
   payload?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   contentHash?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  quotationDraftLine?: Prisma.CpqQuotationDraftLineUpdateOneWithoutPricingSnapshotNestedInput
   book?: Prisma.PriceBookUpdateOneRequiredWithoutSnapshotsNestedInput
   product?: Prisma.ProductUpdateOneRequiredWithoutPricingSnapshotsNestedInput
   company?: Prisma.CompanyUpdateOneRequiredWithoutPricingSnapshotsNestedInput
@@ -1437,6 +1564,7 @@ export type PricingSnapshotUncheckedUpdateWithoutConfigurationInput = {
   payload?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   contentHash?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  quotationDraftLine?: Prisma.CpqQuotationDraftLineUncheckedUpdateOneWithoutPricingSnapshotNestedInput
 }
 
 export type PricingSnapshotUncheckedUpdateManyWithoutConfigurationInput = {
@@ -1477,6 +1605,7 @@ export type PricingSnapshotUpdateWithoutBookInput = {
   payload?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   contentHash?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  quotationDraftLine?: Prisma.CpqQuotationDraftLineUpdateOneWithoutPricingSnapshotNestedInput
   configuration?: Prisma.ProductConfigurationUpdateOneRequiredWithoutSnapshotsNestedInput
   product?: Prisma.ProductUpdateOneRequiredWithoutPricingSnapshotsNestedInput
   company?: Prisma.CompanyUpdateOneRequiredWithoutPricingSnapshotsNestedInput
@@ -1497,6 +1626,7 @@ export type PricingSnapshotUncheckedUpdateWithoutBookInput = {
   payload?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   contentHash?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  quotationDraftLine?: Prisma.CpqQuotationDraftLineUncheckedUpdateOneWithoutPricingSnapshotNestedInput
 }
 
 export type PricingSnapshotUncheckedUpdateManyWithoutBookInput = {
@@ -1530,6 +1660,7 @@ export type PricingSnapshotSelect<ExtArgs extends runtime.Types.Extensions.Inter
   payload?: boolean
   contentHash?: boolean
   createdAt?: boolean
+  quotationDraftLine?: boolean | Prisma.PricingSnapshot$quotationDraftLineArgs<ExtArgs>
   configuration?: boolean | Prisma.ProductConfigurationDefaultArgs<ExtArgs>
   book?: boolean | Prisma.PriceBookDefaultArgs<ExtArgs>
   product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
@@ -1600,6 +1731,7 @@ export type PricingSnapshotSelectScalar = {
 
 export type PricingSnapshotOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "configurationId" | "bookId" | "productId" | "companyId" | "inquiryItemId" | "actorId" | "currency" | "quantity" | "total" | "payload" | "contentHash" | "createdAt", ExtArgs["result"]["pricingSnapshot"]>
 export type PricingSnapshotInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  quotationDraftLine?: boolean | Prisma.PricingSnapshot$quotationDraftLineArgs<ExtArgs>
   configuration?: boolean | Prisma.ProductConfigurationDefaultArgs<ExtArgs>
   book?: boolean | Prisma.PriceBookDefaultArgs<ExtArgs>
   product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
@@ -1627,6 +1759,7 @@ export type PricingSnapshotIncludeUpdateManyAndReturn<ExtArgs extends runtime.Ty
 export type $PricingSnapshotPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "PricingSnapshot"
   objects: {
+    quotationDraftLine: Prisma.$CpqQuotationDraftLinePayload<ExtArgs> | null
     configuration: Prisma.$ProductConfigurationPayload<ExtArgs>
     book: Prisma.$PriceBookPayload<ExtArgs>
     product: Prisma.$ProductPayload<ExtArgs>
@@ -2042,6 +2175,7 @@ readonly fields: PricingSnapshotFieldRefs;
  */
 export interface Prisma__PricingSnapshotClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
+  quotationDraftLine<T extends Prisma.PricingSnapshot$quotationDraftLineArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PricingSnapshot$quotationDraftLineArgs<ExtArgs>>): Prisma.Prisma__CpqQuotationDraftLineClient<runtime.Types.Result.GetResult<Prisma.$CpqQuotationDraftLinePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   configuration<T extends Prisma.ProductConfigurationDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ProductConfigurationDefaultArgs<ExtArgs>>): Prisma.Prisma__ProductConfigurationClient<runtime.Types.Result.GetResult<Prisma.$ProductConfigurationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   book<T extends Prisma.PriceBookDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PriceBookDefaultArgs<ExtArgs>>): Prisma.Prisma__PriceBookClient<runtime.Types.Result.GetResult<Prisma.$PriceBookPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   product<T extends Prisma.ProductDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ProductDefaultArgs<ExtArgs>>): Prisma.Prisma__ProductClient<runtime.Types.Result.GetResult<Prisma.$ProductPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
@@ -2488,6 +2622,25 @@ export type PricingSnapshotDeleteManyArgs<ExtArgs extends runtime.Types.Extensio
    * Limit how many PricingSnapshots to delete.
    */
   limit?: number
+}
+
+/**
+ * PricingSnapshot.quotationDraftLine
+ */
+export type PricingSnapshot$quotationDraftLineArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the CpqQuotationDraftLine
+   */
+  select?: Prisma.CpqQuotationDraftLineSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the CpqQuotationDraftLine
+   */
+  omit?: Prisma.CpqQuotationDraftLineOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CpqQuotationDraftLineInclude<ExtArgs> | null
+  where?: Prisma.CpqQuotationDraftLineWhereInput
 }
 
 /**

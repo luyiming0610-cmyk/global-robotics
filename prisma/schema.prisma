@@ -421,6 +421,7 @@ model InquiryFollowUp {
 // =====================================
 
 model Quotation {
+  cpqDraft CpqQuotationDraft?
   id        String @id @default(uuid()) @db.Uuid
   inquiryId String @unique @db.Uuid
 
@@ -450,6 +451,7 @@ model Quotation {
 }
 
 model QuotationLine {
+  cpqBinding CpqQuotationDraftLine?
   id          String @id @default(uuid()) @db.Uuid
   quotationId String @db.Uuid
   inquiryItemId String? @db.Uuid
@@ -1045,6 +1047,7 @@ model PricingPolicy {
 }
 
 model PricingSnapshot {
+  quotationDraftLine CpqQuotationDraftLine?
   id String @db.Uuid @id @default(uuid())
   configurationId String @db.Uuid
   bookId String @db.Uuid
@@ -1098,4 +1101,24 @@ model CpqInquiryConfiguration {
   configuration ProductConfiguration @relation(fields: [configurationId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "cpq_inquiry_configurations_configurationId_fkey")
   @@index([configurationId], map: "cpq_inquiry_configurations_configurationid_idx")
   @@map("cpq_inquiry_configurations")
+}
+
+// P23.6A: versioned draft editing and server-owned price binding.
+model CpqQuotationDraft {
+  commercialOverride Json @default("{}")
+  quotationId String @id @db.Uuid
+  editToken String @unique(map: "cpq_quotation_drafts_editToken_key") @db.Uuid
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @updatedAt @db.Timestamptz(3)
+  quotation Quotation @relation(fields: [quotationId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "cpq_quotation_drafts_quotationId_fkey")
+  @@map("cpq_quotation_drafts")
+}
+
+model CpqQuotationDraftLine {
+  quotationLineId String @id @db.Uuid
+  pricingSnapshotId String @unique(map: "cpq_quotation_draft_lines_pricingSnapshotId_key") @db.Uuid
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  quotationLine QuotationLine @relation(fields: [quotationLineId], references: [id], onDelete: Cascade, onUpdate: Restrict, map: "cpq_quotation_draft_lines_quotationLineId_fkey")
+  pricingSnapshot PricingSnapshot @relation(fields: [pricingSnapshotId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "cpq_quotation_draft_lines_pricingSnapshotId_fkey")
+  @@map("cpq_quotation_draft_lines")
 }

@@ -1,6 +1,7 @@
 ﻿import { T as FinalUiText, LocalizedElement as FinalUiElement } from "@/components/i18n/LanguageProvider";
 import { T as AdminUiText } from "@/components/i18n/LanguageProvider";
 import { T } from "@/components/i18n/LanguageProvider";
+import { configuredSnapshot, snapshotOverride } from "@/lib/cpq-commercial";
 import { companyScope } from "@/lib/company-scope";
 import QuotationDeliveryHistory from "@/components/admin/QuotationDeliveryHistory";
 import CustomerLink from "./CustomerLink";
@@ -331,6 +332,7 @@ async function ApprovalContent({
   const revisions = quotation?.revisions ?? [];
   const latest = revisions[0];
   const approval = latest?.approval;
+  const override = latest ? snapshotOverride(latest.snapshot) : null;
 
   const summary = latest
     ? getSnapshotSummary(latest.snapshot)
@@ -360,7 +362,7 @@ async function ApprovalContent({
     ready &&
     valid &&
     approval?.status === "PENDING" &&
-    approval.requestedById !== session.user.id;
+    approval.requestedById !== session.user.id && override?.actorId !== session.user.id;
 
   const isOriginalRequester =
     isRequesterRole &&
@@ -530,7 +532,7 @@ async function ApprovalContent({
               />
 
               <SummaryItem
-                label="Product Subtotal"
+                label={configuredSnapshot(latest?.snapshot)?"Quotation total":"Product Subtotal"}
                 value={amount}
               />
 
@@ -961,7 +963,8 @@ async function ApprovalContent({
 
                     </div>
 
-                    {record?.status === "INTERNAL_APPROVED" && (
+                    {snapshotOverride(revision.snapshot)&&<p className="mt-3 text-sm text-amber-900">Manual pricing override: {snapshotOverride(revision.snapshot)?.reason}</p>}
+                    {record?.status === "INTERNAL_APPROVED" && (!configuredSnapshot(revision.snapshot)||(ready&&revision.id===latest?.id)) && (
                       <CustomerLink revisionId={revision.id} />
                     )}
 

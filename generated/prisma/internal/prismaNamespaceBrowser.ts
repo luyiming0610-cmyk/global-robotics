@@ -105,7 +105,9 @@ export const ModelName = {
   PricingPolicy: 'PricingPolicy',
   PricingSnapshot: 'PricingSnapshot',
   CpqAdminAudit: 'CpqAdminAudit',
-  CpqInquiryConfiguration: 'CpqInquiryConfiguration'
+  CpqInquiryConfiguration: 'CpqInquiryConfiguration',
+  CpqQuotationDraft: 'CpqQuotationDraft',
+  CpqQuotationDraftLine: 'CpqQuotationDraftLine'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -893,6 +895,26 @@ export const CpqInquiryConfigurationScalarFieldEnum = {
 } as const
 
 export type CpqInquiryConfigurationScalarFieldEnum = (typeof CpqInquiryConfigurationScalarFieldEnum)[keyof typeof CpqInquiryConfigurationScalarFieldEnum]
+
+
+export const CpqQuotationDraftScalarFieldEnum = {
+  commercialOverride: 'commercialOverride',
+  quotationId: 'quotationId',
+  editToken: 'editToken',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type CpqQuotationDraftScalarFieldEnum = (typeof CpqQuotationDraftScalarFieldEnum)[keyof typeof CpqQuotationDraftScalarFieldEnum]
+
+
+export const CpqQuotationDraftLineScalarFieldEnum = {
+  quotationLineId: 'quotationLineId',
+  pricingSnapshotId: 'pricingSnapshotId',
+  createdAt: 'createdAt'
+} as const
+
+export type CpqQuotationDraftLineScalarFieldEnum = (typeof CpqQuotationDraftLineScalarFieldEnum)[keyof typeof CpqQuotationDraftLineScalarFieldEnum]
 
 
 export const SortOrder = {

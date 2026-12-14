@@ -316,3 +316,13 @@ export type CpqAdminAudit = Prisma.CpqAdminAuditModel
  * 
  */
 export type CpqInquiryConfiguration = Prisma.CpqInquiryConfigurationModel
+/**
+ * Model CpqQuotationDraft
+ * 
+ */
+export type CpqQuotationDraft = Prisma.CpqQuotationDraftModel
+/**
+ * Model CpqQuotationDraftLine
+ * 
+ */
+export type CpqQuotationDraftLine = Prisma.CpqQuotationDraftLineModel

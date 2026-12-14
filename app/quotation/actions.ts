@@ -20,6 +20,9 @@ export async function issueCustomerLink(revisionId: string) {
       (((r.snapshot->>'validUntil')::date + 1)::timestamp AT TIME ZONE 'UTC'))
     FROM quotation_revisions r JOIN quotation_approvals a ON a."revisionId" = r.id
     WHERE r.id = ${revisionId}::uuid AND a.status = 'INTERNAL_APPROVED'
+      AND (NOT (r.snapshot ? 'cpqCommercial') OR (EXISTS (SELECT 1 FROM quotations q WHERE q.id=r."quotationId" AND q.status='READY')
+        AND NOT EXISTS (SELECT 1 FROM quotation_revisions newer WHERE newer."quotationId"=r."quotationId" AND newer.version>r.version)
+        AND NOT EXISTS (SELECT 1 FROM quotation_customer_links old WHERE old."revisionId"=r.id AND old.decision='ACCEPTED')))
       AND (r.snapshot->>'validUntil')::date >= (now() AT TIME ZONE 'UTC')::date
     ON CONFLICT ("revisionId") DO UPDATE SET "tokenHash" = excluded."tokenHash",
       "expiresAt" = excluded."expiresAt", "revokedAt" = NULL, "confirmationHash" = NULL, "deliveredAt" = NULL, "viewedAt" = NULL

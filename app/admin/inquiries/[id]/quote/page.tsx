@@ -12,6 +12,10 @@ import { prisma } from "@/lib/prisma";
 import { requirePermission } from "@/lib/require-admin";
 import { formatRfqReference } from "@/lib/rfq-reference";
 import QuotationEditor from "@/components/admin/QuotationEditor";
+import CpqQuotationDraft from "@/components/admin/CpqQuotationDraft";
+import { boundDraftAmount } from "@/lib/cpq-quotation-draft";
+import { commercialTotals, readManualOverride, type ManualOverride } from "@/lib/cpq-commercial";
+import { manualAmount, readFrozenConfiguration } from "@/lib/cpq-quotation-contract";
 
 export const metadata: Metadata = {
   title: "Quotation Draft",
@@ -25,17 +29,18 @@ type Props = {
   params: Promise<{
     id: string;
   }>;
+  searchParams: Promise<{cpq?:string}>;
 };
 
 const UUID_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 async function QuotationContent({
-  params,
+  params, searchParams,
 }: Props) {
   const session = await requirePermission("sales.manage");
 
-  const { id } = await params;
+  const [{id},query] = await Promise.all([params,searchParams]);
 
   if (!UUID_RE.test(id)) {
     notFound();
@@ -47,10 +52,12 @@ async function QuotationContent({
       include: {
         company: true,
         contact: true,
-        items: true,
+        items: {orderBy:{id:"asc"},include:{cpqConfiguration:true}},
         quotation: {
           include: {
+            cpqDraft:true,
             lines: {
+              include:{cpqBinding:{include:{pricingSnapshot:true}}},
               orderBy: {
                 position: "asc",
               },
@@ -74,6 +81,24 @@ async function QuotationContent({
     `${rfqReference}-Q01`;
 
   const quote = inquiry.quotation;
+
+  const configured = inquiry.items.some(item=>item.cpqConfiguration);
+  let cpqData: {override:ManualOverride|null;currencies:string[];currency:string;rows:Parameters<typeof CpqQuotationDraft>[0]["rows"];totals:Parameters<typeof CpqQuotationDraft>[0]["totals"]}|null=null;
+  if(configured){
+    try {
+      const currencies=[...new Set(inquiry.items.flatMap(item=>item.cpqConfiguration?[readFrozenConfiguration(item.cpqConfiguration.payload).currency]:[]))];
+      const currency=currencies[0]??"USD";
+      const override=quote?.cpqDraft?readManualOverride(quote.cpqDraft.commercialOverride):null;
+      const rows=inquiry.items.map(item=>{
+        const frozen=item.cpqConfiguration?readFrozenConfiguration(item.cpqConfiguration.payload):null;
+        const line=quote?.cpqDraft?quote.lines.find(row=>row.inquiryItemId===item.id):null;
+        if(line&&((!!line.cpqBinding)!==(!override&&!!frozen)||line.quantity!==item.quantity||quote?.currency!==currency))throw Error("INVALID_DRAFT_BINDING");
+        return {id:item.id,name:item.productNameSnapshot??item.modelSnapshot??"Custom project",quantity:item.quantity,configured:!!frozen,options:frozen?.options.map(({key,label,units})=>({key,label,units}))??[],manualPrice:!frozen?line?.unitPrice?.toString()??"":"",amount:line?(override?(line.unitPrice?manualAmount(line.quantity,line.unitPrice.toString()):null):boundDraftAmount(line,inquiry.companyId,currency,frozen,id)):null};
+      });
+      if(quote?.cpqDraft&&(quote.lines.length!==rows.length||new Set(quote.lines.map(line=>line.inquiryItemId)).size!==rows.length))throw Error("INVALID_DRAFT_BINDING");
+      cpqData={currency,currencies,rows,override,totals:commercialTotals(rows.map(row=>row.amount),override)};
+    } catch { cpqData=null; }
+  }
 
   const initialRows =
     quote && quote.lines.length > 0
@@ -224,13 +249,13 @@ async function QuotationContent({
           </div>
         )}
 
-        <QuotationEditor
+        {configured ? cpqData ? <CpqQuotationDraft canOverride={String(session.user.role??"").split(",").map(r=>r.trim()).includes("admin")} override={cpqData.override} inquiryId={id} editToken={quote?.cpqDraft?.editToken??"NEW"} locked={!!quote&&(!quote.cpqDraft||quote.status!=="DRAFT")} currency={cpqData.currency} currencies={cpqData.currencies} notice={query.cpq} terms={initialQuote} rows={cpqData.rows} totals={cpqData.totals}/> : <p role="alert" className="rounded border p-4">Configured draft data is unavailable. Existing records have been preserved.</p> : <QuotationEditor
           inquiryId={id}
           quotationNumber={quotationNumber}
           initialRows={initialRows}
           initialQuote={initialQuote}
           inquiryItems={inquiry.items.map(item=>({id:item.id,label:`${item.modelSnapshot ?? "Custom project"} · ${item.productNameSnapshot ?? ""}`}))}
-        />
+        />}
 
         <div className="mt-10 border-t border-slate-200 pt-7">
           <Link
@@ -244,7 +269,7 @@ async function QuotationContent({
 }
 
 export default function QuotationPage({
-  params,
+  params, searchParams,
 }: Props) {
   return (
     <Suspense
@@ -252,7 +277,7 @@ export default function QuotationPage({
         <main className="min-h-screen bg-slate-50 px-6 py-24 text-center text-sm text-slate-500"><T k="Loading quotation workspace..." /></main>
       }
     >
-      <QuotationContent params={params} />
+      <QuotationContent params={params} searchParams={searchParams} />
     </Suspense>
   );
 }

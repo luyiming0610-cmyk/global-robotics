@@ -32,6 +32,7 @@ type Props = {
   }>;
 };
 
+import { configuredSnapshot } from "@/lib/cpq-commercial";
 import { readSnapshot, getSubtotal, subtotalLabel, type Snapshot, type SnapshotLine } from "@/lib/quotation-snapshot";
 
 const UUID_RE =
@@ -749,7 +750,7 @@ async function BuyerPreviewContent({
               <div className="w-full border-t-2 border-[#102A43] pt-4 sm:w-80">
                 <div className="flex justify-between gap-4 text-base font-bold">
                   <span>
-                    Product Subtotal
+                    {configuredSnapshot(selectedRevision.snapshot)?"Quotation total":"Product Subtotal"}
                   </span>
 
                   <span>
@@ -760,11 +761,7 @@ async function BuyerPreviewContent({
             </div>
 
             <p className="mt-4 text-xs leading-6 text-slate-500">
-              Product subtotal only.
-              Freight, tax, insurance,
-              customs duties and other
-              charges are not independently
-              verified.
+              {configuredSnapshot(selectedRevision.snapshot)?"The total includes the freight and tax shown in the frozen quotation. Unlisted charges are not included.":"Product subtotal only. Freight, tax, insurance, customs duties and other charges are not independently verified."}
             </p>
           </section>
 

@@ -43,7 +43,7 @@ try{
   admin=pool(port,"postgres",ownerPassword);let identity;const deadline=Date.now()+60000;while(Date.now()<deadline){if(interrupted)throw Error("Interrupted");try{identity=await first(admin,"SELECT current_database() AS db,current_user AS role,current_setting('server_version_num')::int AS version");break;}catch{await sleep(250);}}
   assert.ok(identity);assert.equal(identity.db,db);assert.equal(identity.role,"postgres");assert.ok(identity.version>=170000&&identity.version<180000);
   step("actual Prisma deploy of 36 baseline migrations");
-  const migrationDir=path.join(parent,"migrations");fs.mkdirSync(migrationDir);const source=path.join(root,"prisma","migrations");const allNames=fs.readdirSync(source,{withFileTypes:true}).filter(e=>e.isDirectory()&&/^\d{14}_/.test(e.name)).map(e=>e.name).sort();const names=allNames.slice(0,37);assert.equal(names.length,37);assert.equal(names.at(-1),"20261213000300_cpq_foundation");const managementMigration=allNames[37];if(managementMigration)assert.equal(managementMigration,"20261213000400_cpq_management");
+  const migrationDir=path.join(parent,"migrations");fs.mkdirSync(migrationDir);const source=path.join(root,"prisma","migrations");const allNames=fs.readdirSync(source,{withFileTypes:true}).filter(e=>e.isDirectory()&&/^\d{14}_/.test(e.name)).map(e=>e.name).sort();const names=allNames.slice(0,37);assert.equal(names.length,37);assert.equal(names.at(-1),"20261213000300_cpq_foundation");const managementMigration=allNames[37];if(managementMigration)assert.equal(managementMigration,"20261213000400_cpq_management");const draftMigration=allNames[38];assert.equal(draftMigration,"20261213000500_cpq_quotation_draft");const commercialMigration=allNames[39];assert.equal(commercialMigration,"20261213000600_cpq_commercial_release");assert.equal(allNames.length,40);
   fs.copyFileSync(path.join(source,"migration_lock.toml"),path.join(migrationDir,"migration_lock.toml"));for(const n of names.slice(0,-1))fs.cpSync(path.join(source,n),path.join(migrationDir,n),{recursive:true});
   const config=path.join(parent,"prisma.config.ts"),schema=path.join(parent,"schema.prisma");fs.copyFileSync(path.join(root,"prisma","schema.prisma"),schema);fs.writeFileSync(config,`export default {schema:${JSON.stringify(schema)},migrations:{path:${JSON.stringify(migrationDir)}},datasource:{url:process.env.DATABASE_URL}};\n`);
   const url=`postgresql://postgres:${ownerPassword}@127.0.0.1:${port}/${db}`,cli=path.join(root,"node_modules","prisma","build","index.js");
@@ -153,7 +153,94 @@ try{
     const submit=(body,key=submitKey)=>rfq(new Request("http://localhost:3000/api/inquiries",{method:"POST",headers:{"Content-Type":"application/json","Idempotency-Key":key,origin:"http://localhost:3000"},body:JSON.stringify(body)}));
     const bad={...buyer,items:[{...buyer.items[0],configuration:{...selection,selections:[]}}]};assert.equal((await submit(bad,uid())).status,400);assert.equal(await prisma.company.count({where:{name:buyer.company}}),0);
     assert.equal((await submit(buyer)).status,201);assert.equal((await submit({...buyer,items:[{...buyer.items[0],quantity:4}]})).status,409);const inquiry=await prisma.inquiry.findUniqueOrThrow({where:{submissionKey:submitKey},include:{items:{include:{cpqConfiguration:true}}}});assert.equal(inquiry.items[0].cpqConfiguration.payload.selections[0].label,"Advanced");assert.equal(inquiry.items[0].cpqConfiguration.quantity,3);
-    await mutateCpq(adminId,"configuration.retire",{id:cfg,expectedStatus:"ACTIVE"});assert.equal((await submit(buyer)).status,200);assert.equal((await submit(buyer,uid())).status,400);assert.equal(await prisma.cpqInquiryConfiguration.count(),1);
+    // P23.6A adds only draft header and line bindings. Verify a populated 38-migration backup first.
+    if(draftMigration){
+      step("P23.6A restore before upgrade 38→39");
+      const beforeDraft=await fingerprints(),archiveDraft="/tmp/cpq-draft-pre-upgrade.dump",restoreDraft="cpq_draft_restore";
+      docker(["exec",name,"pg_dump","-U","postgres","-d",db,"-Fc","-f",archiveDraft],{timeout:120000});
+      docker(["exec",name,"pg_restore","--list",archiveDraft]);docker(["exec",name,"createdb","-U","postgres",restoreDraft]);
+      docker(["exec",name,"pg_restore","-U","postgres","-d",restoreDraft,"--exit-on-error","--no-owner","--no-acl",archiveDraft],{timeout:120000});
+      const restorePool=new Pool({host:"127.0.0.1",port,database:restoreDraft,user:"postgres",password:ownerPassword,ssl:false,connectionTimeoutMillis:2000,statement_timeout:20000,options:"-c TimeZone=UTC"});
+      try{assert.deepEqual(await fingerprints(restorePool),beforeDraft);assert.deepEqual((await restorePool.query("SELECT migration_name FROM _prisma_migrations WHERE finished_at IS NOT NULL AND rolled_back_at IS NULL ORDER BY migration_name")).rows.map(r=>r.migration_name),[...names,managementMigration]);}finally{await restorePool.end();}
+      docker(["exec",name,"dropdb","-U","postgres",restoreDraft]);
+      fs.cpSync(path.join(source,draftMigration),path.join(migrationDir,draftMigration),{recursive:true});migrate("deploy");migrate("status");assert.deepEqual(await history(),[...names,managementMigration,draftMigration]);
+      const afterDraft=await fingerprints();for(const key of Object.keys(beforeDraft))assert.deepEqual(afterDraft[key],beforeDraft[key],`Historical table changed: ${key}`);assert.equal(Object.keys(afterDraft).length-Object.keys(beforeDraft).length,2);
+      console.log("P23.6A 38→39 MIGRATION + VERIFIED BACKUP RESTORE + HISTORICAL FINGERPRINT PASS");
+      step("P23 commercial migration 39→40 and verified backup restore");
+      const beforeCommercial=await fingerprints(),archiveCommercial="/tmp/cpq-commercial-pre-upgrade.dump",restoreCommercial="cpq_commercial_restore";
+      docker(["exec",name,"pg_dump","-U","postgres","-d",db,"-Fc","-f",archiveCommercial],{timeout:120000});
+      docker(["exec",name,"pg_restore","--list",archiveCommercial]);docker(["exec",name,"createdb","-U","postgres",restoreCommercial]);
+      docker(["exec",name,"pg_restore","-U","postgres","-d",restoreCommercial,"--exit-on-error","--no-owner","--no-acl",archiveCommercial],{timeout:120000});
+      const restoredCommercial=new Pool({host:"127.0.0.1",port,database:restoreCommercial,user:"postgres",password:ownerPassword,ssl:false,connectionTimeoutMillis:2000,statement_timeout:20000,options:"-c TimeZone=UTC"});
+      try{assert.deepEqual(await fingerprints(restoredCommercial),beforeCommercial);}finally{await restoredCommercial.end();}
+      docker(["exec",name,"dropdb","-U","postgres",restoreCommercial]);
+      fs.cpSync(path.join(source,commercialMigration),path.join(migrationDir,commercialMigration),{recursive:true});migrate("deploy");migrate("status");assert.deepEqual(await history(),[...names,managementMigration,draftMigration,commercialMigration]);assert.deepEqual(await fingerprints(),beforeCommercial);
+      console.log("P23 COMMERCIAL 39→40 + VERIFIED RESTORE + HISTORICAL FINGERPRINT PASS");
+      step("P23.6A scoped RFQ to atomic configured quotation draft");
+      const {saveConfiguredQuotationDraft,boundDraftAmount}=require("../lib/cpq-quotation-draft.ts");
+      const {readFrozenConfiguration}=require("../lib/cpq-quotation-contract.ts");const frozenSelection=readFrozenConfiguration(inquiry.items[0].cpqConfiguration.payload);
+      const draftTerms={expectedToken:"NEW",currency:"USD",incoterm:"DAP",deliveryPlace:"Berlin",leadTime:"30 days",paymentTerms:"30% deposit",validUntil:"",notes:"Internal fixture",manualPrices:[]};
+      await mutateCpq(adminId,"book.retire",{id:nextBook,expectedStatus:"ACTIVE"});
+      const newBook=await mutateCpq(adminId,"book.create",{...priceData,policy:{...priceData.policy,shippingFlat:"5.00",shippingPerUnit:"1.00",shippingTaxable:true,taxBps:1000}});
+      await mutateCpq(adminId,"book.activate",{id:newBook,expectedStatus:"DRAFT"});
+      const buyerAgreement=await mutateCpq(adminId,"agreement.create",{bookId:newBook,companyId:inquiry.companyId,basePrice:"80.00",discountBps:800,effectiveFrom:start.toISOString(),effectiveUntil:end.toISOString()});
+      await mutateCpq(adminId,"agreement.activate",{id:buyerAgreement,expectedStatus:"DRAFT"});
+      const n0=await countSnapshots();
+      for(const denied of [ids.actor2,ids.banned,ids.analyst])await cpqReject(()=>saveConfiguredQuotationDraft(denied,inquiry.id,draftTerms),"SALES_ACCESS_DENIED");
+      await cpqReject(()=>saveConfiguredQuotationDraft(adminId,inquiry.id,{...draftTerms,currency:"EUR"}),"CURRENCY_MISMATCH");
+      await cpqReject(()=>saveConfiguredQuotationDraft(adminId,inquiry.id,{...draftTerms,manualPrices:[{inquiryItemId:inquiry.items[0].id,unitPrice:"1.00"}]}),"INVALID_MANUAL_PRICE_SCOPE");
+      await cpqReject(()=>saveConfiguredQuotationDraft(adminId,inquiry.id,{...draftTerms,total:"0.01"}),"INVALID_DRAFT_INPUT");
+      const future=new Date(Date.now()+3*86400000).toISOString().slice(0,10);await cpqReject(()=>saveConfiguredQuotationDraft(adminId,inquiry.id,{...draftTerms,validUntil:future}),"PRICE_WINDOW_TOO_SHORT");
+      assert.equal(await countSnapshots(),n0);assert.equal(await prisma.quotation.count({where:{inquiryId:inquiry.id}}),0);
+      const firstDraft=await saveConfiguredQuotationDraft(adminId,inquiry.id,draftTerms);
+      assert.deepEqual(firstDraft.totals,{merchandise:"248.40",shipping:"8.00",tax:"25.64",total:"282.04"});
+      const fetchDraft=()=>prisma.quotation.findUniqueOrThrow({where:{id:firstDraft.quotationId},include:{cpqDraft:true,lines:{include:{cpqBinding:{include:{pricingSnapshot:true}}}}}});
+      const savedDraft=await fetchDraft();assert.equal(savedDraft.status,"DRAFT");assert.equal(savedDraft.lines.length,1);assert.equal(savedDraft.lines[0].unitPrice.toFixed(2),"82.80");assert.equal(savedDraft.cpqDraft.editToken,firstDraft.editToken);
+      const originalBinding=savedDraft.lines[0].cpqBinding.pricingSnapshot;assert.equal(originalBinding.payload.agreementId,buyerAgreement);assert.equal(boundDraftAmount(savedDraft.lines[0],inquiry.companyId,"USD",frozenSelection,inquiry.id).total,"282.04");
+      assert.throws(()=>boundDraftAmount(savedDraft.lines[0],ids.company2,"USD",frozenSelection,inquiry.id),/INVALID_DRAFT_BINDING/);
+      await sqlReject(()=>app.query('UPDATE quotation_lines SET "unitPrice"=1 WHERE id=$1',[savedDraft.lines[0].id]),"23514");
+      await sqlReject(()=>app.query('UPDATE quotations SET status=\'READY\' WHERE id=$1',[firstDraft.quotationId]),"23514");
+      await sqlReject(()=>app.query('INSERT INTO quotation_revisions(id,"quotationId",version,snapshot,"reviewedById") VALUES ($1,$2,1,\'{}\'::jsonb,$3)',[uid(),firstDraft.quotationId,adminId]),"23514");
+      await sqlReject(()=>app.query('UPDATE cpq_quotation_draft_lines SET "pricingSnapshotId"=$1 WHERE "quotationLineId"=$2',[quote.id,savedDraft.lines[0].id]),"23514");
+      const n1=await countSnapshots();
+      // Force a failure after calculation, line creation and binding, proving atomic rollback.
+      await admin.query("CREATE FUNCTION cpq_fixture_fail_activity() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN IF NEW.action='CPQ_DRAFT_PRICED' THEN RAISE EXCEPTION 'fixture rollback'; END IF; RETURN NEW; END $$; CREATE TRIGGER cpq_fixture_fail_activity BEFORE INSERT ON quotation_activities FOR EACH ROW EXECUTE FUNCTION cpq_fixture_fail_activity()");
+      try{await assert.rejects(()=>saveConfiguredQuotationDraft(adminId,inquiry.id,{...draftTerms,expectedToken:firstDraft.editToken,notes:"Should not commit"}));}finally{await admin.query("DROP TRIGGER cpq_fixture_fail_activity ON quotation_activities; DROP FUNCTION cpq_fixture_fail_activity()");}
+      assert.equal(await countSnapshots(),n1);const rolledBack=await fetchDraft();assert.equal(rolledBack.cpqDraft.editToken,firstDraft.editToken);assert.equal(rolledBack.lines[0].cpqBinding.pricingSnapshotId,originalBinding.id);assert.equal(rolledBack.notes,"Internal fixture");
+      await mutateCpq(adminId,"agreement.retire",{id:buyerAgreement,expectedStatus:"ACTIVE"});
+      const parallelDrafts=await Promise.allSettled([1,2].map(()=>saveConfiguredQuotationDraft(adminId,inquiry.id,{...draftTerms,expectedToken:firstDraft.editToken})));
+      assert.equal(parallelDrafts.filter(r=>r.status==="fulfilled").length,1);assert.equal(parallelDrafts.filter(r=>r.status==="rejected"&&r.reason.code==="STALE_DRAFT").length,1);
+      const repriced=await fetchDraft();assert.equal(boundDraftAmount(repriced.lines[0],inquiry.companyId,"USD",frozenSelection,inquiry.id).total,"338.80");assert.equal(await countSnapshots(),n1+1);assert.equal((await prisma.pricingSnapshot.findUniqueOrThrow({where:{id:originalBinding.id}})).total.toFixed(2),"282.04");
+      // Real mixed RFQ, ordinary items retain manual prices without inventing fees.
+      const mixedKey=uid(),mixed={...buyer,company:"Mixed fixture buyer",email:`${uid()}@example.invalid`,items:[buyer.items[0],{productId:ids.product,product:"P23-FIXTURE",quantity:2,requirements:"Ordinary item"}]};
+      assert.equal((await submit(mixed,mixedKey)).status,201);
+      const mixedInquiry=await prisma.inquiry.findUniqueOrThrow({where:{submissionKey:mixedKey},include:{items:{include:{cpqConfiguration:true}}}});
+      const ordinary=mixedInquiry.items.find(row=>!row.cpqConfiguration);assert.ok(ordinary);
+      await cpqReject(()=>saveConfiguredQuotationDraft(adminId,mixedInquiry.id,draftTerms),"INVALID_MANUAL_PRICE_SCOPE");
+      const mixedDraft=await saveConfiguredQuotationDraft(adminId,mixedInquiry.id,{...draftTerms,manualPrices:[{inquiryItemId:ordinary.id,unitPrice:"12.50"}]});
+      assert.deepEqual(mixedDraft.totals,{merchandise:"325.00",shipping:"8.00",tax:"30.80",total:"363.80"});
+      console.log("P23.6A ACTUAL DRAFT + EXACT FEES + MIXED RFQ + PRICE SCOPE + CONCURRENT TOKEN + ROLLBACK + READY GUARD PASS");
+      const {freezeConfiguredQuotation}=require("../lib/cpq-commercial-server.ts");
+      const {readSnapshot,getSubtotal}=require("../lib/quotation-snapshot.ts");
+      const mixedPriced=await saveConfiguredQuotationDraft(adminId,mixedInquiry.id,{...draftTerms,expectedToken:mixedDraft.editToken,validUntil:new Date().toISOString().slice(0,10),manualPrices:[{inquiryItemId:ordinary.id,unitPrice:"12.50"}]});
+      await cpqReject(()=>prisma.$transaction(tx=>freezeConfiguredQuotation(tx,adminId,mixedInquiry.id,mixedDraft.editToken)),"STALE_DRAFT");
+      const mixedRevision=await prisma.$transaction(tx=>freezeConfiguredQuotation(tx,adminId,mixedInquiry.id,mixedPriced.editToken));
+      assert.equal(getSubtotal(readSnapshot(mixedRevision.snapshot)),36380n);assert.equal(mixedRevision.snapshot.lines.length,4);assert.equal(mixedRevision.snapshot.cpqCommercial.evidence.filter(row=>row.pricingSnapshotId).length,1);
+      await sqlReject(()=>app.query('UPDATE quotation_revisions SET snapshot=\'{}\'::jsonb WHERE id=$1',[mixedRevision.id]),"23514");
+      console.log("P23 AUTOMATIC MIXED QUOTATION FROZEN FEES + VERSION + IMMUTABILITY PASS");
+    }
+    await mutateCpq(adminId,"configuration.retire",{id:cfg,expectedStatus:"ACTIVE"});assert.equal((await submit(buyer)).status,200);assert.equal((await submit(buyer,uid())).status,400);assert.equal(await prisma.cpqInquiryConfiguration.count(),draftMigration?2:1);
+    if(draftMigration){const {saveConfiguredQuotationDraft}=require("../lib/cpq-quotation-draft.ts");const draft=await prisma.quotation.findUniqueOrThrow({where:{inquiryId:inquiry.id},include:{cpqDraft:true}});const count=await countSnapshots();await cpqReject(()=>saveConfiguredQuotationDraft(adminId,inquiry.id,{expectedToken:draft.cpqDraft.editToken,currency:"USD",incoterm:"DAP",deliveryPlace:"Berlin",leadTime:"30 days",paymentTerms:"30% deposit",validUntil:"",notes:"",manualPrices:[]}),"CONFIGURATION_NOT_AVAILABLE");assert.equal(await countSnapshots(),count);}
+    if(draftMigration){
+      const {saveConfiguredQuotationDraft}=require("../lib/cpq-quotation-draft.ts");const {freezeConfiguredQuotation}=require("../lib/cpq-commercial-server.ts");const {readSnapshot,getSubtotal}=require("../lib/quotation-snapshot.ts");
+      const draft=await prisma.quotation.findUniqueOrThrow({where:{inquiryId:inquiry.id},include:{cpqDraft:true}});
+      const terms={expectedToken:draft.cpqDraft.editToken,currency:"USD",incoterm:"DAP",deliveryPlace:"Berlin",leadTime:"30 days",paymentTerms:"30% deposit",validUntil:new Date().toISOString().slice(0,10),notes:"",manualPrices:[{inquiryItemId:inquiry.items[0].id,unitPrice:"100.00"}]};
+      const override={reason:"Negotiated replacement price",shipping:"20.00",tax:"10.00"};
+      await cpqReject(()=>saveConfiguredQuotationDraft(ids.banned,inquiry.id,terms,override),"SALES_ACCESS_DENIED");
+      const manual=await saveConfiguredQuotationDraft(adminId,inquiry.id,terms,override);assert.equal(manual.totals.total,"330.00");
+      const revision=await prisma.$transaction(tx=>freezeConfiguredQuotation(tx,adminId,inquiry.id,manual.editToken));assert.equal(getSubtotal(readSnapshot(revision.snapshot)),33000n);assert.equal(revision.snapshot.cpqCommercial.override.reason,override.reason);assert.equal(revision.snapshot.cpqCommercial.evidence[0].pricingSnapshotId,null);
+      console.log("P23 RETIRED CONFIGURATION MANUAL QUOTATION + WHOLE FREIGHT + AUDIT PASS");
+    }
     await sqlReject(()=>app.query('UPDATE cpq_inquiry_configurations SET quantity=1 WHERE "inquiryItemId"=$1',[inquiry.items[0].id]),"23514");console.log("P23.4–5 ADMIN AUTHORIZATION + DRAFT EDIT + PRICE PUBLICATION + AGREEMENT ISOLATION + AUDIT + RFQ IMMUTABILITY PASS");
   }
 }catch(error){failed=true;console.error("CPQ INTEGRATION FAILED STEP:",phase);console.error("CPQ INTEGRATION ERROR:",redact(error?.message??error).slice(0,3500));console.error("CPQ ERROR LOCATION:",redact(String(error?.stack??"").split("\n").find(line=>line.includes("test-cpq-foundation-integration.mjs:"))??""));}
@@ -161,4 +248,4 @@ finally{
   for(const close of [()=>prisma?.$disconnect(),()=>app?.end(),()=>admin?.end()])try{await close();}catch{failed=true;}
   if(attempted){try{const cid=owned();if(cid)docker(["rm","-fv",cid],{cleanup:true});assert.equal(owned(),null);console.log("CPQ FIXTURE CONTAINER ABSENCE VERIFIED");}catch(error){failed=true;console.error("CPQ FIXTURE CLEANUP FAILED:",redact(error?.message));}}
 }
-if(failed||interrupted)process.exitCode=1;else console.log("P23.1–P23.3 ISOLATED POSTGRESQL + PRISMA INTEGRATION PASSED");
+if(failed||interrupted)process.exitCode=1;else console.log("P23 COMMERCIAL ISOLATED POSTGRESQL + PRISMA INTEGRATION PASSED");

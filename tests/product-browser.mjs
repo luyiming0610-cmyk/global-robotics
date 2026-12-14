@@ -1011,6 +1011,60 @@ export async function verifyProductWorkflow(prisma, registerCleanup) {
       const cpqRequest=configuredBuyer.waitForRequest(r=>r.url().endsWith("/api/inquiries")&&r.method()==="POST");await configuredBuyer.getByRole("button",{name:/Submit Inquiry/}).click();const cpqKey=(await cpqRequest).headers()["idempotency-key"];
       await configuredBuyer.getByText("Inquiry received",{exact:true}).waitFor();const cpqInquiry=await prisma.inquiry.findUniqueOrThrow({where:{submissionKey:cpqKey},include:{items:{include:{cpqConfiguration:true}}}});assert.equal(cpqInquiry.items[0].cpqConfiguration.payload.selections[0].label,"Advanced controller");assert.equal(cpqInquiry.items[0].quantity,3);
       await cpqPage.goto(`/admin/inquiries/${cpqInquiry.id}`);await cpqPage.getByText("Advanced controller × 1",{exact:true}).waitFor();
+      console.log("CPQ BROWSER STEP: sales creates server-priced configured draft");
+      await cpqPage.goto(`/admin/inquiries/${cpqInquiry.id}/quote`);
+      const draftPanel=cpqPage.getByRole("region",{name:"Configured quotation draft",exact:true});
+      await draftPanel.getByRole("heading",{name:"Configured quotation draft",exact:true}).waitFor();
+      await draftPanel.locator('select[name="incoterm"]').selectOption("DAP");
+      await draftPanel.locator('input[name="deliveryPlace"]').fill("Berlin");
+      await draftPanel.locator('input[name="leadTime"]').fill("30 days");
+      await draftPanel.locator('input[name="paymentTerms"]').fill("30% deposit");
+      await draftPanel.locator('input[name="validUntil"]').fill(new Date(Date.now()+86400000).toISOString().slice(0,10));
+      await draftPanel.getByRole("button",{name:"Calculate and save draft",exact:true}).click();
+      await draftPanel.getByText("Configured draft saved. Amounts below are the persisted server calculation.",{exact:true}).waitFor();
+      await draftPanel.getByText("USD 300.00",{exact:true}).first().waitFor();
+      const cpqQuote=await prisma.quotation.findUniqueOrThrow({where:{inquiryId:cpqInquiry.id},include:{cpqDraft:true,lines:{include:{cpqBinding:{include:{pricingSnapshot:true}}}}}});
+      assert.equal(cpqQuote.status,"DRAFT");assert.ok(cpqQuote.cpqDraft.editToken);assert.equal(cpqQuote.lines.length,1);assert.equal(cpqQuote.lines[0].cpqBinding.pricingSnapshot.total.toFixed(2),"300.00");
+      await cpqPage.goto(`/admin/inquiries/${cpqInquiry.id}/quote/review`);
+      await cpqPage.getByRole("link",{name:"Open configured draft",exact:true}).waitFor();
+      await cpqPage.getByRole("button",{name:"Mark as Ready",exact:true}).click();await cpqPage.getByText("Quotation ready for independent approval.",{exact:true}).waitFor();
+      const originalRevision=await prisma.quotationRevision.findFirstOrThrow({where:{quotationId:cpqQuote.id},orderBy:{version:"desc"}});assert.equal(originalRevision.snapshot.cpqCommercial.totals.total,"300.00");
+      // Use the actual requester/reviewer forms and independent authenticated users.
+      await prisma.user.update({where:{id:user.id},data:{quotationApprovalRole:"REQUESTER"}});
+      const reviewerPassword=randomUUID(),reviewer=await prisma.user.create({data:{id:randomUUID(),name:"CPQ reviewer",email:`${randomUUID()}@example.invalid`,role:"admin",emailVerified:true,quotationApprovalRole:"REVIEWER"}});
+      await prisma.account.create({data:{id:randomUUID(),userId:reviewer.id,accountId:reviewer.id,providerId:"credential",password:await hashPassword(reviewerPassword)}});
+      const reviewerContext=await browser.newContext({baseURL:base});
+      try{
+        const reviewerLogin=await reviewerContext.request.post("/api/auth/sign-in/email",{headers:{origin:base},data:{email:reviewer.email,password:reviewerPassword}});assert.ok(reviewerLogin.ok());
+        const reviewerPage=await reviewerContext.newPage();await reviewerPage.addInitScript(()=>localStorage.setItem("gr-locale","en"));
+        const quoteBase=`/admin/inquiries/${cpqInquiry.id}/quote`;
+        async function approveCurrent(){
+          await cpqPage.goto(`${quoteBase}/approval`);await cpqPage.locator('input[name="internalOnly"]').check();await cpqPage.getByRole("button",{name:"Submit Approval Request",exact:true}).click();await cpqPage.getByText("Internal approval requested.",{exact:true}).waitFor();
+          await reviewerPage.goto(`${quoteBase}/approval`);await reviewerPage.locator('input[name="checkedVersion"]').check();await reviewerPage.locator('input[name="checkedScope"]').check();await reviewerPage.locator('textarea[name="decisionNote"]').fill("Commercial terms and pricing reviewed.");await reviewerPage.getByRole("button",{name:"Approve Internally",exact:true}).click();await reviewerPage.getByText("Internal approval recorded.",{exact:true}).waitFor();
+          await cpqPage.goto(`${quoteBase}/approval`);const article=cpqPage.locator("article").filter({has:cpqPage.getByRole("button",{name:"Generate new customer link"})}).first();await article.getByText("Generate new customer link").click();const url=await article.getByLabel("Customer quotation link").inputValue();await article.getByRole("checkbox").check();await article.getByText("Issue separate confirmation code").click();const code=await article.getByLabel("Buyer confirmation code").inputValue();return {url,code};
+        }
+        const old=await approveCurrent();await configuredBuyer.goto(old.url);await configuredBuyer.getByText("Total USD 300.00",{exact:true}).waitFor();
+        await cpqPage.goto(`${quoteBase}/review`);await cpqPage.getByRole("button",{name:"Reopen Draft",exact:true}).click();await cpqPage.getByText("Draft reopened; prior customer links revoked.",{exact:true}).waitFor();
+        assert.ok((await prisma.quotationCustomerLink.findUniqueOrThrow({where:{revisionId:originalRevision.id}})).revokedAt);
+        assert.equal((await cpqBuyer.request.post("/api/quotation/pdf",{headers:{authorization:"Bearer "+new URL(old.url).hash.slice(1)}})).status(),404);
+        await cpqPage.goto(quoteBase);await draftPanel.locator('input[name^="override:"]').fill("100.00");await draftPanel.locator('input[name="overrideShipping"]').fill("20.00");await draftPanel.locator('input[name="overrideTax"]').fill("10.00");await draftPanel.locator('textarea[name="overrideReason"]').fill("Negotiated freight and tax fixture");await draftPanel.getByRole("button",{name:"Save manual quotation",exact:true}).click();await draftPanel.getByText("Configured draft saved. Amounts below are the persisted server calculation.",{exact:true}).waitFor();await draftPanel.getByText("USD 330.00",{exact:true}).waitFor();
+        await cpqPage.goto(`${quoteBase}/review`);await cpqPage.getByRole("button",{name:"Mark as Ready",exact:true}).click();await cpqPage.getByText("Quotation ready for independent approval.",{exact:true}).waitFor();
+        const revision=await prisma.quotationRevision.findFirstOrThrow({where:{quotationId:cpqQuote.id},orderBy:{version:"desc"}});assert.equal(revision.version,2);assert.equal(revision.snapshot.cpqCommercial.totals.total,"330.00");assert.equal(await prisma.quotationApproval.count({where:{revisionId:revision.id}}),0);
+        const delivery=await approveCurrent();await configuredBuyer.goto(delivery.url);await configuredBuyer.getByText("Total USD 330.00",{exact:true}).waitFor();assert.ok(!(await configuredBuyer.locator("body").innerText()).includes("Negotiated freight and tax fixture"));
+        const download= configuredBuyer.waitForEvent("download");await configuredBuyer.getByRole("button",{name:"Download PDF"}).click();const pdf=path.join(dir,"configured-final.pdf");await (await download).saveAs(pdf);const text=execFileSync("python",["-c","from pypdf import PdfReader; import sys; print(' '.join(p.extract_text() for p in PdfReader(sys.argv[1]).pages))",pdf],{encoding:"utf8"});for(const field of ["330.00","Freight","Tax"])assert.ok(text.includes(field),"CPQ PDF field "+field);assert.ok(!text.includes("Negotiated freight and tax fixture"));
+        await configuredBuyer.getByRole("button",{name:"Accept Quote",exact:true}).click();await configuredBuyer.getByLabel("Confirmation code").fill(delivery.code);await configuredBuyer.getByRole("button",{name:"Confirm feedback"}).click();await configuredBuyer.getByRole("status").filter({hasText:"Feedback: ACCEPTED"}).waitFor();
+        const {getAnalytics}=createRequire(import.meta.url)("../lib/analytics.ts");
+        const analyticsQuery={product:filteredProduct.id};const analyticsOptions={viewer:{id:user.id,role:"admin"}};
+        const beforeOrder=await getAnalytics(analyticsQuery,analyticsOptions);
+        await cpqPage.goto(`/admin/inquiries/${cpqInquiry.id}`);await cpqPage.getByLabel("Customer PO number").fill("CPQ-PO-1");await cpqPage.getByRole("button",{name:"Confirm order",exact:true}).click();await cpqPage.getByLabel("Shipment reference").waitFor();
+        const afterOrder=await getAnalytics(analyticsQuery,analyticsOptions);
+        const cents=values=>BigInt((values.find(v=>v.startsWith("USD "))??"USD 0.00").slice(4).replace(".",""));
+        assert.equal(cents(afterOrder.amounts)-cents(beforeOrder.amounts),33000n);assert.equal(cents(afterOrder.productAmounts)-cents(beforeOrder.productAmounts),30000n);
+        const order=await prisma.salesOrder.findUniqueOrThrow({where:{quotationId:cpqQuote.id}});assert.equal(order.version,2);assert.equal((await prisma.quotationRevision.findUniqueOrThrow({where:{id:originalRevision.id}})).snapshot.cpqCommercial.totals.total,"300.00");
+        console.log("P23 CPQ CHROMIUM FROZEN REVISION + INDEPENDENT APPROVAL + REOPEN + REVOKED LINK + MANUAL PRICE + PDF + ACCEPTED ORDER PASS");
+      }finally{await reviewerContext.close();}
+      const draftGuest=await cpqBuyer.request.get(`/admin/inquiries/${cpqInquiry.id}/quote`,{maxRedirects:0});assert.ok(!(await draftGuest.text()).includes("Calculate and save draft"));
+      console.log("P23 CHROMIUM CONFIGURED DRAFT + PERSISTED PRICE + COMMERCIAL REVIEW + GUEST DENIAL PASS");
       await cpqPage.goto("/admin/cpq/audit");await cpqPage.getByText(/configuration\.create/).first().waitFor();
       const denied=await cpqBuyer.request.get("/admin/cpq/customer-agreements",{maxRedirects:0});const deniedBody=await denied.text();assert.ok(!deniedBody.includes("New customer agreement"));
       console.log("P23.4–5 CHROMIUM ADMIN FORMS + PUBLIC CONFIGURATOR + MOBILE + RFQ PERSISTENCE + GUEST DENIAL PASS");

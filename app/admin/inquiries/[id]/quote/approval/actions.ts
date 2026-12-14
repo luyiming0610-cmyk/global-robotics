@@ -1,5 +1,7 @@
 "use server";
 
+import { snapshotOverride } from "@/lib/cpq-commercial";
+
 import { assertSalesAccess } from "@/lib/sales-access";
 
 
@@ -413,7 +415,7 @@ export async function decideQuotationApproval(
 
       // Requester cannot approve their own request
       if (
-        approval.requestedById === session.user.id
+        approval.requestedById === session.user.id || snapshotOverride(latest.snapshot)?.actorId === session.user.id
       ) {
         throw new Error("self-approval");
       }

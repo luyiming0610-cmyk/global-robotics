@@ -27,9 +27,9 @@ export function cpqSnapshotHash(payload: CpqSnapshotPayload): string {
 // product, configuration and every pricing input. LIMIT+1 detects oversized
 // definitions without silently truncating the calculation. Numeric amounts
 // are cast to text before JSON construction to avoid lossy driver conversion.
-export async function loadCpqContext(tx: Prisma.TransactionClient, item: ItemContext, currency: string, publicOnly=false): Promise<Omit<CpqPriceContext,"books"> & {books:(CpqPriceContext["books"][number]&{isPublic:boolean})[]}> {
+export async function loadCpqContext(tx: Prisma.TransactionClient, item: ItemContext, currency: string, publicOnly=false, calculationAt?:Date): Promise<Omit<CpqPriceContext,"books"> & {books:(CpqPriceContext["books"][number]&{isPublic:boolean})[]}> {
   const rows = await tx.$queryRaw<{ data: Omit<CpqPriceContext,"books"> & {books:(CpqPriceContext["books"][number]&{isPublic:boolean})[]} }[]>`
-    WITH moment AS (SELECT date_trunc('milliseconds', statement_timestamp()) AS at)
+    WITH moment AS (SELECT date_trunc('milliseconds', COALESCE(${calculationAt??null}::timestamptz,statement_timestamp())) AS at)
     SELECT jsonb_build_object(
       'product', jsonb_build_object('id', p.id, 'modelCode', p."modelCode", 'name', p.name, 'category', p.category,
         'metrics', COALESCE((SELECT jsonb_agg(to_jsonb(m) ORDER BY m.key) FROM (
@@ -77,35 +77,38 @@ export async function loadCpqContext(tx: Prisma.TransactionClient, item: ItemCon
   return rows[0].data;
 }
 
-export async function createInquiryPricingSnapshot(actorId: string, inquiryId: string, inquiryItemId: string, raw: unknown) {
+export async function createInquiryPricingSnapshotInTransaction(tx: Prisma.TransactionClient, actorId: string, inquiryId: string, inquiryItemId: string, raw: unknown, expectedConfiguration?: {id:string;version:number;calculatedAt?:Date}) {
   if (typeof actorId !== "string" || !actorId || actorId.length > 256 || !cpqUuid(inquiryId) || !cpqUuid(inquiryItemId)) throw new CpqError("INVALID_REFERENCE");
   inquiryId = inquiryId.toLowerCase();
   inquiryItemId = inquiryItemId.toLowerCase();
   const request = parseCpqRequest(raw);
-  return prisma.$transaction(async tx => {
-    // Re-check the current role, ban state and company ownership in the same
-    // transaction, using the established shared authorization advisory lock.
-    await assertSalesAccess(tx, actorId, { inquiryId });
-    const rows = await tx.$queryRaw<ItemContext[]>`
-      SELECT ii."productId", i."companyId", ii.quantity
-      FROM inquiry_items ii JOIN inquiries i ON i.id=ii."inquiryId"
-      WHERE ii.id=${inquiryItemId}::uuid AND i.id=${inquiryId}::uuid
-      FOR UPDATE OF ii, i
-    `;
-    const item = rows[0];
-    if (!item || !item.productId) throw new CpqError("INQUIRY_ITEM_NOT_AVAILABLE");
-    await assertSalesAccess(tx, actorId, { inquiryId });
-    const context = await loadCpqContext(tx,item,request.currency);
-    const calculation = calculateCpq(context,request);
-    const payload: CpqSnapshotPayload = { ...calculation, inquiryId, inquiryItemId, actorId };
-    const contentHash = cpqSnapshotHash(payload), id = randomUUID();
-    const serialized = JSON.stringify(payload);
-    if (Buffer.byteLength(serialized,"utf8") > 60000) throw new CpqError("SNAPSHOT_LIMIT");
-    const changed = await tx.$executeRaw`
-      INSERT INTO cpq_pricing_snapshots(id,"configurationId","bookId","productId","companyId","inquiryItemId","actorId",currency,quantity,total,payload,"contentHash")
-      VALUES (${id}::uuid,${calculation.configurationId}::uuid,${calculation.bookId}::uuid,${item.productId}::uuid,${item.companyId}::uuid,${inquiryItemId}::uuid,${actorId},${calculation.currency}::varchar,${item.quantity}::integer,${calculation.total}::decimal,${serialized}::jsonb,${contentHash})
-    `;
-    if(changed!==1)throw new CpqError("SNAPSHOT_NOT_SAVED");
-    return {id,contentHash,payload};
-  }, { maxWait: 5000, timeout: 20000 });
+  // Re-check the current role, ban state and company ownership in the same
+  // transaction, using the established shared authorization advisory lock.
+  await assertSalesAccess(tx, actorId, { inquiryId });
+  const rows = await tx.$queryRaw<ItemContext[]>`
+    SELECT ii."productId", i."companyId", ii.quantity
+    FROM inquiry_items ii JOIN inquiries i ON i.id=ii."inquiryId"
+    WHERE ii.id=${inquiryItemId}::uuid AND i.id=${inquiryId}::uuid
+    FOR UPDATE OF ii, i
+  `;
+  const item = rows[0];
+  if (!item || !item.productId) throw new CpqError("INQUIRY_ITEM_NOT_AVAILABLE");
+  await assertSalesAccess(tx, actorId, { inquiryId });
+  const context = await loadCpqContext(tx,item,request.currency,false,expectedConfiguration?.calculatedAt);
+  if (expectedConfiguration && (context.definition.id!==expectedConfiguration.id || context.definition.version!==expectedConfiguration.version)) throw new CpqError("CONFIGURATION_CHANGED");
+  const calculation = calculateCpq(context,request);
+  const payload: CpqSnapshotPayload = { ...calculation, inquiryId, inquiryItemId, actorId };
+  const contentHash = cpqSnapshotHash(payload), id = randomUUID();
+  const serialized = JSON.stringify(payload);
+  if (Buffer.byteLength(serialized,"utf8") > 60000) throw new CpqError("SNAPSHOT_LIMIT");
+  const changed = await tx.$executeRaw`
+    INSERT INTO cpq_pricing_snapshots(id,"configurationId","bookId","productId","companyId","inquiryItemId","actorId",currency,quantity,total,payload,"contentHash")
+    VALUES (${id}::uuid,${calculation.configurationId}::uuid,${calculation.bookId}::uuid,${item.productId}::uuid,${item.companyId}::uuid,${inquiryItemId}::uuid,${actorId},${calculation.currency}::varchar,${item.quantity}::integer,${calculation.total}::decimal,${serialized}::jsonb,${contentHash})
+  `;
+  if(changed!==1)throw new CpqError("SNAPSHOT_NOT_SAVED");
+  return {id,contentHash,payload};
+}
+
+export async function createInquiryPricingSnapshot(actorId: string, inquiryId: string, inquiryItemId: string, raw: unknown) {
+  return prisma.$transaction(tx=>createInquiryPricingSnapshotInTransaction(tx,actorId,inquiryId,inquiryItemId,raw), { maxWait: 5000, timeout: 20000 });
 }

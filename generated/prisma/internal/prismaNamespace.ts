@@ -451,7 +451,9 @@ export const ModelName = {
   PricingPolicy: 'PricingPolicy',
   PricingSnapshot: 'PricingSnapshot',
   CpqAdminAudit: 'CpqAdminAudit',
-  CpqInquiryConfiguration: 'CpqInquiryConfiguration'
+  CpqInquiryConfiguration: 'CpqInquiryConfiguration',
+  CpqQuotationDraft: 'CpqQuotationDraft',
+  CpqQuotationDraftLine: 'CpqQuotationDraftLine'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -467,7 +469,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "product" | "productAttributeDefinition" | "productAttributeValue" | "productMetricValue" | "productMarket" | "productMedia" | "marketingCampaign" | "trafficVisitor" | "marketingKeyword" | "resourceArticle" | "trafficEvent" | "trafficConversion" | "trafficAttributionJob" | "company" | "contact" | "inquiry" | "inquiryItem" | "inquiryFollowUp" | "quotation" | "quotationLine" | "quotationRevision" | "salesOrder" | "quotationCustomerLink" | "quotationDeliveryEvent" | "quotationActivity" | "quotationApproval" | "user" | "session" | "account" | "verification" | "requestBudget" | "mailEvent" | "adminRoleAudit" | "salesTeamMember" | "companyOwnershipAudit" | "salesTeam" | "companyAccessGrant" | "workerHeartbeat" | "operationalAlert" | "backupRecord" | "scheduledJob" | "scheduledJobRun" | "schedulerJobAudit" | "productConfiguration" | "productOptionGroup" | "productOption" | "configurationRule" | "priceBook" | "optionPrice" | "tierPrice" | "customerAgreement" | "pricingPolicy" | "pricingSnapshot" | "cpqAdminAudit" | "cpqInquiryConfiguration"
+    modelProps: "product" | "productAttributeDefinition" | "productAttributeValue" | "productMetricValue" | "productMarket" | "productMedia" | "marketingCampaign" | "trafficVisitor" | "marketingKeyword" | "resourceArticle" | "trafficEvent" | "trafficConversion" | "trafficAttributionJob" | "company" | "contact" | "inquiry" | "inquiryItem" | "inquiryFollowUp" | "quotation" | "quotationLine" | "quotationRevision" | "salesOrder" | "quotationCustomerLink" | "quotationDeliveryEvent" | "quotationActivity" | "quotationApproval" | "user" | "session" | "account" | "verification" | "requestBudget" | "mailEvent" | "adminRoleAudit" | "salesTeamMember" | "companyOwnershipAudit" | "salesTeam" | "companyAccessGrant" | "workerHeartbeat" | "operationalAlert" | "backupRecord" | "scheduledJob" | "scheduledJobRun" | "schedulerJobAudit" | "productConfiguration" | "productOptionGroup" | "productOption" | "configurationRule" | "priceBook" | "optionPrice" | "tierPrice" | "customerAgreement" | "pricingPolicy" | "pricingSnapshot" | "cpqAdminAudit" | "cpqInquiryConfiguration" | "cpqQuotationDraft" | "cpqQuotationDraftLine"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -4541,6 +4543,154 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    CpqQuotationDraft: {
+      payload: Prisma.$CpqQuotationDraftPayload<ExtArgs>
+      fields: Prisma.CpqQuotationDraftFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.CpqQuotationDraftFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CpqQuotationDraftPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.CpqQuotationDraftFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CpqQuotationDraftPayload>
+        }
+        findFirst: {
+          args: Prisma.CpqQuotationDraftFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CpqQuotationDraftPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.CpqQuotationDraftFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CpqQuotationDraftPayload>
+        }
+        findMany: {
+          args: Prisma.CpqQuotationDraftFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CpqQuotationDraftPayload>[]
+        }
+        create: {
+          args: Prisma.CpqQuotationDraftCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CpqQuotationDraftPayload>
+        }
+        createMany: {
+          args: Prisma.CpqQuotationDraftCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.CpqQuotationDraftCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CpqQuotationDraftPayload>[]
+        }
+        delete: {
+          args: Prisma.CpqQuotationDraftDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CpqQuotationDraftPayload>
+        }
+        update: {
+          args: Prisma.CpqQuotationDraftUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CpqQuotationDraftPayload>
+        }
+        deleteMany: {
+          args: Prisma.CpqQuotationDraftDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.CpqQuotationDraftUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.CpqQuotationDraftUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CpqQuotationDraftPayload>[]
+        }
+        upsert: {
+          args: Prisma.CpqQuotationDraftUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CpqQuotationDraftPayload>
+        }
+        aggregate: {
+          args: Prisma.CpqQuotationDraftAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateCpqQuotationDraft>
+        }
+        groupBy: {
+          args: Prisma.CpqQuotationDraftGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CpqQuotationDraftGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.CpqQuotationDraftCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CpqQuotationDraftCountAggregateOutputType> | number
+        }
+      }
+    }
+    CpqQuotationDraftLine: {
+      payload: Prisma.$CpqQuotationDraftLinePayload<ExtArgs>
+      fields: Prisma.CpqQuotationDraftLineFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.CpqQuotationDraftLineFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CpqQuotationDraftLinePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.CpqQuotationDraftLineFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CpqQuotationDraftLinePayload>
+        }
+        findFirst: {
+          args: Prisma.CpqQuotationDraftLineFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CpqQuotationDraftLinePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.CpqQuotationDraftLineFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CpqQuotationDraftLinePayload>
+        }
+        findMany: {
+          args: Prisma.CpqQuotationDraftLineFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CpqQuotationDraftLinePayload>[]
+        }
+        create: {
+          args: Prisma.CpqQuotationDraftLineCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CpqQuotationDraftLinePayload>
+        }
+        createMany: {
+          args: Prisma.CpqQuotationDraftLineCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.CpqQuotationDraftLineCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CpqQuotationDraftLinePayload>[]
+        }
+        delete: {
+          args: Prisma.CpqQuotationDraftLineDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CpqQuotationDraftLinePayload>
+        }
+        update: {
+          args: Prisma.CpqQuotationDraftLineUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CpqQuotationDraftLinePayload>
+        }
+        deleteMany: {
+          args: Prisma.CpqQuotationDraftLineDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.CpqQuotationDraftLineUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.CpqQuotationDraftLineUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CpqQuotationDraftLinePayload>[]
+        }
+        upsert: {
+          args: Prisma.CpqQuotationDraftLineUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CpqQuotationDraftLinePayload>
+        }
+        aggregate: {
+          args: Prisma.CpqQuotationDraftLineAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateCpqQuotationDraftLine>
+        }
+        groupBy: {
+          args: Prisma.CpqQuotationDraftLineGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CpqQuotationDraftLineGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.CpqQuotationDraftLineCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CpqQuotationDraftLineCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -5351,6 +5501,26 @@ export const CpqInquiryConfigurationScalarFieldEnum = {
 export type CpqInquiryConfigurationScalarFieldEnum = (typeof CpqInquiryConfigurationScalarFieldEnum)[keyof typeof CpqInquiryConfigurationScalarFieldEnum]
 
 
+export const CpqQuotationDraftScalarFieldEnum = {
+  commercialOverride: 'commercialOverride',
+  quotationId: 'quotationId',
+  editToken: 'editToken',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type CpqQuotationDraftScalarFieldEnum = (typeof CpqQuotationDraftScalarFieldEnum)[keyof typeof CpqQuotationDraftScalarFieldEnum]
+
+
+export const CpqQuotationDraftLineScalarFieldEnum = {
+  quotationLineId: 'quotationLineId',
+  pricingSnapshotId: 'pricingSnapshotId',
+  createdAt: 'createdAt'
+} as const
+
+export type CpqQuotationDraftLineScalarFieldEnum = (typeof CpqQuotationDraftLineScalarFieldEnum)[keyof typeof CpqQuotationDraftLineScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -5869,6 +6039,8 @@ export type GlobalOmitConfig = {
   pricingSnapshot?: Prisma.PricingSnapshotOmit
   cpqAdminAudit?: Prisma.CpqAdminAuditOmit
   cpqInquiryConfiguration?: Prisma.CpqInquiryConfigurationOmit
+  cpqQuotationDraft?: Prisma.CpqQuotationDraftOmit
+  cpqQuotationDraftLine?: Prisma.CpqQuotationDraftLineOmit
 }
 
 /* Types for Logging */

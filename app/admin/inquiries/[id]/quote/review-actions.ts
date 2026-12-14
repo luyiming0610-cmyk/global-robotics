@@ -1,5 +1,7 @@
 "use server";
 
+import { freezeConfiguredQuotation, revokeConfiguredVersions, rotateConfiguredDraft } from "@/lib/cpq-commercial-server";
+import { hasConfiguredInquiry } from "@/lib/cpq-quotation-draft";
 import { assertSalesAccess } from "@/lib/sales-access";
 
 import { revalidatePath } from "next/cache";
@@ -58,6 +60,10 @@ export async function markQuotationReady(
   try {
     await prisma.$transaction(async (tx) => {
       await assertSalesAccess(tx, session.user.id, {inquiryId});
+      if (await hasConfiguredInquiry(tx,inquiryId)) {
+        await freezeConfiguredQuotation(tx,session.user.id,inquiryId,formData.get("expectedToken"));
+        return;
+      }
       // Lock the editable quotation by changing
       // its status in the same transaction.
       const changed = await tx.quotation.updateMany({
@@ -217,7 +223,9 @@ export async function markQuotationReady(
     notice = "ready";
   } catch (error) {
     if (error instanceof Error) {
-      if (error.message === "incomplete") {
+      if (["STALE_DRAFT","INVALID_DRAFT_BINDING","INCOMPLETE_QUOTATION","PRICE_WINDOW_TOO_SHORT","INVALID_VALIDITY_DATE","FEE_LIMIT"].includes(error.message)) {
+        notice = "incomplete";
+      } else if (error.message === "incomplete") {
         notice = "incomplete";
       } else if (error.message === "status-changed") {
         notice = "status-changed";
@@ -305,6 +313,9 @@ export async function reopenQuotationDraft(
           return "pending-approval";
         }
 
+        const configured=await hasConfiguredInquiry(tx,inquiryId);
+        if(configured)await revokeConfiguredVersions(tx,quotation.id,session.user.id);
+
         const changed =
           await tx.quotation.updateMany({
             where: {
@@ -317,9 +328,11 @@ export async function reopenQuotationDraft(
           });
 
         if (changed.count !== 1) {
+          if(configured)throw new Error("status-changed");
           return "status-changed";
         }
 
+        if(configured)await rotateConfiguredDraft(tx,quotation.id);
         await tx.quotationActivity.create({
           data: {
             quotationId: quotation.id,
@@ -334,6 +347,7 @@ export async function reopenQuotationDraft(
       }
     );
   } catch (error) {
+    if(error instanceof Error&&error.message==="ACCEPTED_QUOTATION_LOCKED")notice="accepted-locked";
     console.error(
       "[Quotation reopen]",
       error instanceof Error

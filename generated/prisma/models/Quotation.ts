@@ -246,6 +246,7 @@ export type QuotationWhereInput = {
   notes?: Prisma.StringNullableFilter<"Quotation"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Quotation"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Quotation"> | Date | string
+  cpqDraft?: Prisma.XOR<Prisma.CpqQuotationDraftNullableScalarRelationFilter, Prisma.CpqQuotationDraftWhereInput> | null
   inquiry?: Prisma.XOR<Prisma.InquiryScalarRelationFilter, Prisma.InquiryWhereInput>
   lines?: Prisma.QuotationLineListRelationFilter
   revisions?: Prisma.QuotationRevisionListRelationFilter
@@ -266,6 +267,7 @@ export type QuotationOrderByWithRelationInput = {
   notes?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  cpqDraft?: Prisma.CpqQuotationDraftOrderByWithRelationInput
   inquiry?: Prisma.InquiryOrderByWithRelationInput
   lines?: Prisma.QuotationLineOrderByRelationAggregateInput
   revisions?: Prisma.QuotationRevisionOrderByRelationAggregateInput
@@ -289,6 +291,7 @@ export type QuotationWhereUniqueInput = Prisma.AtLeast<{
   notes?: Prisma.StringNullableFilter<"Quotation"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Quotation"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Quotation"> | Date | string
+  cpqDraft?: Prisma.XOR<Prisma.CpqQuotationDraftNullableScalarRelationFilter, Prisma.CpqQuotationDraftWhereInput> | null
   inquiry?: Prisma.XOR<Prisma.InquiryScalarRelationFilter, Prisma.InquiryWhereInput>
   lines?: Prisma.QuotationLineListRelationFilter
   revisions?: Prisma.QuotationRevisionListRelationFilter
@@ -346,6 +349,7 @@ export type QuotationCreateInput = {
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  cpqDraft?: Prisma.CpqQuotationDraftCreateNestedOneWithoutQuotationInput
   inquiry: Prisma.InquiryCreateNestedOneWithoutQuotationInput
   lines?: Prisma.QuotationLineCreateNestedManyWithoutQuotationInput
   revisions?: Prisma.QuotationRevisionCreateNestedManyWithoutQuotationInput
@@ -366,6 +370,7 @@ export type QuotationUncheckedCreateInput = {
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  cpqDraft?: Prisma.CpqQuotationDraftUncheckedCreateNestedOneWithoutQuotationInput
   lines?: Prisma.QuotationLineUncheckedCreateNestedManyWithoutQuotationInput
   revisions?: Prisma.QuotationRevisionUncheckedCreateNestedManyWithoutQuotationInput
   activities?: Prisma.QuotationActivityUncheckedCreateNestedManyWithoutQuotationInput
@@ -384,6 +389,7 @@ export type QuotationUpdateInput = {
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  cpqDraft?: Prisma.CpqQuotationDraftUpdateOneWithoutQuotationNestedInput
   inquiry?: Prisma.InquiryUpdateOneRequiredWithoutQuotationNestedInput
   lines?: Prisma.QuotationLineUpdateManyWithoutQuotationNestedInput
   revisions?: Prisma.QuotationRevisionUpdateManyWithoutQuotationNestedInput
@@ -404,6 +410,7 @@ export type QuotationUncheckedUpdateInput = {
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  cpqDraft?: Prisma.CpqQuotationDraftUncheckedUpdateOneWithoutQuotationNestedInput
   lines?: Prisma.QuotationLineUncheckedUpdateManyWithoutQuotationNestedInput
   revisions?: Prisma.QuotationRevisionUncheckedUpdateManyWithoutQuotationNestedInput
   activities?: Prisma.QuotationActivityUncheckedUpdateManyWithoutQuotationNestedInput
@@ -592,6 +599,20 @@ export type QuotationUpdateOneRequiredWithoutActivitiesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.QuotationUpdateToOneWithWhereWithoutActivitiesInput, Prisma.QuotationUpdateWithoutActivitiesInput>, Prisma.QuotationUncheckedUpdateWithoutActivitiesInput>
 }
 
+export type QuotationCreateNestedOneWithoutCpqDraftInput = {
+  create?: Prisma.XOR<Prisma.QuotationCreateWithoutCpqDraftInput, Prisma.QuotationUncheckedCreateWithoutCpqDraftInput>
+  connectOrCreate?: Prisma.QuotationCreateOrConnectWithoutCpqDraftInput
+  connect?: Prisma.QuotationWhereUniqueInput
+}
+
+export type QuotationUpdateOneRequiredWithoutCpqDraftNestedInput = {
+  create?: Prisma.XOR<Prisma.QuotationCreateWithoutCpqDraftInput, Prisma.QuotationUncheckedCreateWithoutCpqDraftInput>
+  connectOrCreate?: Prisma.QuotationCreateOrConnectWithoutCpqDraftInput
+  upsert?: Prisma.QuotationUpsertWithoutCpqDraftInput
+  connect?: Prisma.QuotationWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.QuotationUpdateToOneWithWhereWithoutCpqDraftInput, Prisma.QuotationUpdateWithoutCpqDraftInput>, Prisma.QuotationUncheckedUpdateWithoutCpqDraftInput>
+}
+
 export type QuotationCreateWithoutInquiryInput = {
   id?: string
   quotationNumber: string
@@ -605,6 +626,7 @@ export type QuotationCreateWithoutInquiryInput = {
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  cpqDraft?: Prisma.CpqQuotationDraftCreateNestedOneWithoutQuotationInput
   lines?: Prisma.QuotationLineCreateNestedManyWithoutQuotationInput
   revisions?: Prisma.QuotationRevisionCreateNestedManyWithoutQuotationInput
   activities?: Prisma.QuotationActivityCreateNestedManyWithoutQuotationInput
@@ -623,6 +645,7 @@ export type QuotationUncheckedCreateWithoutInquiryInput = {
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  cpqDraft?: Prisma.CpqQuotationDraftUncheckedCreateNestedOneWithoutQuotationInput
   lines?: Prisma.QuotationLineUncheckedCreateNestedManyWithoutQuotationInput
   revisions?: Prisma.QuotationRevisionUncheckedCreateNestedManyWithoutQuotationInput
   activities?: Prisma.QuotationActivityUncheckedCreateNestedManyWithoutQuotationInput
@@ -657,6 +680,7 @@ export type QuotationUpdateWithoutInquiryInput = {
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  cpqDraft?: Prisma.CpqQuotationDraftUpdateOneWithoutQuotationNestedInput
   lines?: Prisma.QuotationLineUpdateManyWithoutQuotationNestedInput
   revisions?: Prisma.QuotationRevisionUpdateManyWithoutQuotationNestedInput
   activities?: Prisma.QuotationActivityUpdateManyWithoutQuotationNestedInput
@@ -675,6 +699,7 @@ export type QuotationUncheckedUpdateWithoutInquiryInput = {
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  cpqDraft?: Prisma.CpqQuotationDraftUncheckedUpdateOneWithoutQuotationNestedInput
   lines?: Prisma.QuotationLineUncheckedUpdateManyWithoutQuotationNestedInput
   revisions?: Prisma.QuotationRevisionUncheckedUpdateManyWithoutQuotationNestedInput
   activities?: Prisma.QuotationActivityUncheckedUpdateManyWithoutQuotationNestedInput
@@ -693,6 +718,7 @@ export type QuotationCreateWithoutLinesInput = {
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  cpqDraft?: Prisma.CpqQuotationDraftCreateNestedOneWithoutQuotationInput
   inquiry: Prisma.InquiryCreateNestedOneWithoutQuotationInput
   revisions?: Prisma.QuotationRevisionCreateNestedManyWithoutQuotationInput
   activities?: Prisma.QuotationActivityCreateNestedManyWithoutQuotationInput
@@ -712,6 +738,7 @@ export type QuotationUncheckedCreateWithoutLinesInput = {
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  cpqDraft?: Prisma.CpqQuotationDraftUncheckedCreateNestedOneWithoutQuotationInput
   revisions?: Prisma.QuotationRevisionUncheckedCreateNestedManyWithoutQuotationInput
   activities?: Prisma.QuotationActivityUncheckedCreateNestedManyWithoutQuotationInput
 }
@@ -745,6 +772,7 @@ export type QuotationUpdateWithoutLinesInput = {
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  cpqDraft?: Prisma.CpqQuotationDraftUpdateOneWithoutQuotationNestedInput
   inquiry?: Prisma.InquiryUpdateOneRequiredWithoutQuotationNestedInput
   revisions?: Prisma.QuotationRevisionUpdateManyWithoutQuotationNestedInput
   activities?: Prisma.QuotationActivityUpdateManyWithoutQuotationNestedInput
@@ -764,6 +792,7 @@ export type QuotationUncheckedUpdateWithoutLinesInput = {
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  cpqDraft?: Prisma.CpqQuotationDraftUncheckedUpdateOneWithoutQuotationNestedInput
   revisions?: Prisma.QuotationRevisionUncheckedUpdateManyWithoutQuotationNestedInput
   activities?: Prisma.QuotationActivityUncheckedUpdateManyWithoutQuotationNestedInput
 }
@@ -781,6 +810,7 @@ export type QuotationCreateWithoutRevisionsInput = {
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  cpqDraft?: Prisma.CpqQuotationDraftCreateNestedOneWithoutQuotationInput
   inquiry: Prisma.InquiryCreateNestedOneWithoutQuotationInput
   lines?: Prisma.QuotationLineCreateNestedManyWithoutQuotationInput
   activities?: Prisma.QuotationActivityCreateNestedManyWithoutQuotationInput
@@ -800,6 +830,7 @@ export type QuotationUncheckedCreateWithoutRevisionsInput = {
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  cpqDraft?: Prisma.CpqQuotationDraftUncheckedCreateNestedOneWithoutQuotationInput
   lines?: Prisma.QuotationLineUncheckedCreateNestedManyWithoutQuotationInput
   activities?: Prisma.QuotationActivityUncheckedCreateNestedManyWithoutQuotationInput
 }
@@ -833,6 +864,7 @@ export type QuotationUpdateWithoutRevisionsInput = {
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  cpqDraft?: Prisma.CpqQuotationDraftUpdateOneWithoutQuotationNestedInput
   inquiry?: Prisma.InquiryUpdateOneRequiredWithoutQuotationNestedInput
   lines?: Prisma.QuotationLineUpdateManyWithoutQuotationNestedInput
   activities?: Prisma.QuotationActivityUpdateManyWithoutQuotationNestedInput
@@ -852,6 +884,7 @@ export type QuotationUncheckedUpdateWithoutRevisionsInput = {
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  cpqDraft?: Prisma.CpqQuotationDraftUncheckedUpdateOneWithoutQuotationNestedInput
   lines?: Prisma.QuotationLineUncheckedUpdateManyWithoutQuotationNestedInput
   activities?: Prisma.QuotationActivityUncheckedUpdateManyWithoutQuotationNestedInput
 }
@@ -869,6 +902,7 @@ export type QuotationCreateWithoutActivitiesInput = {
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  cpqDraft?: Prisma.CpqQuotationDraftCreateNestedOneWithoutQuotationInput
   inquiry: Prisma.InquiryCreateNestedOneWithoutQuotationInput
   lines?: Prisma.QuotationLineCreateNestedManyWithoutQuotationInput
   revisions?: Prisma.QuotationRevisionCreateNestedManyWithoutQuotationInput
@@ -888,6 +922,7 @@ export type QuotationUncheckedCreateWithoutActivitiesInput = {
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  cpqDraft?: Prisma.CpqQuotationDraftUncheckedCreateNestedOneWithoutQuotationInput
   lines?: Prisma.QuotationLineUncheckedCreateNestedManyWithoutQuotationInput
   revisions?: Prisma.QuotationRevisionUncheckedCreateNestedManyWithoutQuotationInput
 }
@@ -921,6 +956,7 @@ export type QuotationUpdateWithoutActivitiesInput = {
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  cpqDraft?: Prisma.CpqQuotationDraftUpdateOneWithoutQuotationNestedInput
   inquiry?: Prisma.InquiryUpdateOneRequiredWithoutQuotationNestedInput
   lines?: Prisma.QuotationLineUpdateManyWithoutQuotationNestedInput
   revisions?: Prisma.QuotationRevisionUpdateManyWithoutQuotationNestedInput
@@ -940,8 +976,101 @@ export type QuotationUncheckedUpdateWithoutActivitiesInput = {
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  cpqDraft?: Prisma.CpqQuotationDraftUncheckedUpdateOneWithoutQuotationNestedInput
   lines?: Prisma.QuotationLineUncheckedUpdateManyWithoutQuotationNestedInput
   revisions?: Prisma.QuotationRevisionUncheckedUpdateManyWithoutQuotationNestedInput
+}
+
+export type QuotationCreateWithoutCpqDraftInput = {
+  id?: string
+  quotationNumber: string
+  status?: $Enums.QuotationStatus
+  currency?: string
+  incoterm?: string | null
+  deliveryPlace?: string | null
+  leadTime?: string | null
+  paymentTerms?: string | null
+  validUntil?: Date | string | null
+  notes?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  inquiry: Prisma.InquiryCreateNestedOneWithoutQuotationInput
+  lines?: Prisma.QuotationLineCreateNestedManyWithoutQuotationInput
+  revisions?: Prisma.QuotationRevisionCreateNestedManyWithoutQuotationInput
+  activities?: Prisma.QuotationActivityCreateNestedManyWithoutQuotationInput
+}
+
+export type QuotationUncheckedCreateWithoutCpqDraftInput = {
+  id?: string
+  inquiryId: string
+  quotationNumber: string
+  status?: $Enums.QuotationStatus
+  currency?: string
+  incoterm?: string | null
+  deliveryPlace?: string | null
+  leadTime?: string | null
+  paymentTerms?: string | null
+  validUntil?: Date | string | null
+  notes?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  lines?: Prisma.QuotationLineUncheckedCreateNestedManyWithoutQuotationInput
+  revisions?: Prisma.QuotationRevisionUncheckedCreateNestedManyWithoutQuotationInput
+  activities?: Prisma.QuotationActivityUncheckedCreateNestedManyWithoutQuotationInput
+}
+
+export type QuotationCreateOrConnectWithoutCpqDraftInput = {
+  where: Prisma.QuotationWhereUniqueInput
+  create: Prisma.XOR<Prisma.QuotationCreateWithoutCpqDraftInput, Prisma.QuotationUncheckedCreateWithoutCpqDraftInput>
+}
+
+export type QuotationUpsertWithoutCpqDraftInput = {
+  update: Prisma.XOR<Prisma.QuotationUpdateWithoutCpqDraftInput, Prisma.QuotationUncheckedUpdateWithoutCpqDraftInput>
+  create: Prisma.XOR<Prisma.QuotationCreateWithoutCpqDraftInput, Prisma.QuotationUncheckedCreateWithoutCpqDraftInput>
+  where?: Prisma.QuotationWhereInput
+}
+
+export type QuotationUpdateToOneWithWhereWithoutCpqDraftInput = {
+  where?: Prisma.QuotationWhereInput
+  data: Prisma.XOR<Prisma.QuotationUpdateWithoutCpqDraftInput, Prisma.QuotationUncheckedUpdateWithoutCpqDraftInput>
+}
+
+export type QuotationUpdateWithoutCpqDraftInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  quotationNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumQuotationStatusFieldUpdateOperationsInput | $Enums.QuotationStatus
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  incoterm?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryPlace?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  leadTime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentTerms?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  validUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  inquiry?: Prisma.InquiryUpdateOneRequiredWithoutQuotationNestedInput
+  lines?: Prisma.QuotationLineUpdateManyWithoutQuotationNestedInput
+  revisions?: Prisma.QuotationRevisionUpdateManyWithoutQuotationNestedInput
+  activities?: Prisma.QuotationActivityUpdateManyWithoutQuotationNestedInput
+}
+
+export type QuotationUncheckedUpdateWithoutCpqDraftInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  inquiryId?: Prisma.StringFieldUpdateOperationsInput | string
+  quotationNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumQuotationStatusFieldUpdateOperationsInput | $Enums.QuotationStatus
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  incoterm?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryPlace?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  leadTime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentTerms?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  validUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lines?: Prisma.QuotationLineUncheckedUpdateManyWithoutQuotationNestedInput
+  revisions?: Prisma.QuotationRevisionUncheckedUpdateManyWithoutQuotationNestedInput
+  activities?: Prisma.QuotationActivityUncheckedUpdateManyWithoutQuotationNestedInput
 }
 
 
@@ -1007,6 +1136,7 @@ export type QuotationSelect<ExtArgs extends runtime.Types.Extensions.InternalArg
   notes?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  cpqDraft?: boolean | Prisma.Quotation$cpqDraftArgs<ExtArgs>
   inquiry?: boolean | Prisma.InquiryDefaultArgs<ExtArgs>
   lines?: boolean | Prisma.Quotation$linesArgs<ExtArgs>
   revisions?: boolean | Prisma.Quotation$revisionsArgs<ExtArgs>
@@ -1066,6 +1196,7 @@ export type QuotationSelectScalar = {
 
 export type QuotationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "inquiryId" | "quotationNumber" | "status" | "currency" | "incoterm" | "deliveryPlace" | "leadTime" | "paymentTerms" | "validUntil" | "notes" | "createdAt" | "updatedAt", ExtArgs["result"]["quotation"]>
 export type QuotationInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  cpqDraft?: boolean | Prisma.Quotation$cpqDraftArgs<ExtArgs>
   inquiry?: boolean | Prisma.InquiryDefaultArgs<ExtArgs>
   lines?: boolean | Prisma.Quotation$linesArgs<ExtArgs>
   revisions?: boolean | Prisma.Quotation$revisionsArgs<ExtArgs>
@@ -1082,6 +1213,7 @@ export type QuotationIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Ex
 export type $QuotationPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Quotation"
   objects: {
+    cpqDraft: Prisma.$CpqQuotationDraftPayload<ExtArgs> | null
     inquiry: Prisma.$InquiryPayload<ExtArgs>
     lines: Prisma.$QuotationLinePayload<ExtArgs>[]
     revisions: Prisma.$QuotationRevisionPayload<ExtArgs>[]
@@ -1495,6 +1627,7 @@ readonly fields: QuotationFieldRefs;
  */
 export interface Prisma__QuotationClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
+  cpqDraft<T extends Prisma.Quotation$cpqDraftArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Quotation$cpqDraftArgs<ExtArgs>>): Prisma.Prisma__CpqQuotationDraftClient<runtime.Types.Result.GetResult<Prisma.$CpqQuotationDraftPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   inquiry<T extends Prisma.InquiryDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.InquiryDefaultArgs<ExtArgs>>): Prisma.Prisma__InquiryClient<runtime.Types.Result.GetResult<Prisma.$InquiryPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   lines<T extends Prisma.Quotation$linesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Quotation$linesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$QuotationLinePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   revisions<T extends Prisma.Quotation$revisionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Quotation$revisionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$QuotationRevisionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -1939,6 +2072,25 @@ export type QuotationDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.Int
    * Limit how many Quotations to delete.
    */
   limit?: number
+}
+
+/**
+ * Quotation.cpqDraft
+ */
+export type Quotation$cpqDraftArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the CpqQuotationDraft
+   */
+  select?: Prisma.CpqQuotationDraftSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the CpqQuotationDraft
+   */
+  omit?: Prisma.CpqQuotationDraftOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CpqQuotationDraftInclude<ExtArgs> | null
+  where?: Prisma.CpqQuotationDraftWhereInput
 }
 
 /**
