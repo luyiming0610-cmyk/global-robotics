@@ -1,3 +1,7 @@
+# Historical showcase draft (superseded)
+
+The copyright holder chose full public source visibility under the [Commercial Evaluation License](../LICENSE), not a separate showcase repository. See the current [English README](../README.md), [简体中文 README](../README.zh-CN.md) and [Benchmarks](BENCHMARKS.md) for current verified results, commercial contact and local demonstration instructions. This draft is retained for development history.
+
 # ForgeCPQ — Global Robotics flagship demo
 
 End-to-end B2B industrial commerce and rule-based Configure, Price & Quote (CPQ).

@@ -1,13 +1,13 @@
 # V2 release and commercial boundary
 
-**Recommendation:** keep the full repository private. Publish a separate public showcase with audited screenshots, architecture, benchmarks and explicitly approved code excerpts. Do not tag/push the full source to a public repository. The full source should remain private until owner review. The final closeout installs a source-available commercial evaluation license for original project materials; confirm copyright, contact, third-party terms and visibility before distribution.
+**Owner decision:** publish the full project source and deployment documentation in the existing public `global-robotics` repository under the [Commercial Evaluation License](../LICENSE). No separate showcase repository is planned. Public visibility does not grant commercial use or redistribution rights. Third-party terms and previously granted license rights remain unaffected. Do not publish credentials, private data or database backups. Commercial contact: see LICENSE.
 
 ## Pre-push gate (manual, fail closed)
 - Review Git remote and its visibility; review every staged path and `git diff --cached`. Use an explicit allowlist, not `git add .`.
 - Audit tracked files, index and reachable Git history with a secret scanner (for example the pinned official Gitleaks Docker image ghcr.io/gitleaks/gitleaks:v8.30.1). A `.gitignore` change cannot remove previous commits or rotate leaked keys. Exclude `.env` variants except sanitized `.env.example`, database backups/exports, archive packages, credentials, private certificates and customer data. Preserve legitimate `prisma/migrations/**/migration.sql` rather than banning SQL wholesale.
 - Verify `.env.example` with placeholders and comments; do not copy real `.env`. Review lockfile, third-party licenses, public image provenance and deployment templates. Reserve commercial rights only for code/assets you own; select the actual license before public release. BSL 1.1 is source-available and its change-date/license terms must be reviewed; it is not an MIT-style open source license.
 - Execute actual lint/typecheck/full regression/build and the isolated demo. Run the dedicated production/staging smoke check when real hosting exists. Record non-blocking warnings accurately. Keep main untouched until the candidate is verified.
-- Only after explicit visibility/licensing decision, staged review and all gates: commit using Conventional Commits (`feat(ui): ...`), merge a reviewed candidate to main, tag `v2.0.0`, push approved content and prepare GitHub Release. Do not push a private development branch or tag into a public repo.
+- Only after explicit visibility/licensing decision, staged review and all gates: commit using Conventional Commits (`feat(ui): ...`), merge a reviewed candidate to main, tag `v2.0.0`, push approved content and prepare GitHub Release. Push only the explicitly approved release commit and release tag to the verified public repository. Do not push unrelated branches or tags.
 
 ## Showcase metadata
 Description: End-to-end B2B industrial commerce and rule-based CPQ engine with immutable pricing snapshots.

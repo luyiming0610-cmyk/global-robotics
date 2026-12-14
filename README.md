@@ -73,7 +73,7 @@ P24 local production Docker baseline (1,001 synthetic products, 1,000 RFQs, 500 
 | Public CPQ price | 23.6 ms | 43.7 ms |
 | Analytics service | 47.9 ms | Not measured |
 
-P26–P28 local engineering candidate, 2026-12-14: **363/363 regression tests across 20 files**, full lint and TypeScript checks, **40 database migrations**, successful production build (75/75 prerender generation steps), isolated demo login and CPQ validation. Eighteen local browser observations across six pages and three widths produced LCP 120–440 ms with zero recorded runtime/resource issues. The product page CLS exceeded 0.1 in two original samples; the final follow-up is documented in [Benchmarks](docs/BENCHMARKS.md).
+P26–P28 local engineering candidate, 2026-12-14: **363/363 regression tests across 20 files**, full lint and TypeScript checks, **40 database migrations**, successful production build (75/75 prerender generation steps), isolated demo login and CPQ validation. Eighteen local browser observations across six pages and three widths produced LCP 120–440 ms with zero recorded runtime/resource issues. The final targeted regression passed 115/115 tests. Three repeated production-mode product-detail visits per width measured CLS 0 at 390/768px and 0.006765 at 1440px (9/9 below 0.1); see [Benchmarks](docs/BENCHMARKS.md).
 
 These are controlled local laboratory results, not public network measurements, customer traffic, an uptime guarantee or a GitHub CI run. The security and owner approval gates are separate from the engineering candidate.
 
@@ -105,6 +105,6 @@ public/demo-assets/  Synthetic visuals and evaluation screenshots
 
 ## Commercial evaluation and private deployment
 
-Original project code is available only under the [Commercial Evaluation License](LICENSE). Non-commercial personal evaluation and interview review are permitted under its terms; commercial deployment, resale and hosted services require separate written permission. Third-party dependencies retain their respective licenses. Contact: the copyright holder via the repository owner’s published contact channel (commercial email not yet supplied).
+Original project code is available only under the [Commercial Evaluation License](LICENSE). Non-commercial personal evaluation and interview review are permitted under its terms; commercial deployment, resale and hosted services require separate written permission. Third-party dependencies retain their respective licenses. Contact: `lu1mingming@163.com`.
 
-The local candidate is not yet a publicly deployed service. No live demo URL, video, commercial customer result, certification or green remote CI badge is asserted. Full source and deployment material should remain private unless the copyright holder explicitly approves disclosure.
+The local candidate is not yet a publicly deployed service. No live demo URL, video, commercial customer result, certification or green remote CI badge is asserted. The copyright holder has approved public access to the full project source and deployment documentation. This is a source-available project, not an OSI-approved open-source project. Commercial use requires separate written authorization.
