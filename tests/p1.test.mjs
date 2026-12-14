@@ -72,7 +72,11 @@ process.once("SIGTERM", () => exitWithCleanup(143));
 process.once("exit", () => {
   try { cleanupCluster(); } catch { process.exitCode = 1; }
 });
-const deadline = setTimeout(() => exitWithCleanup(124), 420000).unref();
+const p1DeadlineMs = process.env.P25_TEST_PHASE === "showcase" ? 420000 : 720000;
+const deadline = setTimeout(() => {
+  console.error("P1 WATCHDOG EXPIRED:", process.env.P25_TEST_PHASE ?? "combined", p1DeadlineMs, "ms");
+  void exitWithCleanup(124);
+}, p1DeadlineMs).unref();
 before(async () => {
   const socket = createServer();
   await new Promise(resolve => socket.listen(0, "127.0.0.1", resolve));
@@ -2256,3 +2260,11 @@ test("release upgrade preserves a populated 31-migration database", async () => 
     assert.deepEqual(after,before);
   } finally { await db.end(); }
 });
+
+// Independent P25 showcase test. Default npm test also includes this test.
+if (process.env.P25_TEST_PHASE !== "business") {
+  test("P25 isolated populated catalog", async () => {
+    const { verifyProductWorkflow } = await import("./product-browser.mjs");
+    await verifyProductWorkflow(prisma, stop => { stopBrowserFixture = stop; }, { showcaseOnly: true });
+  });
+}

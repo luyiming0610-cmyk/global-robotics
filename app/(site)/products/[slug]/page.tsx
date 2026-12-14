@@ -1,4 +1,4 @@
-﻿import { LocalizedElement as FinalUiElement, T as FinalUiText } from "@/components/i18n/LanguageProvider";
+﻿import { LocalizedElement as FinalUiElement, T as FinalUiText, Label as MetricLabel } from "@/components/i18n/LanguageProvider";
 import { T as UiText } from "@/components/i18n/LanguageProvider";
 import { T } from "@/components/i18n/LanguageProvider";
 
@@ -90,6 +90,7 @@ const loadProduct = cache((slug: string, preview: boolean) => prisma.product.fin
 
     include: {
       metrics: true,
+      cpqConfigurations: { where: { status: "ACTIVE" }, take: 1, select: { id: true } },
       attributes: { include: { attribute: true } },
       media: {
         orderBy: [
@@ -190,8 +191,10 @@ async function ProductContent({
     product.isPublished &&
     !product.isDemo;
 
+  const hasConfiguration = canRequest && !!product.cpqConfigurations?.length;
+
   return (
-    <main className="min-h-screen bg-[#F7F9FC]">
+    <main className="gr-product-detail min-h-screen bg-[#F7F9FC]">
       {!preview && <script type="application/ld+json" dangerouslySetInnerHTML={structuredData({
         "@context":"https://schema.org", "@type":"Product", name:product.name, model:product.modelCode,
         description:product.shortDescription || undefined, category,
@@ -211,7 +214,7 @@ async function ProductContent({
           </span>
         </FinalUiElement>
       </div>
-      {canRequest && <div className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 p-3 shadow-lg backdrop-blur sm:hidden"><Link href={`/rfq?product=${encodeURIComponent(product.modelCode)}&productId=${product.id}`} className="block bg-blue-600 px-5 py-3 text-center text-sm font-semibold text-white hover:bg-blue-700"><UiText k={"Request a Quote →"} /></Link></div>}
+      {canRequest && !hasConfiguration && <div className="gr-product-mobile-rfq fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 p-3 shadow-lg backdrop-blur sm:hidden"><Link href={`/rfq?product=${encodeURIComponent(product.modelCode)}&productId=${product.id}`} className="block bg-blue-600 px-5 py-3 text-center text-sm font-semibold text-white hover:bg-blue-700"><UiText k={"Request a Quote →"} /></Link></div>}
 
       <div className="mx-auto max-w-7xl px-5 py-10 sm:px-6 lg:py-16">
         {preview && (
@@ -226,8 +229,8 @@ async function ProductContent({
         )}
 
         {/* Product information area */}
-        <section className="grid gap-10 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]">
-          <div className="min-w-0">
+        <section className="gr-detail-intro grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+          <div className="gr-detail-gallery min-w-0">
             <ProductGallery
               images={gallery}
               name={product.name}
@@ -277,14 +280,15 @@ async function ProductContent({
                 <FinalUiText k={"Product information is being prepared."} />}
             </p>
 
+            {recordedMetrics.length > 0 && <dl className="gr-metrics">{recordedMetrics.map(metric => <div key={metric.label}><dt><MetricLabel value={metric.label} /></dt><dd>{metric.value}</dd></div>)}</dl>}
             <div className="mt-8">
-              {canRequest && <div className="mb-4"><AddToInquiry id={product.id} model={product.modelCode} name={product.name} /><ProductConfigurator id={product.id} model={product.modelCode} name={product.name} /></div>}
+              {hasConfiguration ? <Link href="#product-configuration" className="gr-button gr-button-primary mb-3 w-full"><T k="Configure your product" /> →</Link> : canRequest && <div className="mb-4"><AddToInquiry id={product.id} model={product.modelCode} name={product.name} /></div>}
               {canRequest ? (
                 <Link
                   href={`/rfq?product=${encodeURIComponent(
                     product.modelCode
                   )}&productId=${product.id}`}
-                  className="flex justify-center rounded-xl bg-blue-600 px-6 py-4 text-sm font-bold hover:bg-blue-700"
+                  data-gr-primary="true" data-gr-product-rfq="true" className="flex justify-center rounded-md bg-blue-600 px-4 py-2 text-sm font-medium hover:bg-blue-700"
                   style={{ color: "#ffffff" }}
                 >
                   <UiText k={"Request a Quote →"} />
@@ -304,6 +308,8 @@ async function ProductContent({
             </Link>
           </div>
         </section>
+
+        {canRequest && <ProductConfigurator key={product.id} id={product.id} model={product.modelCode} name={product.name} />}
 
         {/* Editorial overview */}
         <section className="mt-20 grid gap-10 border-t border-slate-200 pt-12 lg:grid-cols-[260px_1fr]">
@@ -478,7 +484,7 @@ export default function ProductDetailPage(
       fallback={
         <div
           role="status"
-          className="min-h-[70vh] bg-slate-50 px-6 py-20 text-center text-slate-500"
+          className="min-h-screen bg-slate-50 px-6 py-20 text-center text-slate-500"
         >
           <UiText k={"Loading product information..."} />
         </div>

@@ -1,4 +1,6 @@
 
+import V2MoreMenu from "@/components/layout/V2MoreMenu";
+
 import { LocalizedElement as FinalUiElement } from "@/components/i18n/LanguageProvider";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -12,7 +14,7 @@ import { LanguageSwitch, T } from "@/components/i18n/LanguageProvider";
 
 export default function Header() {
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-slate-200/80 bg-white/95 backdrop-blur-md">
+    <header data-gr-header="public" className="sticky top-0 z-50 w-full border-b border-slate-200/80 bg-white/95 backdrop-blur-md">
       <div className="mx-auto flex min-h-20 w-full max-w-7xl flex-wrap items-center justify-between gap-x-3 gap-y-2 px-4 py-3 sm:flex-nowrap sm:px-6 lg:px-8">
 
         {/* Brand */}
@@ -50,10 +52,10 @@ export default function Header() {
         </Link>
 
         {/* Desktop Navigation */}
-        <Suspense fallback={<FinalUiElement as="nav" i18nFields={["aria-label"]} aria-label="Main navigation" className="hidden items-center gap-6 xl:flex">{siteConfig.navigation.map(item => <Link key={item.href} href={item.href} className="whitespace-nowrap text-sm font-medium text-[#102A43]">{item.label}</Link>)}</FinalUiElement>}><DesktopNavigation /></Suspense>
+        <div className="gr-header-legacy-nav"><Suspense fallback={<FinalUiElement as="nav" i18nFields={["aria-label"]} aria-label="Main navigation" className="hidden items-center gap-6 xl:flex">{siteConfig.navigation.map(item => <Link key={item.href} href={item.href} className="whitespace-nowrap text-sm font-medium text-[#102A43]">{item.label}</Link>)}</FinalUiElement>}><DesktopNavigation /></Suspense></div>
 
         {/* Search / CTA / Mobile Menu */}
-        <div className="flex w-full min-w-0 flex-wrap items-center justify-between gap-2 sm:w-auto sm:shrink-0 sm:flex-nowrap sm:justify-end sm:gap-3">
+        <V2MoreMenu /><div className="flex w-full min-w-0 flex-wrap items-center justify-between gap-2 sm:w-auto sm:shrink-0 sm:flex-nowrap sm:justify-end sm:gap-3">
           <LanguageSwitch />
           <GlobalSearch />
           <InquiryListLink />

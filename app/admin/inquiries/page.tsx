@@ -9,6 +9,7 @@ import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { companyScope } from "@/lib/company-scope";
 import { requirePermission } from "@/lib/require-admin";
+import type { Prisma } from "@/generated/prisma/client";
 import { formatRfqReference } from "@/lib/rfq-reference";
 import SignOutButton from "@/components/admin/SignOutButton";
 
@@ -46,9 +47,13 @@ function getStatusStyle(status: string): string {
   }
 }
 
-async function InquiryListContent() {
-  const session = await requirePermission("inquiries.manage");
-  const where = {company: {is: companyScope(session.user)}};
+type InquiryQuery = Promise<{ status?: string | string[]; view?: string | string[] }>;
+async function InquiryListContent({ searchParams }: { searchParams: InquiryQuery }) {
+  const query = await searchParams;
+  const quotations = query.view === "quotations";
+  const session = await requirePermission(quotations ? "sales.manage" : "inquiries.manage");
+  const status = query.status === "NEW" || query.status === "REVIEWING" || query.status === "QUOTED" || query.status === "CLOSED" ? query.status : undefined;
+  const where: Prisma.InquiryWhereInput = {company: {is: companyScope(session.user)}, ...(status ? {status} : {}), ...(quotations ? {quotation: {isNot: null}} : {})};
 
   const [totalCount, inquiries] = await Promise.all([
     prisma.inquiry.count({where}),
@@ -63,6 +68,7 @@ async function InquiryListContent() {
         company: true,
         contact: true,
         items: true,
+        quotation: { select: { id: true } },
       },
     }),
   ]);
@@ -80,7 +86,7 @@ async function InquiryListContent() {
             ><AdminUiText k={"← Back to Dashboard"} /></Link>
 
 
-            <h1 className="mt-3 text-3xl font-bold text-[#102A43] sm:text-4xl"><T k="Inquiry Management" /></h1>
+            <h1 className="mt-3 text-3xl font-bold text-[#102A43] sm:text-4xl">{quotations ? <Label value="Quotations" /> : <T k="Inquiry Management" />}</h1>
           </div>
 
           <SignOutButton />
@@ -106,6 +112,7 @@ async function InquiryListContent() {
           </div>
         </section>
 
+        {(status || quotations) && <div className="mt-4 flex items-center justify-between gap-3 rounded-md border bg-white p-4"><span><Label value={quotations ? "Quotations" : status!} /></span><Link className="gr-button gr-button-outline" href="/admin/inquiries"><Label value="All Inquiries" /></Link></div>}
         {/* Inquiry Table */}
         <section className="mt-7 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
           <div className="border-b border-slate-200 px-6 py-5">
@@ -225,9 +232,9 @@ async function InquiryListContent() {
                         {/* Actions */}
                         <td className="px-5 py-5 text-right">
                           <Link
-                            href={`/admin/inquiries/${inquiry.id}`}
+                            href={quotations ? `/admin/inquiries/${inquiry.id}/quote` : `/admin/inquiries/${inquiry.id}`}
                             className="inline-flex items-center justify-center whitespace-nowrap rounded-lg border border-blue-200 bg-blue-50 px-4 py-2 text-xs font-bold text-blue-700 transition hover:border-blue-400 hover:bg-blue-100"
-                          ><AdminUiText k={"View Details →"} /></Link>
+                          >{quotations ? <Label value="Open quotation" /> : <AdminUiText k={"View Details →"} />}</Link>
                         </td>
                       </tr>
                     );
@@ -244,7 +251,7 @@ async function InquiryListContent() {
   );
 }
 
-export default function AdminInquiriesPage() {
+export default function AdminInquiriesPage({ searchParams }: { searchParams: InquiryQuery }) {
   return (
     <Suspense
       fallback={
@@ -254,7 +261,7 @@ export default function AdminInquiriesPage() {
         ><AdminUiText k={"Verifying administrator access and loading inquiries..."} /></div>
       }
     >
-      <InquiryListContent />
+      <InquiryListContent searchParams={searchParams} />
     </Suspense>
   );
 }

@@ -1,5 +1,5 @@
 ﻿import { T as UiText } from "@/components/i18n/LanguageProvider";
-import Hero from "@/components/home/Hero";
+import Hero from "@/components/home/V2Hero";
 import { T, type TranslationKey } from "@/components/i18n/LanguageProvider";
 import FeaturedProducts from "@/components/home/FeaturedProducts";
 import { Suspense } from "react";

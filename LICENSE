@@ -1,0 +1,44 @@
+GLOBAL ROBOTICS — SOURCE-AVAILABLE COMMERCIAL EVALUATION LICENSE
+Version 1.0
+Copyright (c) 2026 路一鸣 (Global Robotics project).
+All rights reserved except the limited permission expressly granted below.
+
+1. Scope. This license covers the original project software and documentation
+made available by the copyright holder under this license. Third-party code,
+assets, trademarks and dependencies remain subject to their own licenses and
+notices. No rights in those materials are granted by this license.
+
+2. Limited evaluation permission. A recipient who lawfully obtains a copy may
+read, inspect, build, run locally, test and modify the software for personal,
+non-commercial learning, technical evaluation and interview/code review. An
+internal technical evaluation by a prospective licensee is permitted solely to
+assess the software, not to operate its business or process real customer data.
+Any modified copy must retain the copyright and license notices. This permission
+is non-exclusive, non-transferable and does not authorize publication of copies.
+
+3. Restrictions. Without a separate written agreement from the copyright holder,
+no recipient may use the software or a derivative to conduct commercial
+operations, offer a hosted service or SaaS, deploy it for a customer or employer's
+business, resell, sublicense, commercially redistribute, or incorporate it into
+commercial products or paid services. No public redistribution of source or
+modified copies is authorized by this license. The evaluation permission does
+not authorize disclosure of credentials, private information or third-party
+materials, or confer rights to the project name or logo. Access to a repository
+is not itself a grant of additional usage or distribution rights.
+
+4. Separate commercial authorization. Commercial, white-label, OEM, integration
+and private deployment arrangements require separate written terms. Contact:
+Contact the copyright holder through the repository owner’s published contact channel. Commercial email not yet supplied.
+
+5. Termination. The limited permission terminates upon material violation of
+these terms. Upon termination, the recipient must cease use and delete copies
+within its control, except where retention is required by law. Rights granted
+under any prior valid license are not retroactively revoked by this document.
+
+6. Disclaimer. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTIES OF ANY
+KIND, EXPRESS OR IMPLIED, INCLUDING MERCHANTABILITY, FITNESS FOR A PARTICULAR
+PURPOSE AND NON-INFRINGEMENT, TO THE MAXIMUM EXTENT PERMITTED BY LAW. TO THAT
+EXTENT, THE COPYRIGHT HOLDER IS NOT LIABLE FOR CLAIMS, DAMAGES OR OTHER LIABILITY
+ARISING FROM USE OF OR INABILITY TO USE THE SOFTWARE. Mandatory legal rights
+remain unaffected. This is a source-available evaluation license, not an
+OSI-approved open-source license.

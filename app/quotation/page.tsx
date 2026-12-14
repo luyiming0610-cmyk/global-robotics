@@ -66,12 +66,14 @@ export default function CustomerQuotation() {
       <h1 className="mt-2 break-words text-3xl font-bold">{quote.quotationNumber}</h1>
       <p>Version {quote.version} · Valid through {quote.validUntil}</p>
     </header>
+    {quote.decision && <p role="status" data-gr-banner="true" className="font-semibold">Feedback: {quote.decision}{quote.reason && " · " + quote.reason}</p>}
+    {message && <p role="alert" data-gr-banner="true">{message}</p>}
     <section><h2 className="font-bold">{quote.companyName}</h2><p>{quote.contactName} · {quote.companyCountry}</p></section>
     <div className="overflow-x-auto"><table className="w-full text-left text-sm">
-      <thead><tr>{["Item", "Quantity", "Unit price", "Amount"].map(title => <th key={title} className="p-2">{title}</th>)}</tr></thead>
+      <thead><tr>{["Item", "Quantity", "Unit price", "Amount"].map((title, index) => <th key={title} data-gr-numeric={index > 0} className="p-2">{title}</th>)}</tr></thead>
       <tbody>{quote.lines.map((line, i) => <tr key={i} className="border-t border-slate-200">
-        <td className="p-2">{line.modelCode} {line.description}{line.requirements && <p className="whitespace-pre-wrap">{line.requirements}</p>}</td><td className="p-2">{line.quantity}</td>
-        <td className="p-2">{quote.currency} {line.unitPrice}</td><td className="p-2">{line.amount}</td>
+        <td className="p-2">{line.modelCode} {line.description}{line.requirements && <p className="whitespace-pre-wrap">{line.requirements}</p>}</td><td className="p-2" data-gr-numeric="true">{line.quantity}</td>
+        <td className="p-2" data-gr-numeric="true">{quote.currency} {line.unitPrice}</td><td className="p-2" data-gr-numeric="true">{line.amount}</td>
       </tr>)}</tbody></table></div>
     <p className="text-right font-bold">Total {quote.subtotal}</p>
     <dl className="grid gap-3 sm:grid-cols-2">{[
@@ -80,7 +82,7 @@ export default function CustomerQuotation() {
     ].filter(([, value]) => value !== "Not specified").map(([label, value]) => <div key={label}><dt className="text-sm text-slate-500">{label}</dt><dd>{value}</dd></div>)}</dl>
     <section className="space-y-4 border-t border-slate-200 pt-5">
       <button onClick={download} disabled={busy} className="rounded border px-4 py-2 text-blue-700">Download PDF</button>
-      {quote.decision ? <p role="status" className="font-semibold">Feedback: {quote.decision}{quote.reason && " · " + quote.reason}</p> :
+      {quote.decision ? null :
         quote.canRespond ? <>
           <div className="flex flex-wrap gap-3">{(["ACCEPTED", "DECLINED"] as const).map(value =>
             <button key={value} aria-pressed={choice === value} disabled={busy} onClick={() => setChoice(value)}
@@ -92,10 +94,9 @@ export default function CustomerQuotation() {
             {choice === "DECLINED" && <label>Reason (optional)<textarea maxLength={1000} value={reason}
               onChange={e => setReason(e.target.value)} className="block w-full rounded border p-2" /></label>}
             <p className="text-sm">Feedback on this quotation does not place a purchase order.</p>
-            <button disabled={busy} className="rounded bg-blue-700 p-2 text-white">Confirm feedback</button>
+            <button disabled={busy} aria-busy={busy} data-gr-primary="true" className="rounded bg-blue-700 p-2 text-white">{busy ? "Loading…" : "Confirm feedback"}</button>
           </form>}
         </> : <p>Buyer confirmation pending.</p>}
-      {message && <p role="status">{message}</p>}
     </section>
   </main>;
 }

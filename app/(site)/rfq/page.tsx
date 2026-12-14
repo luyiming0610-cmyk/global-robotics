@@ -327,19 +327,20 @@ function RFQFormContent() {
   }
 
   return (
-    <main className="min-w-0 bg-slate-50">
+    <main className="gr-rfq min-w-0 bg-slate-50">
       {/* Hero */}
-      <section className="border-b border-slate-200 bg-[#EFF6FF] text-[#24364B]">
+      <section className="gr-rfq-hero">
         <div className="mx-auto max-w-4xl px-5 py-9 sm:px-6">
 
-          <h1 className="max-w-3xl text-4xl font-bold leading-tight sm:text-5xl md:text-6xl"><T k="Request a Quote" /></h1>
+          <h1 className="max-w-3xl font-bold leading-tight"><T k="Request a Quote" /></h1>
+          <p className="gr-rfq-intro">{locale === "en" ? "Share your equipment requirements, quantities and destination so we can prepare a project-specific quotation." : "请提供设备需求、采购数量和交付地点，以便准备针对项目的正式报价。"}</p>
 
         </div>
       </section>
 
       {/* Main layout */}
       <section className="mx-auto grid max-w-4xl min-w-0 px-5 py-8 sm:px-6">
-        <div className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8 lg:p-10">
+        <div className="gr-rfq-panel min-w-0 p-5 sm:p-8 lg:p-10">
           {/* Catalog state */}
           {catalogStatus === "loading" && (
             <div
@@ -406,7 +407,7 @@ function RFQFormContent() {
             <div
               role="status"
               aria-live="polite"
-              className="mb-8 rounded-xl border border-emerald-200 bg-emerald-50 p-6"
+              data-gr-banner="true" className="mb-8 rounded-md border border-emerald-200 bg-white p-6"
             >
               <h3 className="text-lg font-bold text-emerald-900"><T k="Inquiry received" /></h3>
 
@@ -468,7 +469,7 @@ function RFQFormContent() {
             <fieldset>
               <legend className="w-full border-b border-slate-200 pb-4 text-lg font-bold text-[#102A43]"><T k="Project Information" /></legend>
 
-              {isListMode && <div className="mt-6 space-y-4"><h2 className="font-semibold text-[#102A43]"><T k="Inquiry list" /></h2>{inquiryItems.length === 0 && <p className="text-sm text-slate-600"><T k="Your inquiry list is empty." /><Link className="text-blue-700" href="/products"><UiText k={"Browse products →"} /></Link></p>}{inquiryItems.map(item => <div key={item.productId} className="grid gap-3 border-b border-slate-200 pb-4"><div className="flex flex-wrap justify-between gap-3"><strong>{item.name} · {item.product}</strong><button type="button" className="text-sm font-semibold text-blue-700" onClick={() => { if (!writeInquiryList(inquiryItems.filter(row => row.productId !== item.productId))) setListError("Unable to save the inquiry list."); }}><T k="Remove" /></button></div>{item.configuration&&<div className="rounded bg-blue-50 p-3 text-sm"><strong>Configuration</strong><p>{(item.configurationSummary??item.configuration.selections.map(s=>`${s.key} × ${s.units}`)).join(", ") || "Standard configuration"}</p><p>{item.configuration.currency}</p></div>}<label className="text-sm"><T k="Quantity" /><input aria-label={`Quantity for ${item.name}`} type="number" min="1" max={MAX_LINE_QUANTITY} step="1" value={item.quantity} onChange={event => { const quantity = Number(event.target.value); if (!writeInquiryList(inquiryItems.map(row => row.productId === item.productId ? { ...row, quantity } : row))) setListError("Enter a whole quantity between 1 and 1000000."); else setListError(""); }} className={inputClass} /></label><label className="text-sm"><T k="Product requirements" /><textarea aria-label={`Requirements for ${item.name}`} maxLength={1000} value={item.requirements} onChange={event => { if (!writeInquiryList(inquiryItems.map(row => row.productId === item.productId ? { ...row, requirements: event.target.value } : row))) setListError("Unable to save the inquiry list."); else setListError(""); }} className={inputClass} /></label>{catalogStatus === "ready" && !catalogProducts.some(product => product.id === item.productId && product.modelCode === item.product) && <p role="alert" className="text-sm text-red-700"><T k="This product is no longer available. Remove it before submitting." /></p>}</div>)}{listError && <p role="alert" className="text-sm text-red-700"><Label value={listError} /></p>}</div>}
+              {isListMode && <div className="mt-6 space-y-4"><h2 className="font-semibold text-[#102A43]"><T k="Inquiry list" /></h2>{inquiryItems.length === 0 && <p className="text-sm text-slate-600"><T k="Your inquiry list is empty." /><Link className="text-blue-700" href="/products"><UiText k={"Browse products →"} /></Link></p>}{inquiryItems.map(item => <div key={item.productId} className="grid gap-3 border-b border-slate-200 pb-4"><div className="flex flex-wrap justify-between gap-3"><strong>{item.name} · {item.product}</strong><button type="button" className="text-sm font-semibold text-blue-700" onClick={() => { if (!writeInquiryList(inquiryItems.filter(row => row.productId !== item.productId))) setListError("Unable to save the inquiry list."); }}><T k="Remove" /></button></div>{item.configuration&&<div className="rounded bg-blue-50 p-3 text-sm"><strong>{locale === "en" ? "Configuration" : "产品配置"}</strong><p>{(item.configurationSummary??item.configuration.selections.map(s=>`${s.key} × ${s.units}`)).join(", ") || (locale === "en" ? "Standard configuration" : "标准配置")}</p><p>{item.configuration.currency}</p></div>}<label className="text-sm"><T k="Quantity" /><input aria-label={`Quantity for ${item.name}`} type="number" min="1" max={MAX_LINE_QUANTITY} step="1" value={item.quantity} onChange={event => { const quantity = Number(event.target.value); if (!writeInquiryList(inquiryItems.map(row => row.productId === item.productId ? { ...row, quantity } : row))) setListError("Enter a whole quantity between 1 and 1000000."); else setListError(""); }} className={inputClass} /></label><label className="text-sm"><T k="Product requirements" /><textarea aria-label={`Requirements for ${item.name}`} maxLength={1000} value={item.requirements} onChange={event => { if (!writeInquiryList(inquiryItems.map(row => row.productId === item.productId ? { ...row, requirements: event.target.value } : row))) setListError("Unable to save the inquiry list."); else setListError(""); }} className={inputClass} /></label>{catalogStatus === "ready" && !catalogProducts.some(product => product.id === item.productId && product.modelCode === item.product) && <p role="alert" className="text-sm text-red-700"><T k="This product is no longer available. Remove it before submitting." /></p>}</div>)}{listError && <p role="alert" className="text-sm text-red-700"><Label value={listError} /></p>}</div>}
               <div className="mt-6 grid gap-6 sm:grid-cols-2">
                 {!isListMode && <div className="min-w-0">
                   <label
@@ -721,7 +722,8 @@ function RFQFormContent() {
                   catalogStatus === "loading" || (isListMode ? !inquiryItems.length || catalogStatus !== "ready" || inquiryItems.some(item => !catalogProducts.some(product => product.id === item.productId && product.modelCode === item.product)) : !selection) || isSubmitting ||
                   submitStatus?.type === "success"
                 }
-                className="inline-flex w-full items-center justify-center rounded-xl bg-blue-600 px-8 py-4 text-sm font-bold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
+                data-gr-primary="true" aria-busy={isSubmitting}
+                className="inline-flex w-full items-center justify-center rounded-md bg-blue-600 px-4 py-2 text-sm font-bold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
               >
                 {!accepting ? t("Online inquiries unavailable", locale) : isSubmitting
                   ? t("Submitting…", locale)

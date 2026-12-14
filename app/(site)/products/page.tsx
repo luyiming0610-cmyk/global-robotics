@@ -127,10 +127,8 @@ async function CatalogContent({
   const { products, total, page, pageCount, categoryCounts, allCount } = await searchCatalog({ query: q, category, preview, page: requestedPage, sort, filters });
 
   return (
-    <main className="min-h-screen bg-[#F5F8FC]">
-      <header className="border-b border-slate-200 bg-white">
-        <h1 className="mx-auto max-w-7xl px-5 py-9 text-4xl font-bold text-[#102A43] sm:px-6"><T k="Product Catalog" /></h1>
-      </header>
+    <main className="gr-catalog min-h-screen bg-[#F5F8FC]">
+      <header className="gr-catalog-heading"><div className="gr-container"><span className="text-xs font-semibold uppercase tracking-widest text-blue-200">Global Robotics</span><h1><T k="Product Catalog" /></h1><p><T k="Browse product specifications" /> · <T k="Product Selection" /></p></div></header>
 
       <section className="mx-auto max-w-7xl px-5 py-10 sm:px-6 lg:py-14">
         {!preview && <Link href="/product-selection" className="mb-6 inline-block font-semibold text-blue-700 hover:text-blue-900"><UiText k={"Find products by requirements →"} /></Link>}
@@ -158,7 +156,7 @@ async function CatalogContent({
         <div className="grid gap-8 lg:grid-cols-[245px_minmax(0,1fr)]">
 
           <aside className="self-start lg:sticky lg:top-28">
-            <div className="rounded-2xl border border-slate-200 bg-white p-5">
+            <div className="gr-card p-5">
               <div className="flex items-center justify-between">
                 <h2 className="text-sm font-bold uppercase tracking-wider text-[#102A43]">
                   <UiText k={"Categories"} />
@@ -342,7 +340,7 @@ async function CatalogContent({
                   return (
                     <article
                       key={product.id}
-                      className="group flex min-w-0 flex-col border-b border-slate-200 bg-white transition-colors hover:border-blue-500"
+                      className="gr-product-card group flex min-w-0 flex-col"
                     >
                       <Link href={detailUrl} aria-label={`View ${product.name}`}>
                       <ProductArtwork

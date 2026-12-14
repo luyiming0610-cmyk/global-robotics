@@ -53,3 +53,29 @@ next-env.d.ts
 
 # Local test and visual acceptance artifacts
 /artifacts/
+
+# P25 release boundary — retain source SQL migrations
+.env
+.env.*
+!.env.example
+!.env.*.example
+node_modules/
+.next/
+.turbo/
+coverage/
+playwright-report/
+test-results/
+*.log
+*.dump
+*.backup
+*.bak
+*.tar.gz
+*.pem
+*.key
+*.p12
+*.pfx
+pg_dump*.sql
+*-backup.sql
+*-dump.sql
+storage-private/
+Global-Robotics-P24-preview-*/

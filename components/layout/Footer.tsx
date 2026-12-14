@@ -5,7 +5,7 @@ import { T, type TranslationKey } from "@/components/i18n/LanguageProvider";
 
 export default function Footer() {
   return (
-    <footer className="border-t border-slate-200 bg-white text-slate-700">
+    <footer data-gr-footer="public" className="border-t border-slate-200 bg-white text-slate-700">
       <div className="mx-auto max-w-[var(--container-width)] px-5 pb-8 pt-16 sm:px-8 lg:px-10">
 
         {/* Main Footer */}

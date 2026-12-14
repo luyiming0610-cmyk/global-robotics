@@ -248,21 +248,22 @@ async function SelectionContent(props: Props) {
         take: 40,
       })
     : [];
-  const field = "mt-2 w-full rounded border border-slate-300 bg-white px-3 py-2";
-  const unitSelect = "mt-2 rounded border border-slate-300 bg-white px-2 py-2 text-sm";
+  const field = "mt-2 block min-w-0 w-full max-w-full rounded-md border border-slate-300 bg-white px-3 py-2";
+  const metricField = `${field} flex-1 basis-0`;
+  const unitSelect = "mt-2 min-w-0 max-w-[40%] shrink-0 rounded-md border border-slate-300 bg-white px-2 py-2 text-sm";
 
   return (
-    <main className="mx-auto min-h-[70vh] max-w-6xl px-5 py-12 sm:px-8">
+    <main className="gr-selection mx-auto w-full min-w-0 min-h-[70vh] max-w-7xl px-5 py-16 sm:px-8">
       <h1 className="text-3xl font-semibold"><T k="Product Selection" /></h1>
       <p className="mt-3 text-sm text-slate-600"><T k="Results use recorded specifications and require engineering verification." /></p>
-      <form method="get" className="mt-8 space-y-6">
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="text-sm font-medium">
+      <form method="get" className="mt-8 min-w-0 space-y-6">
+        <div className="gr-selection-grid grid min-w-0 gap-6 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="min-w-0 text-sm font-medium">
             <label htmlFor="sel-payload"><T k="Minimum payload" /></label>
-            <div className="flex gap-2">
+            <div className="gr-selection-metric flex min-w-0 gap-2">
               <input
                 id="sel-payload"
-                className={field}
+                className={metricField}
                 name="payload"
                 type="number"
                 min="0.001"
@@ -283,12 +284,12 @@ async function SelectionContent(props: Props) {
             </div>
           </div>
 
-          <div className="text-sm font-medium">
+          <div className="min-w-0 text-sm font-medium">
             <label htmlFor="sel-reach"><T k="Minimum reach" /></label>
-            <div className="flex gap-2">
+            <div className="gr-selection-metric flex min-w-0 gap-2">
               <input
                 id="sel-reach"
-                className={field}
+                className={metricField}
                 name="reach"
                 type="number"
                 min="0.001"
@@ -309,12 +310,12 @@ async function SelectionContent(props: Props) {
             </div>
           </div>
 
-          <div className="text-sm font-medium">
+          <div className="min-w-0 text-sm font-medium">
             <label htmlFor="sel-repeat"><T k="Maximum repeatability" /></label>
-            <div className="flex gap-2">
+            <div className="gr-selection-metric flex min-w-0 gap-2">
               <input
                 id="sel-repeat"
-                className={field}
+                className={metricField}
                 name="repeatability"
                 type="number"
                 min="0.001"
@@ -335,24 +336,24 @@ async function SelectionContent(props: Props) {
             </div>
           </div>
 
-          <label className="text-sm font-medium">
+          <label className="min-w-0 text-sm font-medium">
             <UiText k={"Application"} />
             <input className={field} name="application" maxLength={100} defaultValue={first(params.application)} />
           </label>
         </div>
 
-        <fieldset className="rounded-xl border border-slate-200 bg-white p-4">
+        <fieldset className="min-w-0 rounded-md border border-slate-200 bg-white p-6">
           <legend className="px-2 text-sm font-semibold text-slate-900"><UiText k={"Categories (optional multi-select)"} /></legend>
           <div className="mt-2 flex flex-wrap gap-4">
             {PRODUCT_CATEGORIES.map(item => (
-              <label key={item.slug} className="inline-flex items-center gap-2 text-sm">
+              <label key={item.slug} className="inline-flex min-w-0 max-w-full items-center gap-2 text-sm">
                 <input
                   type="checkbox"
                   name="category"
                   value={item.slug}
                   defaultChecked={categories.includes(item.slug)}
                 />
-                <span>{item.label}</span>
+                <span className="min-w-0 break-words">{item.label}</span>
               </label>
             ))}
           </div>
@@ -363,7 +364,7 @@ async function SelectionContent(props: Props) {
         </fieldset>
 
         {definitions.length > 0 && (
-          <div className="grid gap-4 rounded-xl border border-slate-200 bg-slate-50 p-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid min-w-0 gap-6 rounded-md border border-slate-200 bg-slate-50 p-6 sm:grid-cols-2 lg:grid-cols-3">
             {definitions.map(def => {
               const options = Array.isArray(def.options)
                 ? def.options.filter((item): item is string => typeof item === "string")
@@ -373,7 +374,7 @@ async function SelectionContent(props: Props) {
                 : [];
               const catLabel = PRODUCT_CATEGORIES.find(c => c.slug === def.category)?.label ?? def.category;
               return def.kind === "NUMBER" ? (
-                <div key={def.id} className="space-y-2 rounded border bg-white p-3">
+                <div key={def.id} className="min-w-0 space-y-2 rounded-md border bg-white p-4">
                   <p className="text-xs font-semibold text-blue-700">{catLabel}</p>
                   <label className="block text-sm font-medium">
                     {def.label} <UiText k={"minimum"} /> {def.standardUnit && `(${def.standardUnit})`}
@@ -411,7 +412,7 @@ async function SelectionContent(props: Props) {
                   )}
                 </div>
               ) : (
-                <label key={def.id} className="block rounded border bg-white p-3 text-sm font-medium">
+                <label key={def.id} className="block min-w-0 rounded-md border bg-white p-4 text-sm font-medium">
                   <span className="mb-1 block text-xs font-semibold text-blue-700">{catLabel}</span>
                   {def.label}
                   {def.kind === "ENUM" || def.kind === "BOOLEAN" ? (
@@ -435,7 +436,7 @@ async function SelectionContent(props: Props) {
           </div>
         )}
 
-        <button className="rounded bg-blue-700 px-6 py-3 text-sm font-semibold text-white hover:bg-blue-800"><T k="Find products" /></button>
+        <button className="gr-button gr-button-primary" data-gr-primary="true"><T k="Find products" /></button>
       </form>
       <Suspense fallback={<p role="status" className="mt-8"><UiText k={"Loading products…"} /></p>}>
         <Results searchParams={props.searchParams} />

@@ -1,0 +1,15 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createRequire } from "node:module";
+const require=createRequire(import.meta.url);
+const {optionAvailability}=require("../lib/cpq-option-ui.ts");
+const {validateCpqConfiguration}=require("../lib/cpq-configuration.ts");
+const def={id:"00000000-0000-4000-8000-000000000001",version:1,minQuantity:1,maxQuantity:10,groups:[{key:"controller",label:"Controller",minSelections:1,maxSelections:1},{key:"accessories",label:"Accessories",minSelections:0,maxSelections:3}],options:[{key:"basic",groupKey:"controller",label:"Basic",minUnits:1,maxUnits:1},{key:"advanced",groupKey:"controller",label:"Advanced",minUnits:1,maxUnits:1},{key:"network",groupKey:"accessories",label:"Network",minUnits:1,maxUnits:1},{key:"sensor",groupKey:"accessories",label:"Sensor",minUnits:1,maxUnits:1}],rules:[{kind:"REQUIRES",sourceKey:"network",targetKey:"advanced"},{kind:"EXCLUDES",sourceKey:"network",targetKey:"sensor"}]};
+const selected=key=>({key,units:1});
+test("required group does not disable its available first option",()=>assert.deepEqual(optionAvailability(def,[],"basic",1).reasons,[]));
+test("missing prerequisite explains real rule and offers valid bundle",()=>{const a=optionAvailability(def,[],"network",1);assert.equal(a.reasons[0].code,"REQUIRES");assert.deepEqual(a.bundle,[selected("network"),selected("advanced")]);assert.deepEqual(validateCpqConfiguration(def,a.bundle,1),[]);});
+test("bundle cannot exceed group maximum",()=>assert.equal(optionAvailability(def,[selected("basic")],"network",1).bundle,null));
+test("exclusion works in both selection directions",()=>{assert.ok(optionAvailability(def,[selected("advanced"),selected("sensor")],"network",1).reasons.some(i=>i.code==="EXCLUDES"));assert.ok(optionAvailability(def,[selected("advanced"),selected("network")],"sensor",1).reasons.some(i=>i.code==="EXCLUDES"));});
+test("existing chosen option remains removable",()=>assert.deepEqual(optionAvailability(def,[selected("network")],"network",1),{reasons:[],bundle:null}));
+test("quantity validation does not deadlock option selection",()=>assert.deepEqual(optionAvailability(def,[],"advanced",0).reasons,[]));
+test("reciprocal valid dependency can be selected as a bundle",()=>{const reciprocal={...def,rules:[{kind:"REQUIRES",sourceKey:"advanced",targetKey:"network"},{kind:"REQUIRES",sourceKey:"network",targetKey:"advanced"}]};const a=optionAvailability(reciprocal,[],"advanced",1);assert.deepEqual(validateCpqConfiguration(reciprocal,a.bundle,1),[]);});

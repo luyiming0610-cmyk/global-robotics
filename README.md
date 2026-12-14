@@ -1,268 +1,110 @@
-# GLOBAL ROBOTICS
+# Global Robotics | ForgeCPQ
 
-[![Release](https://img.shields.io/badge/release-v1.0.0-blue)](https://github.com/luyiming0610-cmyk/global-robotics/releases/tag/v1.0.0)
-[![CI](https://github.com/luyiming0610-cmyk/global-robotics/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/luyiming0610-cmyk/global-robotics/actions/workflows/checks.yml)
-![Tests](https://img.shields.io/badge/V1.0.0_tests-131%2F131-brightgreen)
-![Next.js](https://img.shields.io/badge/Next.js-16-black)
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-336791)
+[English](README.md) | [简体中文](README.zh-CN.md)
 
-### End-to-End B2B Industrial Commerce & Sales Management Platform
+**End-to-end industrial B2B commerce and rule-based Configure, Price & Quote (CPQ).**
 
-An independently developed full-stack enterprise application connecting
-industrial product discovery, customer acquisition, quotation governance,
-order fulfillment and data-driven business operations.
-**Next.js 16 / React / TypeScript / PostgreSQL / Prisma / Docker**
-[Product Showcase](#product-showcase) |
-[Architecture](#system-architecture) |
-[Engineering](#engineering-highlights) |
-[Documentation](#documentation) |
-[Release](https://github.com/luyiming0610-cmyk/global-robotics/releases/tag/v1.0.0)
+A full-stack application for evaluating industrial equipment export workflows, from engineering selection and configuration to RFQ, independent approval, buyer acceptance and sales-order fulfillment. It replaces disconnected spreadsheet quoting with versioned, server-validated commercial records.
 
-![Global Robotics project cover](docs/project-cover.png)
+[Architecture](docs/ARCHITECTURE.md) · [Benchmarks](docs/BENCHMARKS.md) · [Local evaluation & deployment](docs/DEPLOYMENT.md) · [License](LICENSE)
 
-> **Release V1.0.0** - Tested, self-hostable software.
-> All customer records, product specifications, prices and business metrics
-> shown in the screenshots are synthetic demonstration data.
-> Product artwork is illustrative concept visualization.
+## Product walkthrough
 
-## Project Overview
+The screenshots show isolated synthetic evaluation fixtures, not real customers, manufacturer certifications, or a live public storefront.
 
-Global Robotics addresses the operational gap between a traditional
-industrial product website and an internal sales management system.
-Industrial procurement often requires technical product selection,
-multi-item inquiries, commercial negotiations, independent approval,
-quotation delivery and long-running customer follow-up.
-Instead of treating these activities as disconnected tools, Global Robotics
-connects them through a shared relational database and structured
-business workflows.
-
-### Design objectives
-
-- Provide a bilingual industrial product discovery and RFQ experience.
-- Connect customer inquiries directly to internal sales operations.
-- Preserve quotation history and enforce independent approval.
-- Protect customer-facing commercial documents and decisions.
-- Maintain traceable order fulfillment and operational records.
-- Convert business activity into actionable analytics and forecasts.
-- Support reproducible, self-hosted deployment.
-
-## Release at a Glance
-
-| Engineering metric | Verified result |
+| Storefront | Product catalog |
 | --- | --- |
-| Automated regression tests | **131 passed / 0 failed / 0 skipped** |
-| Production page generation | **70/70** |
-| Database migrations | **34** |
-| HTTPS RFQ-to-delivery acceptance | Passed |
-| Buyer rejection and sequential replay protection | Passed |
-| Concurrent decisions and transaction rollback regression | Passed |
-| Encrypted backup and restore drill | Passed |
+| ![Industrial storefront](./public/demo-assets/home-1440.png) | ![Five synthetic catalog products](./public/demo-assets/catalog-1440.png) |
+| **Rule-validated CPQ** | **Operations workspace** |
+| ![CPQ configuration and indicative price](./public/demo-assets/cpq-1440.png) | ![Operations dashboard](./public/demo-assets/admin-1440.png) |
 
-See [release evidence and limitations](RELEASE_NOTES.md).
+## Core capabilities
 
-## Product Showcase
+- **Industrial product discovery:** searchable technical specifications, category filters, comparison, rule-based product selection and an inquiry list.
+- **CPQ engine:** required groups, dependencies, exclusions, quantity ranges, tiered and customer-specific pricing; exact-cent arithmetic, explicit currency and freight/tax policies. Public estimates are not binding quotations.
+- **Commercial integrity:** immutable versioned pricing snapshots with SHA-256 fingerprints, independent requester/reviewer approval, audited manual overrides, expiring/revocable buyer links and PDF generation.
+- **Business operations:** idempotent multi-line RFQs, scoped CRM, lead follow-up, orders, analytics, forecasting and consent-based attribution.
+- **Operational reliability:** PostgreSQL-backed scheduler leases and fencing, bounded retries, transactional notification outbox, backup/restore and role-scoped audit records.
+- **Industrial interface:** responsive storefront and admin workspace, English-first UI and Simplified Chinese interface labels. Stored product descriptions may remain in their original language.
 
-### 01. Industrial Storefront
-
-![Global Robotics storefront](docs/showcase/01-homepage.png)
-
-Product discovery across five industrial categories, structured catalog
-filters, comparison, technical product information and inquiry collection.
-
-| Searchable product catalog | Technical product detail |
-| --- | --- |
-| ![Product catalog](docs/showcase/02-product-catalog.png) | ![Product details](docs/showcase/03-product-detail.png) |
-
-### 02. Enterprise Operations Workspace
-
-A centralized administration workspace connects products, customer
-relationships, sales operations, analytics and marketing.
-
-![Operations Dashboard](docs/showcase/05-dashboard.png)
-
-| CRM and customer ownership | Sales order lifecycle |
-| --- | --- |
-| ![Customer management](docs/showcase/06-crm.png) | ![Sales orders](docs/showcase/10-orders.png) |
-
-### 03. Quotation Governance
-
-Commercial quotation drafts, reviewed snapshots, version history and
-independent approval are separate stages of the sales workflow.
-
-| Commercial quotation editor | Independent reviewer workspace |
-| --- | --- |
-| ![Quotation workspace](docs/showcase/07-quotation.png) | ![Independent approval](docs/showcase/08-approval.png) |
-
-After internal approval, a protected customer delivery workflow supports
-PDF downloads and one-time confirmation for buyer feedback.
-[View the customer quotation](docs/showcase/09-customer-quotation.png)
-
-### 04. Business Intelligence & Forecasting
-
-Analytics are computed from relational business records rather than
-hard-coded dashboard values.
-The system supports RFQ and order trends, quotation conversion,
-market distribution, product demand, order status and spreadsheet exports.
-
-![Business forecasting](docs/showcase/13-forecast.png)
-
-The forecasting engine evaluates four statistical models using rolling
-backtesting and reports MAE and RMSE. It supports 7, 14 and 30-day horizons
-and up to 180 completed UTC days of historical activity.
-[View the full analytics dashboard](docs/showcase/11-analytics.png)
-
-### 05. Digital Marketing Operations
-
-Campaign management, UTM links, consent-based traffic attribution,
-SEO inventory and content management connect marketing activity
-with business conversion analysis.
-[View campaign management](docs/showcase/12-marketing.png)
-[Explore all 13 application screenshots](docs/SHOWCASE.md)
-
-## End-to-End Business Workflow
+## Architecture
 
 ```mermaid
-flowchart TD
-    A[Industrial Product Discovery] --> B[RFQ Submission]
-    B --> C[Customer and Contact Records]
-    C --> D[Quotation Draft]
-    D --> E[Reviewed Version Snapshot]
-    E --> F[Independent Approval]
-    F -->|Rejected| D
-    F -->|Approved| G[Protected Customer Delivery]
-    G --> H[PDF and Buyer Feedback]
-    H -->|Declined| I[Record Decision]
-    H -->|Accepted| J[Confirm Sales Order]
-    J --> K[Shipment]
-    K --> L[Delivery]
-    C --> M[Business Analytics]
-    L --> M
-    M --> N[Forecasting]
+flowchart LR
+  Buyer[Buyer storefront] --> Web[Next.js App Router]
+  Staff[Authorized staff] --> Web
+  Web --> Auth[Authentication and permissions]
+  Web --> CPQ[CPQ validation and pricing]
+  Web --> RFQ[RFQ and CRM]
+  RFQ --> Quote[Versioned quotation and approval]
+  CPQ --> Quote
+  Quote --> Order[Buyer acceptance and orders]
+  Auth --> DB[(PostgreSQL via Prisma)]
+  CPQ --> DB
+  RFQ --> DB
+  Quote --> DB
+  Order --> DB
+  Worker[Lease-fenced scheduler and outbox] <--> DB
+  BI[Analytics and reports] --> DB
 ```
-
-The approval requester and reviewer are separated.
-Approval applies to a specific quotation version, and customer feedback
-is protected against repeated confirmation-code use.
-
-## System Architecture
 
 ```mermaid
-flowchart TB
-    subgraph Presentation
-        Store[Public Storefront]
-        Admin[Admin Workspace]
-        Buyer[Customer Quotation Portal]
-    end
-    Proxy[Caddy HTTPS Reverse Proxy]
-    App[Next.js App Router]
-    API[HTTP APIs and Server Actions]
-    Auth[Better Auth and Permission Checks]
-    Service[Business Rules and Workflows]
-    ORM[Prisma ORM]
-    DB[(PostgreSQL 17)]
-    Media[Private Media Storage]
-    PDF[Sandboxed Chromium PDF]
-    AI[Configured LLM API]
-    Worker[Attribution Worker]
-    Scheduler[Operations Scheduler]
-    Backup[Encrypted Backup and Restore]
-    Store --> Proxy
-    Admin --> Proxy
-    Buyer --> Proxy
-    Proxy --> App
-    App --> API
-    API --> Auth
-    API --> Service
-    Service --> ORM
-    ORM --> DB
-    Service --> Media
-    Service --> PDF
-    Service --> AI
-    Worker --> DB
-    Scheduler --> DB
-    Scheduler --> Backup
+flowchart LR
+  A[Select product] --> B[Validate configuration]
+  B --> C[Submit RFQ]
+  C --> D[Price and freeze revision]
+  D --> E[Independent approval]
+  E --> F[Buyer PDF and acceptance]
+  F --> G[Sales order and delivery]
+  E -->|Revision required| D
 ```
 
-The application uses an integrated full-stack architecture.
-A shared database maintains business relationships and transactional
-consistency across public and administrative modules.
+**Stack:** Next.js App Router, React, TypeScript, Tailwind CSS, Radix UI, PostgreSQL 17, Prisma, Better Auth, Docker and Node.js test runner with Chromium integration checks. See [architecture details](docs/ARCHITECTURE.md).
 
-## Engineering Highlights
+## Verified engineering results
 
-| Engineering area | Implementation |
-| --- | --- |
-| Idempotent RFQ | Submission keys and payload consistency validation |
-| Relational CRM | Companies, contacts, inquiries and scoped access |
-| Quotation versions | Stored commercial snapshots and version-specific approval |
-| Separation of duties | Distinct approval requester and reviewer roles |
-| Customer security | Protected links, expiry and one-time confirmation |
-| Concurrency | Transactional feedback and duplicate decision protection |
-| Order integrity | Orders reference a specific approved quotation revision |
-| Analytics | Database aggregation, UTC time boundaries and CSV/XLSX exports |
-| Forecasting | Statistical model comparison and rolling backtesting |
-| AI assistance | Configurable LLM-backed public product assistance |
-| Privacy | Consent-aware traffic collection and withdrawal |
-| Reliability | Health checks, worker heartbeats, backups and restore drills |
+P24 local production Docker baseline (1,001 synthetic products, 1,000 RFQs, 500 orders; 12 HTTP samples per scenario):
 
-## Technology Stack
+| Operation | P95 / 1 concurrency | P95 / 4 concurrency |
+| --- | ---: | ---: |
+| Catalog page | 14.3 ms | 50.1 ms |
+| Catalog search | 8.8 ms | 17.7 ms |
+| CPQ definition | 12.4 ms | 68.6 ms |
+| Public CPQ price | 23.6 ms | 43.7 ms |
+| Analytics service | 47.9 ms | Not measured |
 
-| Layer | Technology |
-| --- | --- |
-| Frontend | Next.js App Router, React, TypeScript, Tailwind CSS |
-| Backend | Next.js Server Actions and HTTP APIs |
-| Database | PostgreSQL 17 |
-| ORM | Prisma |
-| Authentication | Better Auth |
-| PDF | Sandboxed Chromium |
-| Testing | Node.js test runner, Playwright, isolated PostgreSQL |
-| Deployment | Docker Compose and Caddy |
-| Automation | Background workers, scheduler and GitHub Actions |
-| AI | Separately configured LLM API |
+P26–P28 local engineering candidate, 2026-12-14: **363/363 regression tests across 20 files**, full lint and TypeScript checks, **40 database migrations**, successful production build (75/75 prerender generation steps), isolated demo login and CPQ validation. Eighteen local browser observations across six pages and three widths produced LCP 120–440 ms with zero recorded runtime/resource issues. The product page CLS exceeded 0.1 in two original samples; the final follow-up is documented in [Benchmarks](docs/BENCHMARKS.md).
 
-## Quick Start
+These are controlled local laboratory results, not public network measurements, customer traffic, an uptime guarantee or a GitHub CI run. The security and owner approval gates are separate from the engineering candidate.
 
-Prerequisites: Node.js 24, PostgreSQL 17 and npm.
+## Quick start (authorized source checkout)
 
-```bash
-git clone https://github.com/luyiming0610-cmyk/global-robotics.git
-cd global-robotics
+Prerequisites: Node.js 26.x, npm, Docker Desktop or Docker Engine, and a local Chrome/Edge for optional browser verification. From the source directory:
+
+```sh
 npm ci
-npx prisma generate
+docker pull postgres:17-bookworm
+node --require tsx/cjs scripts/demo-local.mjs
 ```
 
-Configure a dedicated local database and authentication secret using
-`.env.example`. Follow the development guide before applying migrations.
-For a new empty development database:
+Visit `http://127.0.0.1:3010/products` or `/admin/login`. The launcher creates an invocation-owned PostgreSQL instance, applies migrations and seeds five synthetic products and temporary requester/reviewer accounts. Credentials are printed locally. Ctrl+C stops the demo and cleans up its owned resources. It does not read the existing business database or send external email. Do not publish the temporary credentials. No Redis service is required.
 
-```bash
-npx prisma migrate deploy
-npm run dev
+## Repository structure
+
+```text
+app/             Storefront, admin, API routes
+components/      UI, localization, product and admin components
+lib/             Domain rules, permissions, pricing and scheduling
+prisma/          Schema, migrations and isolated demo seed
+scripts/         Local demo, verification and release checks
+tests/           Unit, integration and browser regression tests
+docs/            Architecture, benchmarks and deployment guidance
+public/demo-assets/  Synthetic visuals and evaluation screenshots
+.github/workflows/   CI configuration
 ```
 
-Administrator accounts must be provisioned separately.
-Public administrator registration is disabled.
+## Commercial evaluation and private deployment
 
-## Documentation
+Original project code is available only under the [Commercial Evaluation License](LICENSE). Non-commercial personal evaluation and interview review are permitted under its terms; commercial deployment, resale and hosted services require separate written permission. Third-party dependencies retain their respective licenses. Contact: the copyright holder via the repository owner’s published contact channel (commercial email not yet supplied).
 
-| Document | Description |
-| --- | --- |
-| [Product Showcase](docs/SHOWCASE.md) | Complete visual application walkthrough |
-| [Architecture](docs/ARCHITECTURE.md) | System components and relational data model |
-| [Business Workflow](docs/BUSINESS_WORKFLOW.md) | RFQ, quotation, approval and order lifecycle |
-| [Engineering](docs/ENGINEERING.md) | Technical implementation and reliability |
-| [Development](DEVELOPMENT.md) | Installation, testing and configuration |
-| [Production](deploy/PRODUCTION.md) | Linux deployment procedure |
-| [Operations](deploy/OPERATIONS.md) | Backup, restore and operational procedures |
-| [Release Notes](RELEASE_NOTES.md) | V1.0.0 acceptance and limitations |
-
-## Project Status
-
-V1.0.0 has completed local regression and isolated production-candidate
-acceptance. Public deployment, live commercial operation and external
-penetration testing are not claimed.
-Real email delivery and external AI services require separate
-configuration and validation.
-A future direction is extracting reusable enterprise application
-capabilities from the B2B implementation, including authorization,
-business workflows, data access and configurable AI integration.
-This future framework is not part of the current V1.0.0 release.
+The local candidate is not yet a publicly deployed service. No live demo URL, video, commercial customer result, certification or green remote CI badge is asserted. Full source and deployment material should remain private unless the copyright holder explicitly approves disclosure.

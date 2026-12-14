@@ -13,7 +13,6 @@ import { companyScope } from "@/lib/company-scope";
 import { requirePermission } from "@/lib/require-admin";
 import { hasAdminPermission } from "@/lib/admin-permissions";
 import { formatRfqReference } from "@/lib/rfq-reference";
-import SignOutButton from "@/components/admin/SignOutButton";
 
 export const metadata: Metadata = {
   title: "Admin Dashboard",
@@ -38,6 +37,7 @@ const BUSINESS_TIME_ZONE = "Asia/Shanghai";
 
 const modules = [
   {code:"CPQ",title:"Configure, Price & Quote",href:"/admin/cpq",color:"bg-blue-50 text-blue-700"},
+  {code:"QT",title:"Quotations",href:"/admin/inquiries?view=quotations",color:"bg-blue-50 text-blue-700"},
   {
     code: "CRM",
     title: "Customers",
@@ -265,21 +265,25 @@ async function DashboardContent() {
   const inquiryStatistics = [
     {
       label: "Total Inquiries",
+      href: "/admin/inquiries",
       value: totalInquiries,
       color: "text-[#102A43]",
     },
     {
       label: "New Inquiries",
+      href: "/admin/inquiries?status=NEW",
       value: newInquiries,
       color: "text-blue-700",
     },
     {
       label: "Under Review",
+      href: "/admin/inquiries?status=REVIEWING",
       value: reviewingInquiries,
       color: "text-amber-700",
     },
     {
       label: "Quoted",
+      href: "/admin/inquiries?status=QUOTED",
       value: quotedInquiries,
       color: "text-emerald-700",
     },
@@ -360,7 +364,7 @@ async function DashboardContent() {
             <h1 className="text-3xl font-bold tracking-tight text-[#102A43] sm:text-4xl"><T k="Operations Dashboard" /></h1>
           </div>
 
-          <SignOutButton />
+          <span className="gr-role-badge"><span className="gr-status-dot" aria-hidden="true" /><Label value={String(session.user.role ?? "user")} /></span>
         </header>
 
         {/* Statistics */}
@@ -369,12 +373,13 @@ async function DashboardContent() {
           className="mt-7 grid grid-cols-2 gap-4 lg:grid-cols-4"
         >
           {inquiryStatistics.map((stat) => (
-            <div
+            <Link
+              href={stat.href}
               key={stat.label}
-              className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition hover:shadow-md sm:p-6"
+              className="rounded-xl border border-slate-200 bg-white p-5 transition-colors hover:border-blue-700 sm:p-6"
             >
               <p className="text-sm font-medium text-slate-500">
-                {stat.label}
+                <Label value={stat.label} />
               </p>
 
               <p
@@ -382,7 +387,7 @@ async function DashboardContent() {
               >
                 {stat.value}
               </p>
-            </div>
+            </Link>
           ))}
         </FinalUiElement>
 
@@ -396,16 +401,16 @@ async function DashboardContent() {
             aria-label="Admin modules"
             className="grid auto-rows-fr grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
           >
-            {modules.filter((module) => hasAdminPermission(session.user.role, module.code === "CPQ" ? "users.manage" : module.code === "PRD" ? "products.manage" : module.code === "BI" ? "analytics.view" : module.code === "SO" ? "sales.manage" : "crm.manage")).map((module) => (
+            {modules.filter((module) => hasAdminPermission(session.user.role, module.code === "CPQ" ? "users.manage" : module.code === "PRD" ? "products.manage" : module.code === "BI" ? "analytics.view" : (module.code === "SO" || module.code === "QT") ? "sales.manage" : "crm.manage")).map((module) => (
               <Link
                 key={module.code}
                 href={module.href}
-                className="group flex min-h-28 items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-blue-300 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 sm:p-5"
+                className="gr-module-card group flex min-h-28 items-center justify-between gap-3 p-4 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 sm:p-5"
               >
                 <div className="flex min-w-0 items-center gap-3">
-
-                  <span className="text-sm font-bold text-[#102A43] sm:text-base">
-                    {module.title}
+                  <span aria-hidden="true" className="shrink-0 rounded-lg bg-blue-50 px-2.5 py-3 font-mono text-[11px] font-bold text-blue-700">{module.code}</span>
+                  <span className="min-w-0 text-sm font-semibold text-[#102A43] sm:text-base">
+                    <Label value={module.title} />
                   </span>
                 </div>
 
@@ -542,7 +547,7 @@ async function DashboardContent() {
           </div>
 
           {recentInquiries.length === 0 ? (
-            <div className="px-6 py-12 text-center text-sm text-slate-500"><AdminUiText k={"No inquiries yet."} /></div>
+            <div className="gr-empty-state"><span className="gr-overline">RFQ / 00</span><p><AdminUiText k={"No inquiries yet."} /></p><Link href="/admin/inquiries" className="gr-button gr-button-outline mt-3"><AdminUiText k={"RFQs"} /></Link></div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full min-w-[700px] text-left text-sm">

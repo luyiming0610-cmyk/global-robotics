@@ -13,6 +13,80 @@ import { chromium } from "playwright-core";
 import { hashPassword } from "better-auth/crypto";
 import sharp from "sharp";
 import ExcelJS from "exceljs-community";
+import { seedShowcase, showcaseProducts } from "../prisma/seed-demo.mjs";
+
+// Explicit stage budgets: page.evaluate can otherwise wait forever on a lazy image or font.
+async function withinBrowserBudget(label, ms, work, announce = false) {
+  let timer;
+  const start = Date.now();
+  if (announce) console.log("P25 TEST STAGE START:", label);
+  try {
+    const result = await Promise.race([
+      Promise.resolve().then(work),
+      new Promise((_, reject) => { timer = setTimeout(() => reject(new Error(`P25 test stage timeout (${ms} ms): ${label}`)), ms); }),
+    ]);
+    if (announce) console.log("P25 TEST STAGE PASS:", label, `${Date.now()-start} ms`);
+    return result;
+  } finally { clearTimeout(timer); }
+}
+
+async function capturePage(tab, options) {
+  return withinBrowserBudget(`capture ${path.basename(options.path)}`, 30000,
+    () => tab.screenshot({ ...options, timeout: 25000, animations: "disabled" }));
+}
+
+// Only the five known catalogue images are required. Do not wait for unrelated lazy images.
+async function verifyShowcaseImages(tab, rows, width) {
+  const alts = rows.map(row => `${row.name} - ${row.modelCode}`);
+  await withinBrowserBudget(`catalogue ${width}: make five images eager`, 15000, async () => {
+    for (const alt of alts) {
+      const image = tab.locator("main").getByAltText(alt, { exact: true });
+      await image.waitFor({ state: "visible", timeout: 12000 });
+      assert.equal(await image.count(), 1, `one showcase image ${alt}`);
+      await image.evaluate(el => { el.loading = "eager"; }, undefined, { timeout: 10000 });
+    }
+  }, true);
+  try { await withinBrowserBudget(`catalogue ${width}: image readiness`, 25000, async () => {
+    // Scroll the actual five cards into view as well, for lazy-loading and responsive srcset.
+    for (const alt of alts) await tab.locator("main").getByAltText(alt,{exact:true}).scrollIntoViewIfNeeded({timeout:10000});
+    await tab.waitForFunction(expected => expected.every(alt => {
+      const images = [...document.querySelectorAll("main img")].filter(img => img.alt === alt);
+      return images.length === 1 && images[0].complete && images[0].naturalWidth > 0 && images[0].naturalHeight > 0;
+    }), alts, { timeout: 15000 });
+    await tab.evaluate(() => window.scrollTo({ top: 0, left: 0, behavior: "instant" }));
+  }, true); } catch (error) {
+    const state = await withinBrowserBudget("showcase image diagnosis", 3000, () => tab.evaluate(expected => expected.map(alt => {
+      const img = [...document.querySelectorAll("main img")].find(node => node.alt === alt);
+      return img ? { alt, present: true, complete: img.complete, naturalWidth: img.naturalWidth, loading: img.loading } : { alt, present: false };
+    }), alts)).catch(() => "browser not responding");
+    console.error("P25 SHOWCASE IMAGE DIAGNOSTIC", width, JSON.stringify(state));
+    throw error;
+  }
+}
+
+async function verifyPopulatedShowcase(browser, base, rows) {
+  const showcase = await withinBrowserBudget("showcase context", 15000, () => browser.newContext({baseURL:base,viewport:{width:1440,height:900}}));
+  try {
+    const tab = await showcase.newPage();
+    await tab.addInitScript(() => { localStorage.setItem("gr-locale","en"); localStorage.setItem("gr-traffic-consent","no"); });
+    for (const width of [390,768,1440]) {
+      await withinBrowserBudget(`catalogue ${width}: route and five products`, 45000, async () => {
+        await tab.setViewportSize({width,height:900});
+        const response = await tab.goto("/products?q=DEMO-", {waitUntil:"domcontentloaded",timeout:30000});
+        assert.equal(response?.status(),200,`catalogue HTTP ${width}`);
+        for (const row of rows) await tab.getByRole("heading",{name:row.name,exact:true}).waitFor({timeout:15000});
+        const models=await tab.locator('main a[href^="/products/p25-showcase-"]').evaluateAll(links => [...new Set(links.map(link=>link.getAttribute("href")))]);
+        assert.deepEqual(models.sort(),rows.map(row=>`/products/${row.slug}`).sort(),`five showcase destinations ${width}`);
+      }, true);
+      await verifyShowcaseImages(tab,rows,width);
+      await assertNoHorizontalOverflow(tab,`populated catalog ${width}`);
+      if(width===1440){await assertPublicHeaderFits(tab,"populated catalog desktop");await assertCompactMenu(tab,"populated catalog desktop");}
+      if(process.env.P25_CAPTURE_DIR) await capturePage(tab,{path:path.join(process.env.P25_CAPTURE_DIR,`catalog-populated-${width}.png`),fullPage:true});
+      console.log("P25 POPULATED CATALOG PASS:",width,"5 products + 5 loaded images");
+    }
+    console.log("P25 ISOLATED POPULATED SYNTHETIC CATALOG PASS");
+  } finally { await withinBrowserBudget("showcase context close", 15000, () => showcase.close(), true); }
+}
 
 // Assert the complete module inventory and every row, including an incomplete final row.
 function assertWorkspaceLayout(boxes, expectedModules, columns, width) {
@@ -30,8 +104,135 @@ function assertWorkspaceLayout(boxes, expectedModules, columns, width) {
   }
 }
 
+// Measure the actual page after streamed content and local font layout have settled.
+// Keep strict no-overflow assertion and report structural details, never form values.
+async function assertNoHorizontalOverflow(tab, label) {
+  const details = await withinBrowserBudget(`overflow geometry ${label}`, 15000, () => tab.evaluate(async () => {
+    await document.fonts.ready;
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    const width = window.innerWidth;
+    const scrollWidth = document.documentElement.scrollWidth;
+    const offenders = scrollWidth > width ? Array.from(document.querySelectorAll("body *")).flatMap(el => {
+      const box = el.getBoundingClientRect();
+      const style = getComputedStyle(el);
+      if (!box.width || !box.height || style.visibility === "hidden" || style.display === "none" || (box.right <= width + 0.5 && box.left >= -0.5)) return [];
+      return [{ tag: el.tagName, id: el.id, className: (el.getAttribute("class") ?? "").slice(0, 220), left: Math.round(box.left), right: Math.round(box.right), width: Math.round(box.width), position: style.position, minWidth: style.minWidth, overflowX: style.overflowX, parent: el.parentElement?.tagName, parentClass: (el.parentElement?.getAttribute("class") ?? "").slice(0, 180) }];
+    }).sort((a,b) => Math.max(b.right-width,-b.left)-Math.max(a.right-width,-a.left)).slice(0, 16) : [];
+    return { width, scrollWidth, bodyWidth: document.body.scrollWidth, offenders };
+  }));
+  if (details.scrollWidth > details.width) {
+    console.error("P25 OVERFLOW DIAGNOSTIC", label, JSON.stringify(details));
+    if (process.env.P25_CAPTURE_DIR) {
+      const safe = label.replace(/[^a-zA-Z0-9_-]/g, "-");
+      await capturePage(tab,{path:path.join(process.env.P25_CAPTURE_DIR, `overflow-${safe}.png`), fullPage:true}).catch(() => {});
+    }
+  }
+  assert.ok(details.scrollWidth <= details.width, `overflow ${label}: ${details.scrollWidth} > ${details.width}`);
+}
+
+// Check the shared header itself, not merely the document width: no clipped links or actions.
+async function assertPublicHeaderFits(tab, label) {
+  const viewport=tab.viewportSize();
+  assert.ok(viewport, `explicit viewport required ${label}`);
+  await tab.waitForFunction(({width,height})=>innerWidth===width&&innerHeight===height,viewport,{timeout:5000});
+  const result = await withinBrowserBudget(`header geometry ${label}`, 15000, () => tab.evaluate(async () => {
+    await document.fonts.ready;
+    await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+    const header = document.querySelector('header[data-gr-header="public"]');
+    if (!header) return { present: false, errors: [] };
+    const row = header.querySelector('[class~="min-h-20"][class~="max-w-7xl"][class~="sm:flex-nowrap"]');
+    if (!row) return { present: true, errors: ["expected header row missing"] };
+    const actions = row.querySelector(':scope > [class~="sm:shrink-0"][class~="sm:flex-nowrap"]');
+    if (!actions) return { present: true, errors: ["expected header actions missing"] };
+    const bounds = row.getBoundingClientRect();
+    const errors = [];
+    if (bounds.left < -1 || bounds.right > innerWidth + 1 || bounds.width > 1281) errors.push("header container exceeds public width");
+    const nodes = [actions, ...Array.from(row.children), ...row.querySelectorAll('a,button,summary')];
+    for (const el of new Set(nodes)) {
+      const rect = el.getBoundingClientRect(), style = getComputedStyle(el);
+      if (!rect.width || !rect.height || style.visibility === "hidden" || style.display === "none") continue;
+      // Menus/popovers are independently tested; this is the closed, in-flow header.
+      if (el.closest('details:not([open])') && !el.closest('summary')) continue;
+      if (rect.left < bounds.left - 1 || rect.right > bounds.right + 1) errors.push({tag:el.tagName, className:(el.getAttribute('class') ?? '').slice(0,220), left:Math.round(rect.left), right:Math.round(rect.right), rowLeft:Math.round(bounds.left), rowRight:Math.round(bounds.right)});
+    }
+    if (innerWidth >= 1280) {
+      if (bounds.height > 66 || getComputedStyle(row).flexWrap !== "nowrap") errors.push("desktop header is not a single 64px row");
+      const nav=row.querySelector(":scope > .gr-header-compact-nav");
+      const menus=row.querySelectorAll(".gr-header-more summary");
+      const visible=el=>!!el&&el.getBoundingClientRect().width>0&&el.getBoundingClientRect().height>0&&getComputedStyle(el).visibility!=="hidden";
+      if(!visible(nav)||menus.length!==1||!visible(menus[0])) errors.push("More navigation missing or hidden");
+      if(nav&&JSON.stringify([...nav.querySelectorAll(":scope > a")].map(a=>a.getAttribute("href")))!==JSON.stringify(["/products","/solutions","/about"])) errors.push("Compact primary routes differ");
+      if(row.querySelector(":scope > .gr-header-legacy-nav")&&getComputedStyle(row.querySelector(":scope > .gr-header-legacy-nav")).display!=="none") errors.push("Duplicate legacy desktop navigation");
+    } else {
+      if(getComputedStyle(row).flexWrap!=="wrap") errors.push("small header cannot wrap");
+      const nav=row.querySelector(":scope > .gr-header-compact-nav");
+      if(!nav||getComputedStyle(nav).display!=="none") errors.push("desktop navigation visible below breakpoint");
+    }
+    return { present: true, errors };
+  }));
+  if (!result.present || result.errors.length) {
+    console.error("P25 HEADER DIAGNOSTIC",label,JSON.stringify(result));
+    if (process.env.P25_CAPTURE_DIR) {
+      const safe = label.replace(/[^a-zA-Z0-9_-]/g, "-");
+      await capturePage(tab,{path:path.join(process.env.P25_CAPTURE_DIR,`header-${safe}.png`),fullPage:false}).catch(()=>{});
+    }
+  }
+  assert.equal(result.present, true, `public header missing ${label}`);
+  assert.deepEqual(result.errors, [], `public header clipping ${label}`);
+}
+
+// Verify actual accessible navigation rather than accepting a hidden menu marker.
+async function assertCompactMenu(tab,label) {
+  const menu=tab.locator("header[data-gr-header='public'] .gr-header-compact-nav .gr-header-more");
+  const summary=menu.locator("summary");
+  await summary.waitFor({state:"visible"});
+  await tab.locator("header[data-gr-header='public'] .gr-header-compact-nav .gr-header-more[data-gr-menu-ready='true']").waitFor({state:"visible"});
+  assert.equal(await menu.getAttribute("open"),null,`initial closed menu ${label}`);
+  await summary.focus();await summary.press("Enter");
+  const links=menu.locator(".gr-header-more-list a");
+  const destinations=["/product-selection","/showcase","/industries","/resources","/contact"];
+  assert.deepEqual(await links.evaluateAll(nodes=>nodes.map(n=>n.getAttribute("href"))),destinations,`more destinations ${label}`);
+  for(let i=0;i<destinations.length;i++) {
+    await links.nth(i).waitFor({state:"visible"});
+    const bounds=await links.nth(i).boundingBox();
+    assert.ok(bounds&&bounds.x>=0&&bounds.x+bounds.width<=tab.viewportSize().width+1,`more link clipping ${label}`);
+  }
+  await links.first().focus();await links.first().press("Escape");
+  assert.equal(await menu.getAttribute("open"),null,`Escape closes menu ${label}`);
+  assert.equal(await summary.evaluate(el=>document.activeElement===el),true,`focus returns ${label}`);
+}
+
+// Verify the live consent region, including Tailwind's independent transforms.
+async function assertConsentPlacement(tab, panel, label) {
+  const expectedViewport = tab.viewportSize();
+  assert.ok(expectedViewport, `explicit viewport required ${label}`);
+  await tab.waitForFunction(({width,height}) => innerWidth === width && innerHeight === height, expectedViewport, {timeout:5000});
+  const result = await withinBrowserBudget(`consent geometry ${label}`, 15000, () => panel.evaluate(async el => {
+    await document.fonts.ready;
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    const box = el.getBoundingClientRect(), style = getComputedStyle(el);
+    // Chromium may serialize an identity transform as a matrix rather than "none".
+    const identityTransform = style.transform === "none" || new DOMMatrixReadOnly(style.transform).isIdentity;
+    const ancestors = [];
+    for (let node = el; node && ancestors.length < 8; node = node.parentElement) {
+      const s = getComputedStyle(node), b = node.getBoundingClientRect();
+      ancestors.push({tag:node.tagName, className:(node.getAttribute("class") ?? "").slice(0,240), position:s.position, transform:s.transform, translate:s.translate, rotate:s.rotate, scale:s.scale, contain:s.contain, filter:s.filter, left:b.left, right:b.right, top:b.top, bottom:b.bottom});
+    }
+    return {x:box.x,y:box.y,width:box.width,height:box.height,right:box.right,bottom:box.bottom,viewportWidth:innerWidth,viewportHeight:innerHeight,stableClass:el.classList.contains("gr-consent-panel"),position:style.position,translate:style.translate,transform:style.transform,identityTransform,rotate:style.rotate,scale:style.scale,ancestors};
+  }));
+  const {viewportWidth:w,viewportHeight:h,x,y,right,bottom,width,height}=result;
+  const expectedBottom = w < 640 ? 16 : 76;
+  const valid = result.stableClass === true && w === expectedViewport.width && h === expectedViewport.height && result.position === "fixed" && result.translate === "none" && result.identityTransform === true && result.rotate === "none" && result.scale === "none" && x >= 0 && y >= 0 && width > 0 && width <= 336.5 && height > 0 && height <= 160.5 && Math.abs(w-right-16) <= 1 && Math.abs(h-bottom-expectedBottom) <= 1;
+  if (!valid) {
+    console.error("P25 CONSENT GEOMETRY", label, JSON.stringify(result));
+    if (process.env.P25_CAPTURE_DIR) await capturePage(tab,{path:path.join(process.env.P25_CAPTURE_DIR,`consent-${label.replace(/[^a-zA-Z0-9_-]/g,"-")}.png`),fullPage:false}).catch(()=>{});
+  }
+  assert.ok(valid, `consent bottom-right ${label}: ${JSON.stringify({x,y,right,bottom,w,h,translate:result.translate,transform:result.transform,identityTransform:result.identityTransform,position:result.position})}`);
+  return result;
+}
+
 // Run the real Next app with its own source copy, caches, media, auth secret and database.
-export async function verifyProductWorkflow(prisma, registerCleanup) {
+export async function verifyProductWorkflow(prisma, registerCleanup, { showcaseOnly = false } = {}) {
   const root = process.cwd();
   mkdirSync(path.join(root, ".next"), { recursive: true });
   const dir = mkdtempSync(path.join(root, ".next", "p2-browser-"));
@@ -44,12 +245,12 @@ export async function verifyProductWorkflow(prisma, registerCleanup) {
     const chrome = browserServer?.process();
     if (chrome && chrome.exitCode === null && chrome.signalCode === null) {
       if (process.platform === "win32") {
-        execFileSync("taskkill", ["/PID", String(chrome.pid), "/T", "/F"], { windowsHide: true, stdio: "ignore" });
+        execFileSync("taskkill", ["/PID", String(chrome.pid), "/T", "/F"], { windowsHide: true, stdio: "ignore", timeout: 15000 });
       } else chrome.kill("SIGTERM");
     }
     if (server && server.exitCode === null && server.signalCode === null) {
       if (process.platform === "win32") {
-        execFileSync("taskkill", ["/PID", String(server.pid), "/T", "/F"], { windowsHide: true, stdio: "ignore" });
+        execFileSync("taskkill", ["/PID", String(server.pid), "/T", "/F"], { windowsHide: true, stdio: "ignore", timeout: 15000 });
       } else process.kill(-server.pid, "SIGTERM");
     }
     server = undefined;
@@ -66,6 +267,8 @@ export async function verifyProductWorkflow(prisma, registerCleanup) {
     writeFileSync(path.join(dir, "next.config.ts"), config);
     mkdirSync(path.join(dir, "public/product-images"), { recursive: true });
     for (const asset of ["robotics-concept-hero.webp","mobile-robot-concept.webp","automation-concept.webp","cobot-concept.webp","vision-concept.webp"]) cpSync(path.join(root,"public",asset),path.join(dir,"public",asset));
+    cpSync(path.join(root,"public/demo-assets"),path.join(dir,"public/demo-assets"),{recursive:true});
+    for(const [asset] of showcaseProducts) cpSync(path.join(root,`public/demo-assets/${asset}.webp`),path.join(dir,`public/product-images/p25-showcase-${asset}.webp`));
     await sharp({ create: { width: 64, height: 48, channels: 3, background: "#102a43" } })
       .png().toFile(path.join(dir, "public/product-images/qa-fixture.png"));
     const socket = createServer();
@@ -75,10 +278,14 @@ export async function verifyProductWorkflow(prisma, registerCleanup) {
     await new Promise(resolve => socket.close(resolve));
     const base = `http://127.0.0.1:${port}`;
     const password = randomUUID();
-    const user = await prisma.user.create({ data: { id: randomUUID(), name: "QA", email: "admin@example.invalid",
-      role: "admin", emailVerified: true } });
-    await prisma.account.create({ data: { id: randomUUID(), userId: user.id, accountId: user.id,
-      providerId: "credential", password: await hashPassword(password) } });
+    let user, showcaseRows;
+    if (showcaseOnly) {
+      showcaseRows = await withinBrowserBudget("seed five isolated showcase products", 30000, () => seedShowcase(prisma), true);
+      assert.equal(showcaseRows.length,5);
+    } else {
+      user = await prisma.user.create({ data: { id: randomUUID(), name: "QA", email: "admin@example.invalid", role: "admin", emailVerified: true } });
+      await prisma.account.create({ data: { id: randomUUID(), userId: user.id, accountId: user.id, providerId: "credential", password: await hashPassword(password) } });
+    }
     server = spawn(process.execPath, [path.join(root, "node_modules/next/dist/bin/next"), "dev",
       "--hostname", "127.0.0.1", "--port", String(port)], {
       cwd: dir, windowsHide: true, detached: process.platform !== "win32",
@@ -91,7 +298,7 @@ export async function verifyProductWorkflow(prisma, registerCleanup) {
     server.stderr.on("data", collectServerOutput);
     const deadline = Date.now() + 60000;
     while (true) {
-      const response = await fetch(base + "/api/products").catch(() => null);
+      const response = await fetch(base + "/api/products", { signal: AbortSignal.timeout(5000) }).catch(() => null);
       if (response) { assert.equal(response.status, 200, "isolated Next server startup"); break; }
       assert.ok(server.exitCode === null && Date.now() < deadline, "Next server must start");
       await delay(250);
@@ -102,7 +309,12 @@ export async function verifyProductWorkflow(prisma, registerCleanup) {
     assert.ok(executablePath, "Install Chromium or set CHROMIUM_PATH");
     browserServer = await chromium.launchServer({ executablePath, headless: true,
       env: { ...process.env, TMPDIR: dir, TEMP: dir, TMP: dir } });
-    browser = await chromium.connect(browserServer.wsEndpoint());
+    browser = await chromium.connect(browserServer.wsEndpoint(), { timeout: 30000 });
+    console.log("P25 BROWSER FIXTURE READY:",showcaseOnly ? "showcase" : "business");
+    if (showcaseOnly) {
+      await verifyPopulatedShowcase(browser, base, showcaseRows);
+      return;
+    }
     const staff = await browser.newContext({ baseURL: base });
     const buyer = await browser.newContext({ baseURL: base, viewport: { width: 390, height: 844 } });
     const login = await staff.request.post("/api/auth/sign-in/email", {
@@ -124,19 +336,41 @@ export async function verifyProductWorkflow(prisma, registerCleanup) {
       check.on("request",request=>{if(request.url().endsWith("/api/traffic")&&request.method()==="POST")tracking++});
       await check.goto("/");let panel=check.getByRole("region",{name:"Analytics privacy"});await panel.getByRole("button",{name:"Accept"}).waitFor();
       await check.reload();await panel.getByRole("button",{name:"Decline"}).waitFor();assert.equal(tracking,0);
-      const bounds=await panel.boundingBox();assert.ok(Math.abs(bounds.x+bounds.width/2-width/2)<3,`consent centred ${width}`);
+      const bounds=await assertConsentPlacement(check,panel,`home-${width}`);
       const buttons=await panel.getByRole("button").all();const a=await buttons[0].boundingBox(),b=await buttons[1].boundingBox();assert.ok(Math.abs(a.width-b.width)<2);
       if(width>=768){const assistant=await check.getByRole("button",{name:"Open AI chat"}).boundingBox();assert.ok(bounds.x+bounds.width<=assistant.x||assistant.x+assistant.width<=bounds.x||bounds.y+bounds.height<=assistant.y||assistant.y+assistant.height<=bounds.y,`assistant overlap ${width}`)}
       await panel.getByRole("button",{name:"Decline"}).click();await panel.waitFor({state:"detached"});assert.equal(await check.evaluate(()=>localStorage.getItem("gr-traffic-consent")),"no");
       await check.getByRole("button",{name:"Open AI chat"}).click();await check.getByRole("button",{name:"Close AI assistant"}).click();
-      for(const route of ["/product-selection","/rfq"]){await check.goto(route);assert.ok(await check.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),`overflow ${route} ${width}`)}
+      for(const route of ["/product-selection","/rfq"]){
+        await check.goto(route);
+        await check.locator("main h1").first().waitFor();
+        if (route === "/product-selection") {
+          await check.locator(".gr-selection-grid").waitFor();
+          await assertNoHorizontalOverflow(check, `${route} ${width}`);
+          const metrics = await check.locator(".gr-selection-metric").evaluateAll(rows => rows.map(row => {
+            const parent = row.getBoundingClientRect(), input = row.querySelector("input").getBoundingClientRect(), select = row.querySelector("select").getBoundingClientRect();
+            return input.width > 0 && select.width > 0 && input.left >= parent.left - 0.5 && input.right <= select.left + 0.5 && select.right <= parent.right + 0.5;
+          }));
+          assert.deepEqual(metrics, [true,true,true], `selection metric controls ${width}`);
+          if (process.env.P25_CAPTURE_DIR) await capturePage(check,{path:path.join(process.env.P25_CAPTURE_DIR,`selection-${width}.png`),fullPage:false});
+        } else await assertNoHorizontalOverflow(check, `${route} ${width}`);
+        await assertPublicHeaderFits(check, `${route} ${width}`);
+        if(width>=1280) await assertCompactMenu(check,`${route} ${width}`);
+      }
       await check.evaluate(()=>localStorage.removeItem("gr-traffic-consent"));await check.reload();await check.getByRole("button",{name:"Accept",exact:true}).waitFor();
-      await check.setViewportSize({width:width===390?768:390,height:900});assert.ok(await check.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+      const resizedWidth=width===390?768:390;
+      await check.setViewportSize({width:resizedWidth,height:900});
+      await check.waitForFunction(w=>innerWidth===w,resizedWidth,{timeout:5000});
+      await assertNoHorizontalOverflow(check, `consent resize ${width}->${resizedWidth}`);
+      await assertConsentPlacement(check,panel,`rfq-resize-${width}-to-${resizedWidth}`);
+      await check.setViewportSize({width,height:900});
+      await assertConsentPlacement(check,panel,`rfq-resize-${resizedWidth}-back-to-${width}`);
       const record=check.waitForResponse(response=>response.url().endsWith("/api/traffic")&&response.request().postDataJSON()?.action==="record");
       await check.getByRole("button",{name:"Accept",exact:true}).click();assert.equal((await record).status(),200);await check.getByRole("region",{name:"Analytics privacy"}).waitFor({state:"detached"});
       await check.goto("/privacy");const withdrawn=check.waitForResponse(response=>response.url().endsWith("/api/traffic")&&response.request().postDataJSON()?.action==="withdraw");await check.getByRole("button",{name:"Withdraw analytics consent"}).click();assert.equal((await withdrawn).status(),200);
       assert.deepEqual(errors,[],`hydration ${width}`);await context.close();
     }
+    console.log("P25 SHARED HEADER + CONSENT GEOMETRY + SELECTION + RFQ: 390/768/1440/1920 PASS");
     const privacyContext=await browser.newContext({baseURL:base,viewport:{width:390,height:844}});
     const privacy=await privacyContext.newPage();await privacy.goto("/");
     const privacyPanel=privacy.getByRole("region",{name:"Analytics privacy"});
@@ -180,7 +414,13 @@ export async function verifyProductWorkflow(prisma, registerCleanup) {
     await admin.setViewportSize({ width: 390, height: 900 });
     await admin.getByRole("button", { name: "Open navigation", exact: true }).click();
     assert.ok(await admin.getByRole("navigation", { name: "Admin navigation" }).last().getByRole("button", { name: "System" }).isVisible());
+    await admin.getByRole("dialog").waitFor();
+    await admin.keyboard.press("Escape");
+    await admin.getByRole("dialog").waitFor({state:"hidden"});
+    assert.equal(await admin.getByRole("button", { name: "Open navigation", exact: true }).evaluate(el=>el===document.activeElement),true);
+    await admin.getByRole("button", { name: "Open navigation", exact: true }).click();
     await admin.getByRole("button", { name: "Close navigation", exact: true }).last().click();
+    await admin.getByRole("dialog").waitFor({state:"hidden"});
     await admin.goto("/admin/system/status");
     await admin.getByRole("heading",{name:"System Status"}).waitFor();
     await admin.getByText("Database response",{exact:true}).waitFor();
@@ -331,7 +571,8 @@ export async function verifyProductWorkflow(prisma, registerCleanup) {
     async function responsive(tab, label) {
       for (const width of [390,768,1440]) {
         await tab.setViewportSize({width,height:900});
-        assert.ok(await tab.evaluate(() => document.documentElement.scrollWidth <= innerWidth),label+" width "+width);
+        await assertNoHorizontalOverflow(tab,label+" width "+width);
+        if (!new URL(tab.url()).pathname.startsWith("/admin")) await assertPublicHeaderFits(tab, label+" width "+width);
       }
     }
     let idleChatRequests = 0;
@@ -343,6 +584,21 @@ export async function verifyProductWorkflow(prisma, registerCleanup) {
       if (route !== "/rfq") assert.equal(await page.locator('link[rel="canonical"]').getAttribute("href"),origin+route);
     }
     assert.equal(idleChatRequests,0);
+    if (process.env.P25_CAPTURE_DIR) {
+      for (const width of [390,768,1440]) {
+        await page.setViewportSize({width,height:900}); await page.goto("/");
+        await page.locator("main h1").first().waitFor();
+        assert.equal(await page.locator(".gr-hero").count(),1,"V2 homepage hero");
+        await capturePage(page,{path:path.join(process.env.P25_CAPTURE_DIR,`home-${width}.png`),fullPage:false});
+        await page.goto("/products"); await page.locator("main h1").first().waitFor();
+        await capturePage(page,{path:path.join(process.env.P25_CAPTURE_DIR,`catalog-${width}.png`),fullPage:false});
+        await admin.setViewportSize({width,height:900}); await admin.goto("/admin");
+        await admin.locator("main h1").first().waitFor();
+        await capturePage(admin,{path:path.join(process.env.P25_CAPTURE_DIR,`admin-${width}.png`),fullPage:false});
+      }
+      await page.goto("/rfq");await page.locator("main h1").first().waitFor();
+      await capturePage(page,{path:path.join(process.env.P25_CAPTURE_DIR,"rfq-1440.png"),fullPage:false});
+    }
     await page.setViewportSize({width:390,height:844});
     await page.getByLabel("Open navigation menu").click();
     await page.getByRole("navigation",{name:"Mobile navigation"}).getByRole("link",{name:"Products",exact:true}).click();
@@ -355,7 +611,7 @@ export async function verifyProductWorkflow(prisma, registerCleanup) {
       await responsive(admin,route);
       if (route === "/admin") {
         const cards = admin.getByRole("navigation", { name: "Admin modules" }).getByRole("link");
-        const expectedModules = ["/admin/cpq", "/admin/customers", "/admin/inquiries", "/admin/orders", "/admin/work-queue", "/admin/products", "/admin/analytics"];
+        const expectedModules = ["/admin/cpq", "/admin/inquiries?view=quotations", "/admin/customers", "/admin/inquiries", "/admin/orders", "/admin/work-queue", "/admin/products", "/admin/analytics"];
         await cards.last().waitFor({ state: "visible" });
         for (const [width, columns] of [[390, 1], [768, 2], [1440, 3]]) {
           await admin.setViewportSize({ width, height: 900 });
@@ -364,7 +620,10 @@ export async function verifyProductWorkflow(prisma, registerCleanup) {
           }));
           assertWorkspaceLayout(boxes, expectedModules, columns, width);
         }
-        console.log("P23 ADMIN WORKSPACE: all 7 destinations + 1/2/3-column responsive layout PASS");
+        const metric=admin.getByRole("region",{name:"Inquiry statistics"});
+        assert.deepEqual((await metric.getByRole("link").evaluateAll(nodes=>nodes.map(n=>n.getAttribute("href")))).sort(),["/admin/inquiries","/admin/inquiries?status=NEW","/admin/inquiries?status=QUOTED","/admin/inquiries?status=REVIEWING"].sort());
+        assert.equal(await admin.locator("main").getByRole("button",{name:"Sign Out",exact:true}).count(),0);
+        console.log("P25 ADMIN WORKSPACE: 8 destinations, scoped statistics and no duplicate sign out PASS");
       }
     }
     const slug = "qa-browser-fixture";
@@ -420,7 +679,7 @@ export async function verifyProductWorkflow(prisma, registerCleanup) {
     if (process.env.P11_CAPTURE_DIR) {
       for (const width of [390, 768, 1440, 1920]) {
         await page.setViewportSize({ width, height: 900 });
-        await page.screenshot({ path: path.join(process.env.P11_CAPTURE_DIR, `catalog-synthetic-${width}.png`), fullPage: true });
+        await capturePage(page,{ path: path.join(process.env.P11_CAPTURE_DIR, `catalog-synthetic-${width}.png`), fullPage: true });
       }
     }
     const publicImage = await buyer.request.get(imagePath);
@@ -450,7 +709,7 @@ export async function verifyProductWorkflow(prisma, registerCleanup) {
     await page.getByRole("heading", { level: 1, name, exact: true }).waitFor();
     const image = page.getByAltText(name + " - main product view");
     await image.waitFor();
-    assert.ok(await image.evaluate(async img => { await img.decode(); return img.naturalWidth > 0; }));
+    assert.ok(await withinBrowserBudget("main product image decode", 15000, () => image.evaluate(async img => { await img.decode(); return img.naturalWidth > 0; })));
     await page.getByRole("button", { name: "Enlarge product image" }).click();
     await page.getByRole("dialog").waitFor();
     assert.equal(await page.evaluate(() => document.body.style.overflow), "hidden");
@@ -780,7 +1039,7 @@ export async function verifyProductWorkflow(prisma, registerCleanup) {
       await page.getByRole("button",{name:"Find products"}).click();
       await page.getByRole("link",{name:new RegExp(`Synthetic selection ${index}`)}).waitFor();
       assert.equal(await page.getByRole("link",{name:new RegExp(`Synthetic selection ${1-index}`)}).count(),0);
-      if (process.env.P11_CAPTURE_DIR) for (const width of [390,768,1440,1920]) {await page.setViewportSize({width,height:900});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),`selection ${width}`);await page.screenshot({path:path.join(process.env.P11_CAPTURE_DIR,`selection-synthetic-${index}-${width}.png`),fullPage:true});}
+      if (process.env.P11_CAPTURE_DIR) for (const width of [390,768,1440,1920]) {await page.setViewportSize({width,height:900});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),`selection ${width}`);await capturePage(page,{path:path.join(process.env.P11_CAPTURE_DIR,`selection-synthetic-${index}-${width}.png`),fullPage:true});}
     }
     for (const index of [1, 2]) await prisma.product.create({ data: { name:`Multi browser ${index}`, modelCode:`MULTI-BROWSER-${index}`, slug:`multi-browser-${index}`, category:"robotic-arms", isPublished:true, isDemo:false } });
     const filteredProduct=await prisma.product.findUniqueOrThrow({where:{slug:"multi-browser-1"}});
@@ -794,7 +1053,7 @@ export async function verifyProductWorkflow(prisma, registerCleanup) {
         ["admin-dashboard",admin,"/admin"],["admin-products",admin,"/admin/products"],["admin-crm",admin,"/admin/customers"],["admin-sales",admin,"/admin/inquiries"],["admin-analytics",admin,"/admin/analytics"],["admin-marketing",admin,"/admin/marketing/seo"],["admin-system",admin,"/admin/system/users"]
       ];
       const visualErrors=[];const reportError=error=>visualErrors.push(error.message);page.on("pageerror",reportError);admin.on("pageerror",reportError);
-      try {for (const [label,target,url] of routes) {for(const width of [390,768,1440,1920]) {await target.setViewportSize({width,height:900});await target.goto(url,{waitUntil:"domcontentloaded"});await target.locator("main").first().waitFor();if(label==="home"){const failures=await target.evaluate(async()=>{const images=[...document.images].filter(image=>image.getAttribute("src")?.includes("concept"));await Promise.all(images.map(image=>{image.loading="eager";return image.decode().catch(()=>{});}));return images.filter(image=>!image.naturalWidth).length});assert.equal(failures,0,"home concept image loading");}assert.ok(await target.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),`${label} overflow ${width}`);await target.screenshot({path:path.join(process.env.P11_CAPTURE_DIR,`${label}-synthetic-${width}.png`),fullPage:true});}}assert.deepEqual(visualErrors,[]);} finally {page.off("pageerror",reportError);admin.off("pageerror",reportError);}
+      try {for (const [label,target,url] of routes) {for(const width of [390,768,1440,1920]) {await target.setViewportSize({width,height:900});await target.goto(url,{waitUntil:"domcontentloaded"});await target.locator("main").first().waitFor();if(label==="home"){const failures=await withinBrowserBudget("legacy concept image readiness",20000,()=>target.evaluate(async()=>{const images=[...document.images].filter(image=>image.getAttribute("src")?.includes("concept"));await Promise.all(images.map(image=>{image.loading="eager";return image.decode().catch(()=>{});}));return images.filter(image=>!image.naturalWidth).length}));assert.equal(failures,0,"home concept image loading");}assert.ok(await target.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),`${label} overflow ${width}`);await capturePage(target,{path:path.join(process.env.P11_CAPTURE_DIR,`${label}-synthetic-${width}.png`),fullPage:true});}}assert.deepEqual(visualErrors,[]);} finally {page.off("pageerror",reportError);admin.off("pageerror",reportError);}
     }
     await page.goto("/products?q=MULTI-BROWSER");
     await page.getByRole("button",{name:/^Filters/}).click();
@@ -802,7 +1061,7 @@ export async function verifyProductWorkflow(prisma, registerCleanup) {
     await page.getByRole("button",{name:"Apply",exact:true}).click();
     await page.getByRole("heading",{name:"Multi browser 1"}).waitFor();assert.equal(await page.getByRole("heading",{name:"Multi browser 2"}).count(),0);
     await page.getByRole("button",{name:/^Filters/}).click();
-    for(const width of [390,768,1440,1920]) {await page.setViewportSize({width,height:900});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),`filter width ${width}`);if(process.env.P11_CAPTURE_DIR)await page.screenshot({path:path.join(process.env.P11_CAPTURE_DIR,`filters-synthetic-${width}.png`),fullPage:true});}
+    for(const width of [390,768,1440,1920]) {await page.setViewportSize({width,height:900});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),`filter width ${width}`);if(process.env.P11_CAPTURE_DIR)await capturePage(page,{path:path.join(process.env.P11_CAPTURE_DIR,`filters-synthetic-${width}.png`),fullPage:true});}
     await page.goto("/products?q=MULTI-BROWSER");
     await page.getByRole("heading",{name:"Multi browser 1"}).waitFor();
     await page.getByRole("button",{name:"Add to inquiry list +"}).first().click();
@@ -816,7 +1075,7 @@ export async function verifyProductWorkflow(prisma, registerCleanup) {
     for (const width of [390, 768, 1440, 1920]) {
       await page.setViewportSize({width,height:900});
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `multi RFQ width ${width}`);
-      if (process.env.P11_CAPTURE_DIR) await page.screenshot({path:path.join(process.env.P11_CAPTURE_DIR,`multi-rfq-synthetic-${width}.png`),fullPage:true});
+      if (process.env.P11_CAPTURE_DIR) await capturePage(page,{path:path.join(process.env.P11_CAPTURE_DIR,`multi-rfq-synthetic-${width}.png`),fullPage:true});
     }
     for(const [field,value] of Object.entries({company:"Multi QA buyer",contact:"Fixture",country:"DE",email:"multi@example.invalid",application:"Synthetic multi-line requirement"})) await page.locator(field === "application" ? "#application" : `[name="${field}"]`).fill(value);
     const multiRequest=page.waitForRequest(r=>r.url().endsWith("/api/inquiries")&&r.method()==="POST");
@@ -903,6 +1162,10 @@ export async function verifyProductWorkflow(prisma, registerCleanup) {
           ),
           label + " overflow " + width
         );
+        if (!new URL(localePage.url()).pathname.startsWith("/admin")) {
+          await assertPublicHeaderFits(localePage,label+" "+width);
+          if(width>=1280) await assertCompactMenu(localePage,label+" "+width);
+        }
       }
     }
     try {
@@ -1001,9 +1264,43 @@ export async function verifyProductWorkflow(prisma, registerCleanup) {
       await cpqPage.waitForFunction(()=>Array.from(document.querySelectorAll("article")).some(e=>e.textContent.includes("MULTI-BROWSER-1")&&e.textContent.includes("ACTIVE")));
       assert.equal((await prisma.priceBook.findUniqueOrThrow({where:{id:book.id}})).status,"ACTIVE");
       console.log("CPQ BROWSER STEP: mobile configuration validation and public indicative total");
+      // Synthetic image on the existing test product only.
+      await prisma.product.update({where:{id:filteredProduct.id},data:{imageUrl:"/product-images/p25-showcase-arm.webp"}});
       await configuredBuyer.goto("/products/multi-browser-1");const panel=configuredBuyer.getByRole("region",{name:"Product configuration",exact:true});await panel.getByRole("heading",{name:"Configure your product"}).waitFor();
       const add=panel.getByRole("button",{name:"Add configuration to inquiry",exact:true});assert.equal(await add.isDisabled(),true);await panel.getByRole("checkbox",{name:"Advanced controller",exact:true}).check();
-      await panel.getByLabel("Purchase quantity",{exact:true}).fill("3");await panel.getByRole("button",{name:"Check indicative price",exact:true}).click();await panel.getByText("Estimated total USD 300.00",{exact:true}).waitFor();
+      await panel.getByLabel("Purchase quantity",{exact:true}).fill("3");
+      await panel.getByText("Estimated total USD 300.00",{exact:true}).waitFor();
+      await panel.getByLabel("Purchase quantity",{exact:true}).fill("0");
+      assert.equal(await add.isDisabled(),true);
+      assert.equal(await panel.getByText("Estimated total USD 300.00",{exact:true}).count(),0,"invalid quantity must hide stale estimate");
+      await panel.getByLabel("Purchase quantity",{exact:true}).fill("3");
+      await panel.getByRole("button",{name:"Check indicative price",exact:true}).click();await panel.getByText("Estimated total USD 300.00",{exact:true}).waitFor();
+      await configuredBuyer.setViewportSize({width:1440,height:900});
+      const summary=panel.locator(".gr-cpq-summary"),fields=panel.locator(".gr-cpq-fields");
+      assert.equal(await summary.evaluate(el=>getComputedStyle(el).position),"sticky");
+      assert.ok((await summary.boundingBox()).x>(await fields.boundingBox()).x,"configuration summary is on the right");
+      if(process.env.P25_CAPTURE_DIR) {await panel.scrollIntoViewIfNeeded();await capturePage(configuredBuyer,{path:path.join(process.env.P25_CAPTURE_DIR,"cpq-1440.png"),fullPage:false});}
+      assert.equal(await panel.locator(".gr-cpq-option[data-selected=true]").count(),1);
+      const basicOption=panel.getByRole("checkbox",{name:"Standard controller",exact:true});
+      assert.equal(await basicOption.isDisabled(),true,"group maximum must block incompatible selection");
+      await configuredBuyer.setViewportSize({width:768,height:900});
+      await panel.scrollIntoViewIfNeeded();
+      await configuredBuyer.waitForFunction(()=>getComputedStyle(document.querySelector(".gr-cpq-summary")).position==="fixed");
+      const pricingToggle=panel.getByRole("button",{name:/Pricing summary/});
+      assert.equal(await pricingToggle.getAttribute("aria-expanded"),"false","tablet default collapsed");
+      assert.ok((await summary.boundingBox()).height<=80,"collapsed summary must be compact");
+      if(process.env.P25_CAPTURE_DIR) await capturePage(configuredBuyer,{path:path.join(process.env.P25_CAPTURE_DIR,"cpq-768-collapsed.png"),fullPage:false});
+      await pricingToggle.click();assert.equal(await pricingToggle.getAttribute("aria-expanded"),"true");await add.waitFor({state:"visible"});
+      assert.ok((await summary.boundingBox()).height<=900*.43,"expanded panel must not dominate viewport");
+      assert.equal(await configuredBuyer.getByRole("button",{name:"Open AI chat"}).isVisible(),false,"assistant must not cover panel");
+      if(process.env.P25_CAPTURE_DIR) await capturePage(configuredBuyer,{path:path.join(process.env.P25_CAPTURE_DIR,"cpq-768.png"),fullPage:false});
+      await pricingToggle.click();assert.equal(await pricingToggle.getAttribute("aria-expanded"),"false");
+      await configuredBuyer.setViewportSize({width:390,height:844});
+      assert.equal(await summary.evaluate(el=>getComputedStyle(el).position),"static");
+      if(process.env.P25_CAPTURE_DIR) {await summary.scrollIntoViewIfNeeded();await capturePage(configuredBuyer,{path:path.join(process.env.P25_CAPTURE_DIR,"cpq-390.png"),fullPage:false});}
+      assert.equal(await add.evaluate(el=>getComputedStyle(el).backgroundColor),"rgb(30, 64, 175)");
+      assert.ok((await add.boundingBox()).height>=44);
+      console.log("P25 APPROVED TOKENS + LIVE ESTIMATE + 1440/768/390 SUMMARY + MOBILE TOUCH PASS");
       assert.ok(await configuredBuyer.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),"CPQ mobile overflow");
       await add.click();await panel.getByText("Configuration saved to inquiry list.",{exact:true}).waitFor();await panel.getByRole("link",{name:"Open inquiry list",exact:true}).click();
       await configuredBuyer.getByText("Advanced controller × 1",{exact:true}).waitFor();
@@ -1068,9 +1365,22 @@ export async function verifyProductWorkflow(prisma, registerCleanup) {
       await cpqPage.goto("/admin/cpq/audit");await cpqPage.getByText(/configuration\.create/).first().waitFor();
       const denied=await cpqBuyer.request.get("/admin/cpq/customer-agreements",{maxRedirects:0});const deniedBody=await denied.text();assert.ok(!deniedBody.includes("New customer agreement"));
       console.log("P23.4–5 CHROMIUM ADMIN FORMS + PUBLIC CONFIGURATOR + MOBILE + RFQ PERSISTENCE + GUEST DENIAL PASS");
-    }finally{await configuredBuyer.close();await cpqBuyer.close();await cpqPage.close();}
+    }finally{await withinBrowserBudget("close configured buyer",15000,()=>configuredBuyer.close(),true);await withinBrowserBudget("close CPQ buyer",15000,()=>cpqBuyer.close(),true);await withinBrowserBudget("close CPQ staff page",15000,()=>cpqPage.close(),true);}
+
+    // This is a business assertion, not an optional screenshot action.
+    await withinBrowserBudget("quotation and inquiry shortcuts", 60000, async () => {
+      await admin.goto("/admin/inquiries?view=quotations",{waitUntil:"domcontentloaded",timeout:30000});
+      await admin.getByRole("heading",{name:"Quotations",exact:true}).waitFor({timeout:15000});
+      assert.ok(await admin.getByRole("link",{name:"Open quotation",exact:true}).count()>0);
+      await admin.goto("/admin/inquiries?status=NEW",{waitUntil:"domcontentloaded",timeout:30000});
+      await admin.getByRole("heading",{name:"Inquiry Management",exact:true}).waitFor({timeout:15000});
+      console.log("P25 QUOTATION SHORTCUT PASS");
+    }, true);
 
   } finally {
-    try { await browser?.close(); await browserServer?.close(); } finally { stop(); registerCleanup(undefined); }
+    try {
+      try { if (browser) await withinBrowserBudget("browser connection close",15000,()=>browser.close(),true); }
+      finally { if (browserServer) await withinBrowserBudget("browser server close",15000,()=>browserServer.close(),true); }
+    } finally { stop(); registerCleanup(undefined); console.log("P25 OWNED BROWSER FIXTURE CLEANUP PASS"); }
   }
 }
