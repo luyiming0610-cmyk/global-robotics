@@ -2,11 +2,7 @@ import { hasAdminPermission } from "@/lib/admin-permissions";
 import { mediaPath } from "@/lib/media-path";
 import { boundedBody } from "@/lib/bounded-body";
 import { randomUUID } from "node:crypto";
-import {
-  mkdir,
-  unlink,
-  writeFile,
-} from "node:fs/promises";
+import { mkdir, unlink, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";
 
 import { revalidatePath } from "next/cache";
@@ -17,30 +13,17 @@ import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
-const MAX_REQUEST_BYTES =
-  MAX_IMAGE_BYTES + 128 * 1024;
+const MAX_REQUEST_BYTES = MAX_IMAGE_BYTES + 128 * 1024;
 
 const MAX_IMAGE_PIXELS = 20_000_000;
 
-const UUID_PATTERN =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-const ALLOWED_TYPES = new Set([
-  "image/jpeg",
-  "image/png",
-  "image/webp",
-]);
+const ALLOWED_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
 
-const ALLOWED_FORMATS = new Set([
-  "jpeg",
-  "png",
-  "webp",
-]);
+const ALLOWED_FORMATS = new Set(["jpeg", "png", "webp"]);
 
-function respond(
-  body: Record<string, unknown>,
-  status = 200
-) {
+function respond(body: Record<string, unknown>, status = 200) {
   return NextResponse.json(body, {
     status,
     headers: {
@@ -63,21 +46,17 @@ function respond(
  * Disabled until durable cloud storage
  * and operational controls are configured.
  */
-export async function POST(
-  request: Request
-) {
+export async function POST(request: Request) {
   // Local filesystem uploads are unsuitable
   // for most serverless production platforms.
-  if (
-    process.env.NODE_ENV === "production"
-  ) {
+  if (process.env.NODE_ENV === "production") {
     return respond(
       {
         success: false,
         error:
           "Local image uploads are disabled in production. Configure persistent object storage first.",
       },
-      503
+      503,
     );
   }
 
@@ -92,10 +71,9 @@ export async function POST(
     return respond(
       {
         success: false,
-        error:
-          "Unable to verify administrator session.",
+        error: "Unable to verify administrator session.",
       },
-      503
+      503,
     );
   }
 
@@ -105,7 +83,7 @@ export async function POST(
         success: false,
         error: "Authentication required.",
       },
-      401
+      401,
     );
   }
 
@@ -115,7 +93,7 @@ export async function POST(
         success: false,
         error: "Administrator access required.",
       },
-      403
+      403,
     );
   }
 
@@ -125,15 +103,14 @@ export async function POST(
   try {
     if (
       !origin ||
-      new URL(origin).origin !==
-        new URL(process.env.BETTER_AUTH_URL || request.url).origin
+      new URL(origin).origin !== new URL(process.env.BETTER_AUTH_URL || request.url).origin
     ) {
       return respond(
         {
           success: false,
           error: "Invalid request origin.",
         },
-        403
+        403,
       );
     }
   } catch {
@@ -142,43 +119,31 @@ export async function POST(
         success: false,
         error: "Invalid request origin.",
       },
-      403
+      403,
     );
   }
 
-  const contentType =
-    request.headers.get("content-type") ?? "";
+  const contentType = request.headers.get("content-type") ?? "";
 
-  if (
-    !contentType
-      .toLowerCase()
-      .startsWith("multipart/form-data;")
-  ) {
+  if (!contentType.toLowerCase().startsWith("multipart/form-data;")) {
     return respond(
       {
         success: false,
-        error:
-          "The request must contain multipart form data.",
+        error: "The request must contain multipart form data.",
       },
-      415
+      415,
     );
   }
 
-  const contentLength = Number(
-    request.headers.get("content-length") ??
-      "0"
-  );
+  const contentLength = Number(request.headers.get("content-length") ?? "0");
 
-  if (
-    !Number.isFinite(contentLength) ||
-    contentLength > MAX_REQUEST_BYTES
-  ) {
+  if (!Number.isFinite(contentLength) || contentLength > MAX_REQUEST_BYTES) {
     return respond(
       {
         success: false,
         error: "Upload request is too large.",
       },
-      413
+      413,
     );
   }
 
@@ -194,23 +159,20 @@ export async function POST(
         success: false,
         error: "Unable to read uploaded file.",
       },
-      400
+      400,
     );
   }
 
   const productId = formData.get("productId");
   const image = formData.get("image");
 
-  if (
-    typeof productId !== "string" ||
-    !UUID_PATTERN.test(productId)
-  ) {
+  if (typeof productId !== "string" || !UUID_PATTERN.test(productId)) {
     return respond(
       {
         success: false,
         error: "Invalid product identifier.",
       },
-      400
+      400,
     );
   }
 
@@ -220,21 +182,17 @@ export async function POST(
         success: false,
         error: "Please select an image file.",
       },
-      400
+      400,
     );
   }
 
-  if (
-    image.size === 0 ||
-    image.size > MAX_IMAGE_BYTES
-  ) {
+  if (image.size === 0 || image.size > MAX_IMAGE_BYTES) {
     return respond(
       {
         success: false,
-        error:
-          "Image size must be between 1 byte and 5 MB.",
+        error: "Image size must be between 1 byte and 5 MB.",
       },
-      413
+      413,
     );
   }
 
@@ -242,10 +200,9 @@ export async function POST(
     return respond(
       {
         success: false,
-        error:
-          "Only JPG, PNG and WebP images are supported.",
+        error: "Only JPG, PNG and WebP images are supported.",
       },
-      415
+      415,
     );
   }
 
@@ -268,7 +225,7 @@ export async function POST(
         success: false,
         error: "Unable to load product record.",
       },
-      503
+      503,
     );
   }
 
@@ -278,7 +235,7 @@ export async function POST(
         success: false,
         error: "Product not found.",
       },
-      404
+      404,
     );
   }
 
@@ -286,10 +243,9 @@ export async function POST(
     return respond(
       {
         success: false,
-        error:
-          "Unpublish this product before replacing its main image.",
+        error: "Unpublish this product before replacing its main image.",
       },
-      409
+      409,
     );
   }
 
@@ -298,9 +254,7 @@ export async function POST(
   let optimizedImage: Buffer;
 
   try {
-    const input = Buffer.from(
-      await image.arrayBuffer()
-    );
+    const input = Buffer.from(await image.arrayBuffer());
 
     const metadata = await sharp(input, {
       failOn: "error",
@@ -310,19 +264,15 @@ export async function POST(
     if (
       !metadata.width ||
       !metadata.height ||
-      !ALLOWED_FORMATS.has(
-        metadata.format
-      ) ||
-      metadata.width * metadata.height >
-        MAX_IMAGE_PIXELS
+      !ALLOWED_FORMATS.has(metadata.format) ||
+      metadata.width * metadata.height > MAX_IMAGE_PIXELS
     ) {
       return respond(
         {
           success: false,
-          error:
-            "Unsupported or oversized image dimensions.",
+          error: "Unsupported or oversized image dimensions.",
         },
-        400
+        400,
       );
     }
 
@@ -346,15 +296,13 @@ export async function POST(
     return respond(
       {
         success: false,
-        error:
-          "The selected file is not a valid supported image.",
+        error: "The selected file is not a valid supported image.",
       },
-      400
+      400,
     );
   }
 
-  const filename =
-    `gr-${randomUUID()}.webp`;
+  const filename = `gr-${randomUUID()}.webp`;
 
   const publicPath = "/product-images/" + filename;
   const filePath = mediaPath(publicPath.slice(1), true);
@@ -368,81 +316,61 @@ export async function POST(
     });
 
     // Never overwrite an existing image.
-    await writeFile(
-      filePath,
-      optimizedImage,
-      { flag: "wx" }
-    );
+    await writeFile(filePath, optimizedImage, { flag: "wx" });
 
     fileCreated = true;
 
     // Repeat the draft check during update
     // in case publication status changed.
-    const result =
-      await prisma.product.updateMany({
-        where: {
-          id: productId,
-          isPublished: false,
-        },
-        data: {
-          imageUrl: publicPath,
-        },
-      });
+    const result = await prisma.product.updateMany({
+      where: {
+        id: productId,
+        isPublished: false,
+      },
+      data: {
+        imageUrl: publicPath,
+      },
+    });
 
     if (result.count !== 1) {
-      await unlink(filePath).catch(
-        () => undefined
-      );
+      await unlink(filePath).catch(() => undefined);
 
       return respond(
         {
           success: false,
-          error:
-            "The product could not be updated. Check that it is still a draft.",
+          error: "The product could not be updated. Check that it is still a draft.",
         },
-        409
+        409,
       );
     }
 
     revalidatePath("/admin/products");
     revalidatePath("/products");
-    revalidatePath(
-      `/products/${product.slug}`
-    );
+    revalidatePath(`/products/${product.slug}`);
 
     return respond(
       {
         success: true,
-        message:
-          "Image uploaded and linked to the product.",
+        message: "Image uploaded and linked to the product.",
         imageUrl: publicPath,
         originalBytes: image.size,
-        optimizedBytes:
-          optimizedImage.length,
+        optimizedBytes: optimizedImage.length,
       },
-      201
+      201,
     );
   } catch (error) {
     if (fileCreated) {
-      await unlink(filePath).catch(
-        () => undefined
-      );
+      await unlink(filePath).catch(() => undefined);
     }
 
-    console.error(
-      "[Product image upload]",
-      error instanceof Error
-        ? error.name
-        : "Unknown error"
-    );
+    console.error("[Product image upload]", error instanceof Error ? error.name : "Unknown error");
 
     return respond(
       {
         success: false,
-        error:
-          "Unable to save the image. Check database and local filesystem permissions.",
+        error: "Unable to save the image. Check database and local filesystem permissions.",
       },
-      500
+      500,
     );
   }
 }

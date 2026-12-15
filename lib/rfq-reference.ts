@@ -1,4 +1,3 @@
-
 /**
  * Global Robotics RFQ reference formatter.
  *
@@ -7,21 +6,12 @@
  * The sequence is globally unique and does
  * not restart automatically each year.
  */
-export function formatRfqReference(
-  referenceSeq: number,
-  createdAt: Date | string
-): string {
-  if (
-    !Number.isSafeInteger(referenceSeq) ||
-    referenceSeq < 1
-  ) {
+export function formatRfqReference(referenceSeq: number, createdAt: Date | string): string {
+  if (!Number.isSafeInteger(referenceSeq) || referenceSeq < 1) {
     throw new Error("Invalid RFQ reference sequence.");
   }
 
-  const date =
-    createdAt instanceof Date
-      ? createdAt
-      : new Date(createdAt);
+  const date = createdAt instanceof Date ? createdAt : new Date(createdAt);
 
   if (Number.isNaN(date.getTime())) {
     throw new Error("Invalid RFQ creation date.");

@@ -54,7 +54,9 @@ export async function GET(request: Request) {
       paths.push(pathname);
       const issues: string[] = [];
       const populated = (value: unknown) =>
-        Array.isArray(value) ? value.length > 0 : !!value && typeof value === "object" && Object.keys(value).length > 0;
+        Array.isArray(value)
+          ? value.length > 0
+          : !!value && typeof value === "object" && Object.keys(value).length > 0;
       if (
         !populated(product.specifications) &&
         !populated(product.technicalAttributes) &&
@@ -76,7 +78,15 @@ export async function GET(request: Request) {
     const resources = await prisma.resourceArticle.findMany({
       where: { status: "PUBLISHED" },
       orderBy: { slug: "asc" },
-      select: { slug: true, author: true, source: true, publishedAt: true, updatedAt: true, seoTitle: true, seoDescription: true },
+      select: {
+        slug: true,
+        author: true,
+        source: true,
+        publishedAt: true,
+        updatedAt: true,
+        seoTitle: true,
+        seoDescription: true,
+      },
       skip: resourceStart,
       take: resourceEnd - resourceStart,
     });
@@ -88,7 +98,8 @@ export async function GET(request: Request) {
       if (!resource.source.trim()) issues.push("Source missing");
       if (!resource.publishedAt) issues.push("Publish time missing");
       if (!resource.updatedAt) issues.push("Update time missing");
-      if (!resource.seoTitle.trim() || !resource.seoDescription.trim()) issues.push("SEO metadata incomplete");
+      if (!resource.seoTitle.trim() || !resource.seoDescription.trim())
+        issues.push("SEO metadata incomplete");
       if (issues.length) facts[pathname] = issues;
     }
   }

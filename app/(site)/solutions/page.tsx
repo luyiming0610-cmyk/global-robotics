@@ -4,7 +4,11 @@ import { T, Label } from "@/components/i18n/LanguageProvider";
 import { publicMetadata } from "@/lib/site-seo";
 import Link from "next/link";
 
-export const metadata = publicMetadata("/solutions", "Automation Solutions", "Robot tooling, machine vision, material handling and control requirements.");
+export const metadata = publicMetadata(
+  "/solutions",
+  "Automation Solutions",
+  "Robot tooling, machine vision, material handling and control requirements.",
+);
 
 const solutions = [
   {
@@ -12,10 +16,8 @@ const solutions = [
     number: "01",
     title: "Robotic Machine Tending",
     category: "MANUFACTURING AUTOMATION",
-    problem:
-      "Operators repeatedly load and unload workpieces from production equipment.",
-    goal:
-      "Evaluate a repeatable handling process that coordinates a robot, gripping tool and machine signals.",
+    problem: "Operators repeatedly load and unload workpieces from production equipment.",
+    goal: "Evaluate a repeatable handling process that coordinates a robot, gripping tool and machine signals.",
     flow: [
       {
         name: "Infeed",
@@ -57,8 +59,7 @@ const solutions = [
     category: "ROBOT TOOLING",
     problem:
       "A robot has been selected, but the correct way to hold and release the workpiece is not yet clear.",
-    goal:
-      "Evaluate gripping geometry, force, actuation and robot interface requirements before choosing tooling.",
+    goal: "Evaluate gripping geometry, force, actuation and robot interface requirements before choosing tooling.",
     flow: [
       {
         name: "Part Analysis",
@@ -98,10 +99,8 @@ const solutions = [
     number: "03",
     title: "Machine Vision Inspection",
     category: "INDUSTRIAL VISION",
-    problem:
-      "A production process needs to locate, identify or inspect components consistently.",
-    goal:
-      "Understand the image acquisition, lighting, inspection and equipment integration requirements.",
+    problem: "A production process needs to locate, identify or inspect components consistently.",
+    goal: "Understand the image acquisition, lighting, inspection and equipment integration requirements.",
     flow: [
       {
         name: "Lighting",
@@ -141,10 +140,8 @@ const solutions = [
     number: "04",
     title: "Automated Material Movement",
     category: "MATERIAL HANDLING",
-    problem:
-      "Materials must move repeatedly between production or warehouse locations.",
-    goal:
-      "Map pickup, transfer and unloading requirements before evaluating automation equipment.",
+    problem: "Materials must move repeatedly between production or warehouse locations.",
+    goal: "Map pickup, transfer and unloading requirements before evaluating automation equipment.",
     flow: [
       {
         name: "Pickup",
@@ -186,7 +183,9 @@ export default function SolutionsPage() {
     <main className="min-h-screen bg-white">
       <header className="bg-brand-navy text-white">
         <div className="mx-auto max-w-7xl px-5 py-14 sm:px-6">
-          <h1 className="text-4xl font-bold tracking-tight sm:text-5xl"><T k="Automation Solutions" /></h1>
+          <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">
+            <T k="Automation Solutions" />
+          </h1>
         </div>
       </header>
 
@@ -196,8 +195,9 @@ export default function SolutionsPage() {
         className="scroll-mt-24 border-b border-slate-200 bg-slate-50 py-16"
       >
         <div className="mx-auto max-w-7xl px-5 sm:px-6">
-
-          <h2 className="mt-3 text-3xl font-bold text-[#102A43] sm:text-4xl"><T k="Choose a Production Challenge" /></h2>
+          <h2 className="mt-3 text-3xl font-bold text-[#102A43] sm:text-4xl">
+            <T k="Choose a Production Challenge" />
+          </h2>
 
           <div className="mt-8 grid gap-4 md:grid-cols-2">
             {solutions.map((solution) => (
@@ -234,11 +234,7 @@ export default function SolutionsPage() {
         <section
           key={solution.id}
           id={solution.id}
-          className={`scroll-mt-24 py-20 ${
-            index % 2 === 0
-              ? "bg-white"
-              : "bg-slate-50"
-          }`}
+          className={`scroll-mt-24 py-20 ${index % 2 === 0 ? "bg-white" : "bg-slate-50"}`}
         >
           <div className="mx-auto max-w-7xl px-5 sm:px-6">
             <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_330px]">
@@ -253,7 +249,9 @@ export default function SolutionsPage() {
 
                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
                   <div className="rounded-xl border border-slate-200 bg-white p-6">
-                    <p className="text-xs font-bold uppercase tracking-wider text-slate-500"><T k="The Problem" /></p>
+                    <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                      <T k="The Problem" />
+                    </p>
 
                     <p className="mt-3 text-sm leading-7 text-[#102A43]">
                       <Label value={solution.problem} />
@@ -261,7 +259,9 @@ export default function SolutionsPage() {
                   </div>
 
                   <div className="rounded-xl border border-blue-200 bg-blue-50 p-6">
-                    <p className="text-xs font-bold uppercase tracking-wider text-blue-700"><T k="Evaluation Goal" /></p>
+                    <p className="text-xs font-bold uppercase tracking-wider text-blue-700">
+                      <T k="Evaluation Goal" />
+                    </p>
 
                     <p className="mt-3 text-sm leading-7 text-[#102A43]">
                       <Label value={solution.goal} />
@@ -271,7 +271,9 @@ export default function SolutionsPage() {
 
                 {/* Different from product cards: system flow */}
                 <div className="mt-8 rounded-2xl bg-[#102A43] p-6 sm:p-8">
-                  <p className="text-xs font-bold uppercase tracking-[0.15em] text-blue-300"><T k="CONCEPTUAL SYSTEM FLOW" /></p>
+                  <p className="text-xs font-bold uppercase tracking-[0.15em] text-blue-300">
+                    <T k="CONCEPTUAL SYSTEM FLOW" />
+                  </p>
 
                   <div className="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
                     {solution.flow.map((step, stepIndex) => (
@@ -300,7 +302,9 @@ export default function SolutionsPage() {
                 </div>
 
                 <div className="mt-8">
-                  <h3 className="text-lg font-bold text-[#102A43]"><T k="Possible System Elements" /></h3>
+                  <h3 className="text-lg font-bold text-[#102A43]">
+                    <T k="Possible System Elements" />
+                  </h3>
 
                   <div className="mt-5 grid gap-3 sm:grid-cols-2">
                     {solution.components.map((component) => (
@@ -308,9 +312,7 @@ export default function SolutionsPage() {
                         key={component}
                         className="flex gap-3 rounded-lg border border-slate-200 bg-white p-4 text-sm leading-6 text-slate-700"
                       >
-                        <span className="font-bold text-blue-600">
-                          +
-                        </span>
+                        <span className="font-bold text-blue-600">+</span>
                         <Label value={component} />
                       </div>
                     ))}
@@ -320,20 +322,20 @@ export default function SolutionsPage() {
 
               {/* Compact engineering brief sidebar */}
               <aside className="self-start rounded-2xl border border-slate-200 bg-white p-7 shadow-sm lg:sticky lg:top-28">
-
-                <h3 className="mt-4 text-xl font-bold text-[#102A43]"><T k="Project requirements" /></h3>
+                <h3 className="mt-4 text-xl font-bold text-[#102A43]">
+                  <T k="Project requirements" />
+                </h3>
 
                 <ol className="mt-6 space-y-5">
                   {solution.questions.map((question, questionIndex) => (
-                    <li
-                      key={question}
-                      className="flex gap-3 text-sm leading-7 text-slate-700"
-                    >
+                    <li key={question} className="flex gap-3 text-sm leading-7 text-slate-700">
                       <span className="font-bold text-blue-600">
                         {String(questionIndex + 1).padStart(2, "0")}
                       </span>
 
-                      <span><Label value={question} /></span>
+                      <span>
+                        <Label value={question} />
+                      </span>
                     </li>
                   ))}
                 </ol>
@@ -355,8 +357,9 @@ export default function SolutionsPage() {
       <section className="bg-[#102A43] py-20 text-white">
         <div className="mx-auto grid max-w-7xl gap-10 px-5 sm:px-6 lg:grid-cols-2 lg:items-center">
           <div>
-
-            <h2 className="mt-4 text-3xl font-bold leading-tight sm:text-4xl"><T k="Project enquiry" /></h2>
+            <h2 className="mt-4 text-3xl font-bold leading-tight sm:text-4xl">
+              <T k="Project enquiry" />
+            </h2>
 
             <Link
               href="/rfq"
@@ -368,7 +371,9 @@ export default function SolutionsPage() {
           </div>
 
           <div className="rounded-2xl border border-blue-300/20 bg-white/5 p-8">
-            <h3 className="text-lg font-bold text-white"><T k="Project requirements" /></h3>
+            <h3 className="text-lg font-bold text-white">
+              <T k="Project requirements" />
+            </h3>
 
             <ul className="mt-6 space-y-4">
               {[
@@ -378,13 +383,8 @@ export default function SolutionsPage() {
                 "Operating environment and safety needs",
                 "Target capacity and purchasing timeline",
               ].map((item) => (
-                <li
-                  key={item}
-                  className="flex gap-3 text-sm leading-6 text-slate-200"
-                >
-                  <span className="font-bold text-blue-400">
-                    ✓
-                  </span>
+                <li key={item} className="flex gap-3 text-sm leading-6 text-slate-200">
+                  <span className="font-bold text-blue-400">✓</span>
                   <Label value={item} />
                 </li>
               ))}

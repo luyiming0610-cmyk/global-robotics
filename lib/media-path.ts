@@ -26,16 +26,19 @@ function checked(root: string, key: string) {
 
 export function mediaPath(key: string, writing = false) {
   const image = /^product-images\/[a-z\d][a-z\d._-]*\.(?:webp|png|jpe?g|avif)$/i.test(key);
-  if (!image && !/^product-datasheets\/[a-f\d-]{36}\.pdf$/i.test(key)) throw new Error("Invalid media key");
+  if (!image && !/^product-datasheets\/[a-f\d-]{36}\.pdf$/i.test(key))
+    throw new Error("Invalid media key");
   if (/[\r\n]/.test(key)) throw new Error("Invalid media key");
 
   const project = realpathSync(/* turbopackIgnore: true */ process.cwd());
   let root = join(/* turbopackIgnore: true */ project, "storage-private");
   const configured = process.env.PRIVATE_MEDIA_ROOT;
   if (configured) {
-    if (!isAbsolute(configured) || !entry(configured, true)) throw new Error("Invalid private media root");
+    if (!isAbsolute(configured) || !entry(configured, true))
+      throw new Error("Invalid private media root");
     root = realpathSync(/* turbopackIgnore: true */ configured);
-    if (inside(project, root) || inside(root, project)) throw new Error("Invalid private media root");
+    if (inside(project, root) || inside(root, project))
+      throw new Error("Invalid private media root");
   } else if ((!image || writing) && process.env.NODE_ENV === "production") {
     throw new Error("Private media root unavailable");
   }

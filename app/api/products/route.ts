@@ -1,4 +1,3 @@
-
 import { connection, NextResponse } from "next/server";
 
 import { prisma } from "@/lib/prisma";
@@ -26,22 +25,32 @@ export async function GET(request?: Request) {
   await connection();
   try {
     const cursor = request && new URL(request.url).searchParams.get("cursor");
-    const query = request ? new URL(request.url).searchParams.get("q")?.trim() ?? "" : "";
+    const query = request ? (new URL(request.url).searchParams.get("q")?.trim() ?? "") : "";
     if (query.length > 80) {
-      return NextResponse.json({ success: false, message: "Invalid search query." }, { status: 400 });
+      return NextResponse.json(
+        { success: false, message: "Invalid search query." },
+        { status: 400 },
+      );
     }
     if (cursor && !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(cursor)) {
-      return NextResponse.json({ success: false, message: "Invalid catalog cursor." }, { status: 400 });
+      return NextResponse.json(
+        { success: false, message: "Invalid catalog cursor." },
+        { status: 400 },
+      );
     }
     const rows = await prisma.product.findMany({
       where: {
         isPublished: true,
         isDemo: false,
-        ...(query ? { OR: [
-          { name: { contains: query, mode: "insensitive" as const } },
-          { modelCode: { contains: query, mode: "insensitive" as const } },
-          { category: { contains: query, mode: "insensitive" as const } },
-        ] } : {}),
+        ...(query
+          ? {
+              OR: [
+                { name: { contains: query, mode: "insensitive" as const } },
+                { modelCode: { contains: query, mode: "insensitive" as const } },
+                { category: { contains: query, mode: "insensitive" as const } },
+              ],
+            }
+          : {}),
       },
 
       select: {
@@ -81,26 +90,25 @@ export async function GET(request?: Request) {
         headers: {
           "Cache-Control": "no-store",
         },
-      }
+      },
     );
   } catch (error) {
     console.error(
       "[Global Robotics] Product API error:",
-      error instanceof Error ? error.name : "Unknown error"
+      error instanceof Error ? error.name : "Unknown error",
     );
 
     return NextResponse.json(
       {
         success: false,
-        message:
-          "The product catalog is temporarily unavailable.",
+        message: "The product catalog is temporarily unavailable.",
       },
       {
         status: 503,
         headers: {
           "Cache-Control": "no-store",
         },
-      }
+      },
     );
   }
 }

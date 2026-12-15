@@ -8,10 +8,7 @@ import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { requirePermission } from "@/lib/require-admin";
 
-import {
-  priceToCents,
-  formatQuotationMoney,
-} from "@/lib/quotation-review";
+import { priceToCents, formatQuotationMoney } from "@/lib/quotation-review";
 
 import PrintQuotationButton from "@/components/admin/PrintQuotationButton";
 
@@ -33,20 +30,23 @@ type Props = {
 };
 
 import { configuredSnapshot } from "@/lib/cpq-commercial";
-import { readSnapshot, getSubtotal, subtotalLabel, type Snapshot, type SnapshotLine } from "@/lib/quotation-snapshot";
+import {
+  readSnapshot,
+  getSubtotal,
+  subtotalLabel,
+  type Snapshot,
+  type SnapshotLine,
+} from "@/lib/quotation-snapshot";
 
-const UUID_RE =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-function lineDescription(
-  snapshot: Snapshot
-): string {
+function lineDescription(snapshot: Snapshot): string {
   return snapshot.lines
     .map(
       (line) =>
         `${line.modelCode || line.description} ` +
         `x ${line.quantity} ` +
-        `@ ${line.unitPrice ?? "unpriced"}`
+        `@ ${line.unitPrice ?? "unpriced"}`,
     )
     .join("; ");
 }
@@ -57,10 +57,7 @@ type Difference = {
   after: string;
 };
 
-function compareVersions(
-  previous: Snapshot,
-  current: Snapshot
-): Difference[] {
+function compareVersions(previous: Snapshot, current: Snapshot): Difference[] {
   const fields: Difference[] = [
     {
       label: "Product Subtotal",
@@ -104,119 +101,79 @@ function compareVersions(
     },
   ];
 
-  return fields.filter(
-    (field) => field.before !== field.after
-  );
+  return fields.filter((field) => field.before !== field.after);
 }
 
-function formatPrice(
-  price: string | null,
-  currency: string
-): string {
+function formatPrice(price: string | null, currency: string): string {
   const cents = priceToCents(price);
 
   if (cents === null) {
     return "Pending";
   }
 
-  return formatQuotationMoney(
-    cents,
-    currency
-  );
+  return formatQuotationMoney(cents, currency);
 }
 
-function formatLineTotal(
-  line: SnapshotLine,
-  currency: string
-): string {
-  const cents = priceToCents(
-    line.unitPrice
-  );
+function formatLineTotal(line: SnapshotLine, currency: string): string {
+  const cents = priceToCents(line.unitPrice);
 
-  if (
-    cents === null ||
-    !Number.isSafeInteger(line.quantity) ||
-    line.quantity < 1
-  ) {
+  if (cents === null || !Number.isSafeInteger(line.quantity) || line.quantity < 1) {
     return "Pending";
   }
 
-  return formatQuotationMoney(
-    cents * BigInt(line.quantity),
-    currency
-  );
+  return formatQuotationMoney(cents * BigInt(line.quantity), currency);
 }
 
-async function BuyerPreviewContent({
-  params,
-  searchParams,
-}: Props) {
+async function BuyerPreviewContent({ params, searchParams }: Props) {
   const session = await requirePermission("sales.manage");
 
-  const [{ id }, query] = await Promise.all([
-    params,
-    searchParams,
-  ]);
+  const [{ id }, query] = await Promise.all([params, searchParams]);
 
   if (!UUID_RE.test(id)) {
     notFound();
   }
 
-  const inquiry =
-    await prisma.inquiry.findFirst({
-      where: { id, company:{is:companyScope(session.user)} },
-      select: {
-        source: true,
-        quotation: {
-          select: {
-            quotationNumber: true,
-            status: true,
-            revisions: {
-              orderBy: {
-                version: "desc",
-              },
-              select: {
-                id: true,
-                version: true,
-                createdAt: true,
-                snapshot: true,
-              },
+  const inquiry = await prisma.inquiry.findFirst({
+    where: { id, company: { is: companyScope(session.user) } },
+    select: {
+      source: true,
+      quotation: {
+        select: {
+          quotationNumber: true,
+          status: true,
+          revisions: {
+            orderBy: {
+              version: "desc",
+            },
+            select: {
+              id: true,
+              version: true,
+              createdAt: true,
+              snapshot: true,
             },
           },
         },
       },
-    });
+    },
+  });
 
   if (!inquiry) {
     notFound();
   }
 
-  const base =
-    `/admin/inquiries/${id}/quote`;
+  const base = `/admin/inquiries/${id}/quote`;
 
-  const previewBase =
-    `${base}/buyer-preview`;
+  const previewBase = `${base}/buyer-preview`;
 
-  const revisions =
-    inquiry.quotation?.revisions ?? [];
+  const revisions = inquiry.quotation?.revisions ?? [];
 
-  const requestedVersion = Array.isArray(
-    query.version
-  )
-    ? ""
-    : query.version;
+  const requestedVersion = Array.isArray(query.version) ? "" : query.version;
 
   const selectedRevision =
     requestedVersion === undefined
       ? revisions[0]
-      : /^[1-9]\d{0,5}$/.test(
-          requestedVersion
-        )
-        ? revisions.find(
-            (revision) =>
-              revision.version ===
-              Number(requestedVersion)
-          )
+      : /^[1-9]\d{0,5}$/.test(requestedVersion)
+        ? revisions.find((revision) => revision.version === Number(requestedVersion))
         : undefined;
 
   if (!selectedRevision) {
@@ -227,14 +184,10 @@ async function BuyerPreviewContent({
             VERSION CONTROL
           </p>
 
-          <h1 className="mt-4 text-3xl font-bold text-[#102A43]">
-            No Available Quotation Version
-          </h1>
+          <h1 className="mt-4 text-3xl font-bold text-[#102A43]">No Available Quotation Version</h1>
 
           <p className="mt-4 text-sm leading-8 text-slate-600">
-            No reviewed quotation version
-            matches the selected number.
-            Drafts are not available for
+            No reviewed quotation version matches the selected number. Drafts are not available for
             buyer-layout preview.
           </p>
 
@@ -262,59 +215,32 @@ async function BuyerPreviewContent({
     );
   }
 
-  const selected =
-    readSnapshot(
-      selectedRevision.snapshot
-    );
+  const selected = readSnapshot(selectedRevision.snapshot);
 
-  const previousRevision =
-    revisions.find(
-      (revision) =>
-        revision.version <
-        selectedRevision.version
-    );
+  const previousRevision = revisions.find(
+    (revision) => revision.version < selectedRevision.version,
+  );
 
-  const previous =
-    previousRevision
-      ? readSnapshot(
-          previousRevision.snapshot
-        )
-      : null;
+  const previous = previousRevision ? readSnapshot(previousRevision.snapshot) : null;
 
-  const differences =
-    previous
-      ? compareVersions(
-          previous,
-          selected
-        )
-      : [];
+  const differences = previous ? compareVersions(previous, selected) : [];
 
-  const currentSubtotal =
-    getSubtotal(selected);
+  const currentSubtotal = getSubtotal(selected);
 
-  const previousSubtotal =
-    previous
-      ? getSubtotal(previous)
-      : null;
+  const previousSubtotal = previous ? getSubtotal(previous) : null;
 
   const canCalculateDifference =
     previous !== null &&
     previousSubtotal !== null &&
     currentSubtotal !== null &&
-    previous.currency ===
-      selected.currency;
+    previous.currency === selected.currency;
 
   const differenceCents =
-    canCalculateDifference &&
-    currentSubtotal !== null &&
-    previousSubtotal !== null
-      ? currentSubtotal -
-        previousSubtotal
+    canCalculateDifference && currentSubtotal !== null && previousSubtotal !== null
+      ? currentSubtotal - previousSubtotal
       : null;
 
-  const isLatest =
-    selectedRevision.id ===
-    revisions[0]?.id;
+  const isLatest = selectedRevision.id === revisions[0]?.id;
 
   return (
     <main className="min-h-screen bg-[#E8EEF5] px-4 py-10 sm:px-6">
@@ -364,7 +290,6 @@ async function BuyerPreviewContent({
       `}</style>
 
       <div className="mx-auto max-w-6xl">
-
         {/* Toolbar */}
         <div className="mb-7 flex flex-wrap items-start justify-between gap-5">
           <div>
@@ -379,14 +304,10 @@ async function BuyerPreviewContent({
               QUOTATION / DOCUMENT CONTROL
             </p>
 
-            <h1 className="mt-3 text-3xl font-bold text-[#102A43]">
-              Buyer Layout Preview
-            </h1>
+            <h1 className="mt-3 text-3xl font-bold text-[#102A43]">Buyer Layout Preview</h1>
 
             <p className="mt-3 max-w-2xl text-sm leading-7 text-slate-600">
-              Viewing historical version V
-              {selectedRevision.version}.
-              This is an internal document
+              Viewing historical version V{selectedRevision.version}. This is an internal document
               sample, not an issued quotation.
             </p>
           </div>
@@ -398,53 +319,38 @@ async function BuyerPreviewContent({
         <section className="mb-6 rounded-2xl border border-slate-200 bg-white p-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 className="text-base font-bold text-[#102A43]">
-                Select a Reviewed Version
-              </h2>
+              <h2 className="text-base font-bold text-[#102A43]">Select a Reviewed Version</h2>
 
               <p className="mt-2 text-sm text-slate-500">
-                The document below always uses
-                the selected historical snapshot.
+                The document below always uses the selected historical snapshot.
               </p>
             </div>
 
             <span className="rounded-full bg-slate-100 px-3 py-2 text-xs font-bold text-[#102A43]">
-              Current draft status:{" "}
-              {inquiry.quotation?.status ?? "NONE"}
+              Current draft status: {inquiry.quotation?.status ?? "NONE"}
             </span>
           </div>
 
           <div className="mt-5 flex flex-wrap gap-3">
             {revisions.map((revision) => {
-              const active =
-                revision.id ===
-                selectedRevision.id;
+              const active = revision.id === selectedRevision.id;
 
               return (
                 <Link
                   key={revision.id}
-                  href={
-                    `${previewBase}?version=` +
-                    revision.version
-                  }
-                  aria-current={
-                    active ? "page" : undefined
-                  }
+                  href={`${previewBase}?version=` + revision.version}
+                  aria-current={active ? "page" : undefined}
                   className={`inline-flex min-h-11 items-center rounded-lg border px-5 py-3 text-sm font-bold transition ${
                     active
                       ? "border-blue-600 bg-blue-600"
                       : "border-slate-200 bg-white hover:bg-blue-50"
                   }`}
                   style={{
-                    color: active
-                      ? "#FFFFFF"
-                      : "#102A43",
+                    color: active ? "#FFFFFF" : "#102A43",
                   }}
                 >
                   Version V{revision.version}
-                  {revision.id === revisions[0]?.id
-                    ? " · Latest"
-                    : ""}
+                  {revision.id === revisions[0]?.id ? " · Latest" : ""}
                 </Link>
               );
             })}
@@ -452,9 +358,7 @@ async function BuyerPreviewContent({
 
           {!isLatest && (
             <p className="mt-5 rounded-lg bg-amber-50 p-4 text-sm text-amber-900">
-              You are viewing an older version.
-              It may contain superseded prices
-              or delivery terms.
+              You are viewing an older version. It may contain superseded prices or delivery terms.
             </p>
           )}
         </section>
@@ -466,19 +370,14 @@ async function BuyerPreviewContent({
               INTERNAL COMPARISON
             </p>
 
-            <h2 className="mt-2 text-xl font-bold text-[#102A43]">
-              Changes from Previous Version
-            </h2>
+            <h2 className="mt-2 text-xl font-bold text-[#102A43]">Changes from Previous Version</h2>
           </div>
 
           <div className="p-6">
-            {!previous ||
-            !previousRevision ? (
+            {!previous || !previousRevision ? (
               <p className="text-sm leading-7 text-slate-600">
-                V{selectedRevision.version} is
-                the first recorded review
-                version. There is no earlier
-                version to compare.
+                V{selectedRevision.version} is the first recorded review version. There is no
+                earlier version to compare.
               </p>
             ) : (
               <>
@@ -504,54 +403,37 @@ async function BuyerPreviewContent({
                   </div>
 
                   <div className="rounded-xl bg-blue-50 p-5">
-                    <p className="text-xs font-bold text-blue-700">
-                      Subtotal Difference
-                    </p>
+                    <p className="text-xs font-bold text-blue-700">Subtotal Difference</p>
 
                     <p className="mt-3 text-lg font-bold text-[#102A43]">
                       {differenceCents === null
                         ? "Not comparable"
-                        : formatQuotationMoney(
-                            differenceCents,
-                            selected.currency
-                          )}
+                        : formatQuotationMoney(differenceCents, selected.currency)}
                     </p>
                   </div>
                 </div>
 
                 {differences.length === 0 ? (
                   <p className="mt-5 text-sm text-slate-600">
-                    No changes detected in the
-                    compared fields.
+                    No changes detected in the compared fields.
                   </p>
                 ) : (
                   <div className="mt-6 overflow-x-auto">
                     <table className="w-full min-w-[520px] text-left text-sm">
                       <thead>
                         <tr className="border-b border-slate-200 text-slate-500">
-                          <th className="px-3 py-3">
-                            Changed Field
-                          </th>
+                          <th className="px-3 py-3">Changed Field</th>
 
-                          <th className="px-3 py-3">
-                            V{previousRevision.version}
-                          </th>
+                          <th className="px-3 py-3">V{previousRevision.version}</th>
 
-                          <th className="px-3 py-3">
-                            V{selectedRevision.version}
-                          </th>
+                          <th className="px-3 py-3">V{selectedRevision.version}</th>
                         </tr>
                       </thead>
 
                       <tbody>
                         {differences.map((field) => (
-                          <tr
-                            key={field.label}
-                            className="border-b border-slate-100 align-top"
-                          >
-                            <td className="px-3 py-4 font-bold text-[#102A43]">
-                              {field.label}
-                            </td>
+                          <tr key={field.label} className="border-b border-slate-100 align-top">
+                            <td className="px-3 py-4 font-bold text-[#102A43]">{field.label}</td>
 
                             <td className="max-w-64 break-words px-3 py-4 text-slate-600">
                               {field.before}
@@ -577,11 +459,8 @@ async function BuyerPreviewContent({
           </p>
 
           <p className="mt-2 text-sm leading-7 text-amber-900">
-            The selected version may contain
-            unverified commercial information.
-            Internal notes are excluded.
-            Do not send this document to a
-            customer.
+            The selected version may contain unverified commercial information. Internal notes are
+            excluded. Do not send this document to a customer.
           </p>
         </div>
 
@@ -593,9 +472,7 @@ async function BuyerPreviewContent({
           <header className="border-b-2 border-[#102A43] pb-7">
             <div className="flex flex-wrap items-start justify-between gap-5">
               <div>
-                <p className="text-2xl font-extrabold tracking-tight">
-                  Global Robotics
-                </p>
+                <p className="text-2xl font-extrabold tracking-tight">Global Robotics</p>
 
                 <p className="mt-2 text-xs uppercase tracking-widest text-blue-700">
                   Industrial Automation
@@ -603,9 +480,7 @@ async function BuyerPreviewContent({
               </div>
 
               <div className="sm:text-right">
-                <p className="text-3xl font-bold">
-                  QUOTATION
-                </p>
+                <p className="text-3xl font-bold">QUOTATION</p>
 
                 <p className="mt-2 font-mono text-xs text-slate-500">
                   {selected.quotationNumber}
@@ -620,9 +495,7 @@ async function BuyerPreviewContent({
                 SAMPLE — NOT APPROVED OR ISSUED
               </p>
 
-              <p className="mt-1 text-xs text-amber-800">
-                INTERNAL REVIEW ONLY
-              </p>
+              <p className="mt-1 text-xs text-amber-800">INTERNAL REVIEW ONLY</p>
             </div>
           </header>
 
@@ -632,21 +505,13 @@ async function BuyerPreviewContent({
                 Prepared For
               </p>
 
-              <p className="mt-3 text-base font-bold">
-                {selected.companyName}
-              </p>
+              <p className="mt-3 text-base font-bold">{selected.companyName}</p>
 
-              <p className="mt-2 text-sm text-slate-600">
-                {selected.companyCountry}
-              </p>
+              <p className="mt-2 text-sm text-slate-600">{selected.companyCountry}</p>
 
-              <p className="mt-2 text-sm text-slate-600">
-                {selected.contactName}
-              </p>
+              <p className="mt-2 text-sm text-slate-600">{selected.contactName}</p>
 
-              <p className="mt-2 break-all text-sm text-slate-600">
-                {selected.contactEmail}
-              </p>
+              <p className="mt-2 break-all text-sm text-slate-600">{selected.contactEmail}</p>
             </div>
 
             <div className="sm:text-right">
@@ -655,93 +520,59 @@ async function BuyerPreviewContent({
               </p>
 
               <p className="mt-3 text-sm">
-                Historical version:{" "}
-                <strong>
-                  V{selectedRevision.version}
-                </strong>
+                Historical version: <strong>V{selectedRevision.version}</strong>
               </p>
 
               <p className="mt-2 text-sm text-slate-600">
-                Reviewed:{" "}
-                {selectedRevision.createdAt
-                  .toISOString()
-                  .slice(0, 10)}
+                Reviewed: {selectedRevision.createdAt.toISOString().slice(0, 10)}
               </p>
 
-              <p className="mt-2 text-sm text-slate-600">
-                Valid Until:{" "}
-                {selected.validUntil}
-              </p>
+              <p className="mt-2 text-sm text-slate-600">Valid Until: {selected.validUntil}</p>
             </div>
           </section>
 
           <section className="mt-10">
-            <h2 className="mb-4 text-sm font-bold">
-              Products and Pricing
-            </h2>
+            <h2 className="mb-4 text-sm font-bold">Products and Pricing</h2>
 
             <div className="overflow-x-auto">
               <table className="w-full border-collapse text-left text-xs sm:text-sm">
                 <thead>
                   <tr className="bg-[#102A43] text-white">
-                    <th className="px-3 py-4">
-                      Product / Description
-                    </th>
+                    <th className="px-3 py-4">Product / Description</th>
 
-                    <th className="px-3 py-4 text-right">
-                      Qty
-                    </th>
+                    <th className="px-3 py-4 text-right">Qty</th>
 
-                    <th className="px-3 py-4 text-right">
-                      Unit Price
-                    </th>
+                    <th className="px-3 py-4 text-right">Unit Price</th>
 
-                    <th className="px-3 py-4 text-right">
-                      Amount
-                    </th>
+                    <th className="px-3 py-4 text-right">Amount</th>
                   </tr>
                 </thead>
 
                 <tbody>
-                  {selected.lines.map(
-                    (line, index) => (
-                      <tr
-                        key={index}
-                        className="border-b border-slate-200"
-                      >
-                        <td className="px-3 py-4">
-                          <p className="font-semibold">
-                            {line.description}
-                          </p>
-                          {line.requirements && <p className="mt-1 whitespace-pre-wrap">{line.requirements}</p>}
+                  {selected.lines.map((line, index) => (
+                    <tr key={index} className="border-b border-slate-200">
+                      <td className="px-3 py-4">
+                        <p className="font-semibold">{line.description}</p>
+                        {line.requirements && (
+                          <p className="mt-1 whitespace-pre-wrap">{line.requirements}</p>
+                        )}
 
-                          {line.modelCode && (
-                            <p className="mt-1 font-mono text-xs text-slate-500">
-                              {line.modelCode}
-                            </p>
-                          )}
-                        </td>
+                        {line.modelCode && (
+                          <p className="mt-1 font-mono text-xs text-slate-500">{line.modelCode}</p>
+                        )}
+                      </td>
 
-                        <td className="px-3 py-4 text-right">
-                          {line.quantity}
-                        </td>
+                      <td className="px-3 py-4 text-right">{line.quantity}</td>
 
-                        <td className="px-3 py-4 text-right">
-                          {formatPrice(
-                            line.unitPrice,
-                            selected.currency
-                          )}
-                        </td>
+                      <td className="px-3 py-4 text-right">
+                        {formatPrice(line.unitPrice, selected.currency)}
+                      </td>
 
-                        <td className="px-3 py-4 text-right font-bold">
-                          {formatLineTotal(
-                            line,
-                            selected.currency
-                          )}
-                        </td>
-                      </tr>
-                    )
-                  )}
+                      <td className="px-3 py-4 text-right font-bold">
+                        {formatLineTotal(line, selected.currency)}
+                      </td>
+                    </tr>
+                  ))}
                 </tbody>
               </table>
             </div>
@@ -750,52 +581,39 @@ async function BuyerPreviewContent({
               <div className="w-full border-t-2 border-[#102A43] pt-4 sm:w-80">
                 <div className="flex justify-between gap-4 text-base font-bold">
                   <span>
-                    {configuredSnapshot(selectedRevision.snapshot)?"Quotation total":"Product Subtotal"}
+                    {configuredSnapshot(selectedRevision.snapshot)
+                      ? "Quotation total"
+                      : "Product Subtotal"}
                   </span>
 
-                  <span>
-                    {subtotalLabel(selected)}
-                  </span>
+                  <span>{subtotalLabel(selected)}</span>
                 </div>
               </div>
             </div>
 
             <p className="mt-4 text-xs leading-6 text-slate-500">
-              {configuredSnapshot(selectedRevision.snapshot)?"The total includes the freight and tax shown in the frozen quotation. Unlisted charges are not included.":"Product subtotal only. Freight, tax, insurance, customs duties and other charges are not independently verified."}
+              {configuredSnapshot(selectedRevision.snapshot)
+                ? "The total includes the freight and tax shown in the frozen quotation. Unlisted charges are not included."
+                : "Product subtotal only. Freight, tax, insurance, customs duties and other charges are not independently verified."}
             </p>
           </section>
 
           <section className="mt-10 border-t border-slate-200 pt-7">
-            <h2 className="text-sm font-bold">
-              Commercial Terms
-            </h2>
+            <h2 className="text-sm font-bold">Commercial Terms</h2>
 
             <dl className="mt-5 grid gap-x-8 gap-y-5 sm:grid-cols-2">
               {[
                 ["Currency", selected.currency],
                 ["Incoterm", selected.incoterm],
-                [
-                  "Named Place",
-                  selected.deliveryPlace,
-                ],
+                ["Named Place", selected.deliveryPlace],
                 ["Lead Time", selected.leadTime],
-                [
-                  "Payment Terms",
-                  selected.paymentTerms,
-                ],
-                [
-                  "Valid Until",
-                  selected.validUntil,
-                ],
+                ["Payment Terms", selected.paymentTerms],
+                ["Valid Until", selected.validUntil],
               ].map(([label, value]) => (
                 <div key={label}>
-                  <dt className="text-xs font-bold uppercase text-slate-500">
-                    {label}
-                  </dt>
+                  <dt className="text-xs font-bold uppercase text-slate-500">{label}</dt>
 
-                  <dd className="mt-2 text-sm leading-7">
-                    {value}
-                  </dd>
+                  <dd className="mt-2 text-sm leading-7">{value}</dd>
                 </div>
               ))}
             </dl>
@@ -803,34 +621,24 @@ async function BuyerPreviewContent({
 
           <footer className="mt-12 border-t border-slate-200 pt-6">
             <p className="text-xs leading-6 text-slate-500">
-              Global Robotics is a demonstration
-              project brand. This sample does
-              not identify a verified legal
-              seller or establish a binding
-              commercial offer.
+              Global Robotics is a demonstration project brand. This sample does not identify a
+              verified legal seller or establish a binding commercial offer.
             </p>
 
-            <p className="mt-4 text-xs font-bold text-amber-900">
-              NOT FOR CUSTOMER DISTRIBUTION
-            </p>
+            <p className="mt-4 text-xs font-bold text-amber-900">NOT FOR CUSTOMER DISTRIBUTION</p>
           </footer>
         </article>
 
         <p className="mt-6 text-center text-xs leading-7 text-slate-500">
-          Selected version: V
-          {selectedRevision.version}.
-          The PDF printout uses this version,
-          not the current editable draft.
-          No email is sent.
+          Selected version: V{selectedRevision.version}. The PDF printout uses this version, not the
+          current editable draft. No email is sent.
         </p>
       </div>
     </main>
   );
 }
 
-export default function BuyerPreviewPage(
-  props: Props
-) {
+export default function BuyerPreviewPage(props: Props) {
   return (
     <Suspense
       fallback={

@@ -2,7 +2,6 @@ import { hasAdminPermission } from "@/lib/admin-permissions";
 
 import { readMedia } from "@/lib/read-media";
 
-
 import { connection, NextResponse } from "next/server";
 
 import { auth } from "@/lib/auth";
@@ -15,11 +14,9 @@ type Context = {
   }>;
 };
 
-const UUID_RE =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-const STORED_PDF_RE =
-  /^product-datasheets\/[0-9a-f-]{36}\.pdf$/i;
+const STORED_PDF_RE = /^product-datasheets\/[0-9a-f-]{36}\.pdf$/i;
 
 function unavailable() {
   return NextResponse.json(
@@ -29,14 +26,11 @@ function unavailable() {
       headers: {
         "Cache-Control": "no-store",
       },
-    }
+    },
   );
 }
 
-export async function GET(
-  request: Request,
-  { params }: Context
-) {
+export async function GET(request: Request, { params }: Context) {
   await connection();
 
   const { slug, id } = await params;
@@ -58,8 +52,7 @@ export async function GET(
     return unavailable();
   }
 
-  const publiclyAvailable =
-    product.isPublished && !product.isDemo;
+  const publiclyAvailable = product.isPublished && !product.isDemo;
 
   if (!publiclyAvailable) {
     const url = new URL(request.url);
@@ -100,15 +93,11 @@ export async function GET(
   try {
     const file = await readMedia(media.path);
 
-    const downloadName = (
-      media.originalName ?? "product-datasheet.pdf"
-    )
+    const downloadName = (media.originalName ?? "product-datasheet.pdf")
       .replace(/[^a-zA-Z0-9._-]/g, "_")
       .slice(0, 120);
 
-    const safeName = downloadName
-      .toLowerCase()
-      .endsWith(".pdf")
+    const safeName = downloadName.toLowerCase().endsWith(".pdf")
       ? downloadName
       : `${downloadName}.pdf`;
 
@@ -116,8 +105,7 @@ export async function GET(
       status: 200,
       headers: {
         "Content-Type": "application/pdf",
-        "Content-Disposition":
-          `attachment; filename="${safeName}"`,
+        "Content-Disposition": `attachment; filename="${safeName}"`,
         "Content-Length": String(file.length),
         "Cache-Control": "private, no-store",
         "X-Content-Type-Options": "nosniff",

@@ -1,4 +1,8 @@
-﻿import { T as FinalUiText, LocalizedElement as FinalUiElement, LocalizedOption as FinalUiOption } from "@/components/i18n/LanguageProvider";
+﻿import {
+  T as FinalUiText,
+  LocalizedElement as FinalUiElement,
+  LocalizedOption as FinalUiOption,
+} from "@/components/i18n/LanguageProvider";
 import { T as UiText } from "@/components/i18n/LanguageProvider";
 import { T } from "@/components/i18n/LanguageProvider";
 import { Suspense } from "react";
@@ -31,14 +35,14 @@ type Params = {
 type Props = { searchParams: Promise<Params> };
 
 function first(value?: string | string[]): string {
-  return Array.isArray(value) ? value[0] ?? "" : value ?? "";
+  return Array.isArray(value) ? (value[0] ?? "") : (value ?? "");
 }
 
 function parseCategories(raw?: string | string[]): { valid: string[]; invalid: boolean } {
-  const items = (Array.isArray(raw) ? raw : raw ? [raw] : []).map(v => v.trim()).filter(Boolean);
-  const validSlugs = new Set<string>(PRODUCT_CATEGORIES.map(c => c.slug));
-  const invalid = items.some(item => !validSlugs.has(item));
-  return { valid: [...new Set(items.filter(item => validSlugs.has(item)))], invalid };
+  const items = (Array.isArray(raw) ? raw : raw ? [raw] : []).map((v) => v.trim()).filter(Boolean);
+  const validSlugs = new Set<string>(PRODUCT_CATEGORIES.map((c) => c.slug));
+  const invalid = items.some((item) => !validSlugs.has(item));
+  return { valid: [...new Set(items.filter((item) => validSlugs.has(item)))], invalid };
 }
 
 async function Results({ searchParams }: Props) {
@@ -57,18 +61,30 @@ async function Results({ searchParams }: Props) {
     (repeatRaw && !convertMetricInput(repeatRaw, repeatUnit, "repeatabilityMm")) ||
     application.length > 100
   ) {
-    return <p role="alert" className="mt-8 text-red-700"><UiText k={"Enter valid positive values and supported units."} /></p>;
+    return (
+      <p role="alert" className="mt-8 text-red-700">
+        <UiText k={"Enter valid positive values and supported units."} />
+      </p>
+    );
   }
 
-  const payloadKg = payloadRaw ? convertMetricInput(payloadRaw, payloadUnit, "payloadKg")! : undefined;
+  const payloadKg = payloadRaw
+    ? convertMetricInput(payloadRaw, payloadUnit, "payloadKg")!
+    : undefined;
   const reachMm = reachRaw ? convertMetricInput(reachRaw, reachUnit, "reachMm")! : undefined;
-  const repeatabilityMm = repeatRaw ? convertMetricInput(repeatRaw, repeatUnit, "repeatabilityMm")! : undefined;
+  const repeatabilityMm = repeatRaw
+    ? convertMetricInput(repeatRaw, repeatUnit, "repeatabilityMm")!
+    : undefined;
   if (
     (payloadKg !== undefined && payloadKg > 1_000_000) ||
     (reachMm !== undefined && reachMm > 10_000_000) ||
     (repeatabilityMm !== undefined && repeatabilityMm > 1_000_000)
   ) {
-    return <p role="alert" className="mt-8 text-red-700"><UiText k={"Enter valid positive values."} /></p>;
+    return (
+      <p role="alert" className="mt-8 text-red-700">
+        <UiText k={"Enter valid positive values."} />
+      </p>
+    );
   }
 
   const criteria: SelectionCriteria = {
@@ -79,7 +95,12 @@ async function Results({ searchParams }: Props) {
   };
 
   const { valid: categories, invalid } = parseCategories(params.category);
-  if (invalid) return <p role="alert" className="mt-8 text-red-700"><UiText k={"Invalid category."} /></p>;
+  if (invalid)
+    return (
+      <p role="alert" className="mt-8 text-red-700">
+        <UiText k={"Invalid category."} />
+      </p>
+    );
 
   const definitions = categories.length
     ? await prisma.productAttributeDefinition.findMany({
@@ -89,12 +110,18 @@ async function Results({ searchParams }: Props) {
       })
     : [];
   const allowed = new Set(
-    definitions.flatMap(def =>
-      def.kind === "NUMBER" ? [`attr-${def.id}-min`, `attr-${def.id}-max`, `attr-${def.id}-unit`] : [`attr-${def.id}`],
+    definitions.flatMap((def) =>
+      def.kind === "NUMBER"
+        ? [`attr-${def.id}-min`, `attr-${def.id}-max`, `attr-${def.id}-unit`]
+        : [`attr-${def.id}`],
     ),
   );
-  if (Object.keys(params).some(key => key.startsWith("attr-") && !allowed.has(key))) {
-    return <p role="alert" className="mt-8 text-red-700"><UiText k={"Invalid attribute."} /></p>;
+  if (Object.keys(params).some((key) => key.startsWith("attr-") && !allowed.has(key))) {
+    return (
+      <p role="alert" className="mt-8 text-red-700">
+        <UiText k={"Invalid attribute."} />
+      </p>
+    );
   }
 
   const selected: SelectionAttribute[] = [];
@@ -107,10 +134,22 @@ async function Results({ searchParams }: Props) {
         : [def.standardUnit];
       const unit = first(params[`attr-${def.id}-unit`]).trim() || def.standardUnit;
       const unitsToCheck = allowedUnits.length ? allowedUnits : [def.standardUnit];
-      const min = rawMin ? normalizeAttributeNumber(rawMin, unit, def.standardUnit, unitsToCheck) : null;
-      const max = rawMax ? normalizeAttributeNumber(rawMax, unit, def.standardUnit, unitsToCheck) : null;
-      if ((rawMin && min === null) || (rawMax && max === null) || (min !== null && max !== null && Number(min) > Number(max))) {
-        return <p role="alert" className="mt-8 text-red-700"><UiText k={"Invalid attribute range or unit."} /></p>;
+      const min = rawMin
+        ? normalizeAttributeNumber(rawMin, unit, def.standardUnit, unitsToCheck)
+        : null;
+      const max = rawMax
+        ? normalizeAttributeNumber(rawMax, unit, def.standardUnit, unitsToCheck)
+        : null;
+      if (
+        (rawMin && min === null) ||
+        (rawMax && max === null) ||
+        (min !== null && max !== null && Number(min) > Number(max))
+      ) {
+        return (
+          <p role="alert" className="mt-8 text-red-700">
+            <UiText k={"Invalid attribute range or unit."} />
+          </p>
+        );
       }
       if (min !== null || max !== null) {
         selected.push({
@@ -130,14 +169,24 @@ async function Results({ searchParams }: Props) {
         (def.kind === "ENUM" && (!Array.isArray(def.options) || !def.options.includes(value))) ||
         !["TEXT", "ENUM", "BOOLEAN"].includes(def.kind)
       ) {
-        return <p role="alert" className="mt-8 text-red-700"><UiText k={"Invalid attribute value."} /></p>;
+        return (
+          <p role="alert" className="mt-8 text-red-700">
+            <UiText k={"Invalid attribute value."} />
+          </p>
+        );
       }
-      selected.push({ id: def.id, category: def.category, kind: def.kind as "TEXT" | "ENUM" | "BOOLEAN", value });
+      selected.push({
+        id: def.id,
+        category: def.category,
+        kind: def.kind as "TEXT" | "ENUM" | "BOOLEAN",
+        value,
+      });
     }
   }
   if (selected.length) criteria.attributes = selected;
   if (!Object.keys(criteria).length && !categories.length) return null;
-  if (!Object.keys(criteria).length && categories.length && first(params.configure) === "1") return null;
+  if (!Object.keys(criteria).length && categories.length && first(params.configure) === "1")
+    return null;
   if (!Object.keys(criteria).length) return null;
 
   let cursor: string | undefined;
@@ -146,7 +195,11 @@ async function Results({ searchParams }: Props) {
   let scanned = 0;
   do {
     const rows = await prisma.product.findMany({
-      where: { isPublished: true, isDemo: false, ...(categories.length ? { category: { in: categories } } : {}) },
+      where: {
+        isPublished: true,
+        isDemo: false,
+        ...(categories.length ? { category: { in: categories } } : {}),
+      },
       select: {
         id: true,
         name: true,
@@ -183,19 +236,24 @@ async function Results({ searchParams }: Props) {
     <section aria-live="polite" className="mt-10">
       <h2 className="text-xl font-semibold">
         {cursor ? <FinalUiText k={"At least "} /> : ""}
-        {count} <UiText k={"matching products"} />{count > 50 ? " · showing top 50" : ""}
+        {count} <UiText k={"matching products"} />
+        {count > 50 ? " · showing top 50" : ""}
       </h2>
       {(payloadUnit !== "kg" || reachUnit !== "mm" || repeatUnit !== "mm") && (
         <p className="mt-2 text-xs text-slate-600">
           <UiText k={"Converted criteria:"} />
           {payloadKg !== undefined ? ` Payload ≥ ${Number(payloadKg.toPrecision(6))} kg` : ""}
           {reachMm !== undefined ? ` · Reach ≥ ${Number(reachMm.toPrecision(6))} mm` : ""}
-          {repeatabilityMm !== undefined ? ` · Repeatability ≤ ${Number(repeatabilityMm.toPrecision(6))} mm` : ""}
+          {repeatabilityMm !== undefined
+            ? ` · Repeatability ≤ ${Number(repeatabilityMm.toPrecision(6))} mm`
+            : ""}
         </p>
       )}
       {cursor && (
         <p className="mt-2 text-sm text-amber-800">
-          <UiText k={"Results cover the first 2,000 catalog products; contact us for a complete search."} />
+          <UiText
+            k={"Results cover the first 2,000 catalog products; contact us for a complete search."}
+          />
         </p>
       )}
       {matches.length ? (
@@ -210,7 +268,8 @@ async function Results({ searchParams }: Props) {
                   {product.name} · {product.modelCode}
                 </Link>
                 <span className="rounded bg-slate-100 px-2 py-1 text-xs font-medium text-slate-700">
-                  {PRODUCT_CATEGORIES.find(c => c.slug === product.category)?.label ?? product.category}
+                  {PRODUCT_CATEGORIES.find((c) => c.slug === product.category)?.label ??
+                    product.category}
                 </span>
               </div>
               <p className="mt-2 text-sm text-slate-600">{reasons.join(" · ")}</p>
@@ -228,7 +287,11 @@ async function Results({ searchParams }: Props) {
         </ul>
       ) : (
         <p className="mt-4 text-slate-600">
-          {cursor ? <FinalUiText k={"No matches in searched records."} /> : <FinalUiText k={"No matching products."} />}{" "}
+          {cursor ? (
+            <FinalUiText k={"No matches in searched records."} />
+          ) : (
+            <FinalUiText k={"No matching products."} />
+          )}{" "}
           <Link href="/rfq" className="font-semibold text-blue-700">
             <UiText k={"Request assistance →"} />
           </Link>
@@ -248,18 +311,26 @@ async function SelectionContent(props: Props) {
         take: 40,
       })
     : [];
-  const field = "mt-2 block min-w-0 w-full max-w-full rounded-md border border-slate-300 bg-white px-3 py-2";
+  const field =
+    "mt-2 block min-w-0 w-full max-w-full rounded-md border border-slate-300 bg-white px-3 py-2";
   const metricField = `${field} flex-1 basis-0`;
-  const unitSelect = "mt-2 min-w-0 max-w-[40%] shrink-0 rounded-md border border-slate-300 bg-white px-2 py-2 text-sm";
+  const unitSelect =
+    "mt-2 min-w-0 max-w-[40%] shrink-0 rounded-md border border-slate-300 bg-white px-2 py-2 text-sm";
 
   return (
     <main className="gr-selection mx-auto w-full min-w-0 min-h-[70vh] max-w-7xl px-5 py-16 sm:px-8">
-      <h1 className="text-3xl font-semibold"><T k="Product Selection" /></h1>
-      <p className="mt-3 text-sm text-slate-600"><T k="Results use recorded specifications and require engineering verification." /></p>
+      <h1 className="text-3xl font-semibold">
+        <T k="Product Selection" />
+      </h1>
+      <p className="mt-3 text-sm text-slate-600">
+        <T k="Results use recorded specifications and require engineering verification." />
+      </p>
       <form method="get" className="mt-8 min-w-0 space-y-6">
         <div className="gr-selection-grid grid min-w-0 gap-6 sm:grid-cols-2 xl:grid-cols-4">
           <div className="min-w-0 text-sm font-medium">
-            <label htmlFor="sel-payload"><T k="Minimum payload" /></label>
+            <label htmlFor="sel-payload">
+              <T k="Minimum payload" />
+            </label>
             <div className="gr-selection-metric flex min-w-0 gap-2">
               <input
                 id="sel-payload"
@@ -271,21 +342,27 @@ async function SelectionContent(props: Props) {
                 step="any"
                 defaultValue={first(params.payload)}
               />
-              <FinalUiElement as="select" i18nFields={["aria-label"]}
+              <FinalUiElement
+                as="select"
+                i18nFields={["aria-label"]}
                 aria-label="Payload unit"
                 name="payloadUnit"
                 defaultValue={first(params.payloadUnit) || "kg"}
                 className={unitSelect}
               >
-                {SELECTION_METRIC_UNITS.payloadKg.map(u => (
-                  <option key={u} value={u}>{u}</option>
+                {SELECTION_METRIC_UNITS.payloadKg.map((u) => (
+                  <option key={u} value={u}>
+                    {u}
+                  </option>
                 ))}
               </FinalUiElement>
             </div>
           </div>
 
           <div className="min-w-0 text-sm font-medium">
-            <label htmlFor="sel-reach"><T k="Minimum reach" /></label>
+            <label htmlFor="sel-reach">
+              <T k="Minimum reach" />
+            </label>
             <div className="gr-selection-metric flex min-w-0 gap-2">
               <input
                 id="sel-reach"
@@ -297,21 +374,27 @@ async function SelectionContent(props: Props) {
                 step="any"
                 defaultValue={first(params.reach)}
               />
-              <FinalUiElement as="select" i18nFields={["aria-label"]}
+              <FinalUiElement
+                as="select"
+                i18nFields={["aria-label"]}
                 aria-label="Reach unit"
                 name="reachUnit"
                 defaultValue={first(params.reachUnit) || "mm"}
                 className={unitSelect}
               >
-                {SELECTION_METRIC_UNITS.reachMm.map(u => (
-                  <option key={u} value={u}>{u}</option>
+                {SELECTION_METRIC_UNITS.reachMm.map((u) => (
+                  <option key={u} value={u}>
+                    {u}
+                  </option>
                 ))}
               </FinalUiElement>
             </div>
           </div>
 
           <div className="min-w-0 text-sm font-medium">
-            <label htmlFor="sel-repeat"><T k="Maximum repeatability" /></label>
+            <label htmlFor="sel-repeat">
+              <T k="Maximum repeatability" />
+            </label>
             <div className="gr-selection-metric flex min-w-0 gap-2">
               <input
                 id="sel-repeat"
@@ -323,14 +406,18 @@ async function SelectionContent(props: Props) {
                 step="any"
                 defaultValue={first(params.repeatability)}
               />
-              <FinalUiElement as="select" i18nFields={["aria-label"]}
+              <FinalUiElement
+                as="select"
+                i18nFields={["aria-label"]}
                 aria-label="Repeatability unit"
                 name="repeatabilityUnit"
                 defaultValue={first(params.repeatabilityUnit) || "mm"}
                 className={unitSelect}
               >
-                {SELECTION_METRIC_UNITS.repeatabilityMm.map(u => (
-                  <option key={u} value={u}>{u}</option>
+                {SELECTION_METRIC_UNITS.repeatabilityMm.map((u) => (
+                  <option key={u} value={u}>
+                    {u}
+                  </option>
                 ))}
               </FinalUiElement>
             </div>
@@ -338,15 +425,25 @@ async function SelectionContent(props: Props) {
 
           <label className="min-w-0 text-sm font-medium">
             <UiText k={"Application"} />
-            <input className={field} name="application" maxLength={100} defaultValue={first(params.application)} />
+            <input
+              className={field}
+              name="application"
+              maxLength={100}
+              defaultValue={first(params.application)}
+            />
           </label>
         </div>
 
         <fieldset className="min-w-0 rounded-md border border-slate-200 bg-white p-6">
-          <legend className="px-2 text-sm font-semibold text-slate-900"><UiText k={"Categories (optional multi-select)"} /></legend>
+          <legend className="px-2 text-sm font-semibold text-slate-900">
+            <UiText k={"Categories (optional multi-select)"} />
+          </legend>
           <div className="mt-2 flex flex-wrap gap-4">
-            {PRODUCT_CATEGORIES.map(item => (
-              <label key={item.slug} className="inline-flex min-w-0 max-w-full items-center gap-2 text-sm">
+            {PRODUCT_CATEGORIES.map((item) => (
+              <label
+                key={item.slug}
+                className="inline-flex min-w-0 max-w-full items-center gap-2 text-sm"
+              >
                 <input
                   type="checkbox"
                   name="category"
@@ -358,26 +455,39 @@ async function SelectionContent(props: Props) {
             ))}
           </div>
           <div className="mt-4 flex flex-wrap gap-3">
-            <button name="configure" value="1" className="rounded border border-slate-300 px-4 py-2 text-sm font-semibold hover:bg-slate-50"><T k="Load category attributes" /></button>
-            <Link href="/product-selection" className="rounded border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"><T k="Reset" /></Link>
+            <button
+              name="configure"
+              value="1"
+              className="rounded border border-slate-300 px-4 py-2 text-sm font-semibold hover:bg-slate-50"
+            >
+              <T k="Load category attributes" />
+            </button>
+            <Link
+              href="/product-selection"
+              className="rounded border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+            >
+              <T k="Reset" />
+            </Link>
           </div>
         </fieldset>
 
         {definitions.length > 0 && (
           <div className="grid min-w-0 gap-6 rounded-md border border-slate-200 bg-slate-50 p-6 sm:grid-cols-2 lg:grid-cols-3">
-            {definitions.map(def => {
+            {definitions.map((def) => {
               const options = Array.isArray(def.options)
                 ? def.options.filter((item): item is string => typeof item === "string")
                 : [];
               const allowedUnits = Array.isArray(def.allowedUnits)
                 ? def.allowedUnits.filter((u): u is string => typeof u === "string")
                 : [];
-              const catLabel = PRODUCT_CATEGORIES.find(c => c.slug === def.category)?.label ?? def.category;
+              const catLabel =
+                PRODUCT_CATEGORIES.find((c) => c.slug === def.category)?.label ?? def.category;
               return def.kind === "NUMBER" ? (
                 <div key={def.id} className="min-w-0 space-y-2 rounded-md border bg-white p-4">
                   <p className="text-xs font-semibold text-blue-700">{catLabel}</p>
                   <label className="block text-sm font-medium">
-                    {def.label} <UiText k={"minimum"} /> {def.standardUnit && `(${def.standardUnit})`}
+                    {def.label} <UiText k={"minimum"} />{" "}
+                    {def.standardUnit && `(${def.standardUnit})`}
                     <input
                       className={field}
                       type="number"
@@ -404,22 +514,33 @@ async function SelectionContent(props: Props) {
                         defaultValue={first(params[`attr-${def.id}-unit`]) || def.standardUnit}
                         className={field}
                       >
-                        {allowedUnits.map(u => (
-                          <option key={u} value={u}>{u}</option>
+                        {allowedUnits.map((u) => (
+                          <option key={u} value={u}>
+                            {u}
+                          </option>
                         ))}
                       </select>
                     </label>
                   )}
                 </div>
               ) : (
-                <label key={def.id} className="block min-w-0 rounded-md border bg-white p-4 text-sm font-medium">
+                <label
+                  key={def.id}
+                  className="block min-w-0 rounded-md border bg-white p-4 text-sm font-medium"
+                >
                   <span className="mb-1 block text-xs font-semibold text-blue-700">{catLabel}</span>
                   {def.label}
                   {def.kind === "ENUM" || def.kind === "BOOLEAN" ? (
-                    <select className={field} name={`attr-${def.id}`} defaultValue={first(params[`attr-${def.id}`])}>
+                    <select
+                      className={field}
+                      name={`attr-${def.id}`}
+                      defaultValue={first(params[`attr-${def.id}`])}
+                    >
                       <FinalUiOption value="" labelText={"Any"} />
-                      {(def.kind === "BOOLEAN" ? ["true", "false"] : options).map(option => (
-                        <option key={option} value={option}>{option}</option>
+                      {(def.kind === "BOOLEAN" ? ["true", "false"] : options).map((option) => (
+                        <option key={option} value={option}>
+                          {option}
+                        </option>
                       ))}
                     </select>
                   ) : (
@@ -436,9 +557,17 @@ async function SelectionContent(props: Props) {
           </div>
         )}
 
-        <button className="gr-button gr-button-primary" data-gr-primary="true"><T k="Find products" /></button>
+        <button className="gr-button gr-button-primary" data-gr-primary="true">
+          <T k="Find products" />
+        </button>
       </form>
-      <Suspense fallback={<p role="status" className="mt-8"><UiText k={"Loading products…"} /></p>}>
+      <Suspense
+        fallback={
+          <p role="status" className="mt-8">
+            <UiText k={"Loading products…"} />
+          </p>
+        }
+      >
         <Results searchParams={props.searchParams} />
       </Suspense>
     </main>
@@ -447,7 +576,13 @@ async function SelectionContent(props: Props) {
 
 export default function ProductSelection(props: Props) {
   return (
-    <Suspense fallback={<main className="min-h-screen px-5 py-12" role="status"><UiText k={"Loading selection…"} /></main>}>
+    <Suspense
+      fallback={
+        <main className="min-h-screen px-5 py-12" role="status">
+          <UiText k={"Loading selection…"} />
+        </main>
+      }
+    >
       <SelectionContent {...props} />
     </Suspense>
   );

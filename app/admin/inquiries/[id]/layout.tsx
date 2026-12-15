@@ -1,4 +1,3 @@
-
 import { T as AdminUiText } from "@/components/i18n/LanguageProvider";
 import type { ReactNode } from "react";
 import { Suspense } from "react";
@@ -15,14 +14,9 @@ type Props = {
   }>;
 };
 
-const UUID_RE =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-async function ProtectedTabs({
-  params,
-}: {
-  params: Props["params"];
-}) {
+async function ProtectedTabs({ params }: { params: Props["params"] }) {
   const session = await requirePermission("inquiries.manage");
 
   const { id } = await params;
@@ -32,14 +26,14 @@ async function ProtectedTabs({
   }
 
   return (
-    <InquiryWorkspaceTabs inquiryId={id} canQuote={hasAdminPermission(session.user.role, "sales.manage")} />
+    <InquiryWorkspaceTabs
+      inquiryId={id}
+      canQuote={hasAdminPermission(session.user.role, "sales.manage")}
+    />
   );
 }
 
-export default function InquiryWorkspaceLayout({
-  children,
-  params,
-}: Props) {
+export default function InquiryWorkspaceLayout({ children, params }: Props) {
   return (
     <>
       <Suspense
@@ -47,7 +41,9 @@ export default function InquiryWorkspaceLayout({
           <div
             role="status"
             className="border-b border-slate-200 bg-white px-6 py-5 text-center text-sm text-slate-500"
-          ><AdminUiText k={"Loading inquiry navigation..."} /></div>
+          >
+            <AdminUiText k={"Loading inquiry navigation..."} />
+          </div>
         }
       >
         <ProtectedTabs params={params} />

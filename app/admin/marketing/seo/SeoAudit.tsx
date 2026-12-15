@@ -33,7 +33,11 @@ type LinkDiagnostic = {
 
 async function readHtml(path: string, signal: AbortSignal): Promise<string> {
   const response = await fetch(path, { signal, redirect: "manual", cache: "no-store" });
-  if (!response.ok || !response.body || !response.headers.get("content-type")?.includes("text/html")) {
+  if (
+    !response.ok ||
+    !response.body ||
+    !response.headers.get("content-type")?.includes("text/html")
+  ) {
     throw new Error("Page unavailable");
   }
   const reader = response.body.getReader();
@@ -55,7 +59,11 @@ async function readHtml(path: string, signal: AbortSignal): Promise<string> {
 }
 
 function isIsoDate(value: unknown): boolean {
-  return typeof value === "string" && /^\d{4}-\d{2}-\d{2}T/.test(value) && Number.isFinite(Date.parse(value));
+  return (
+    typeof value === "string" &&
+    /^\d{4}-\d{2}-\d{2}T/.test(value) &&
+    Number.isFinite(Date.parse(value))
+  );
 }
 
 function inspect(path: string, html: string, configuredOrigin?: string): Audit {
@@ -103,9 +111,14 @@ function inspect(path: string, html: string, configuredOrigin?: string): Audit {
           }
           if (configuredOrigin && typeof entity.url === "string" && entity.url) {
             try {
-              if (new URL(entity.url, window.location.origin).origin !== new URL(configuredOrigin).origin)
+              if (
+                new URL(entity.url, window.location.origin).origin !==
+                new URL(configuredOrigin).origin
+              )
                 structuredIssues.push("Organization url origin mismatch");
-            } catch { structuredIssues.push("Invalid Organization url"); }
+            } catch {
+              structuredIssues.push("Invalid Organization url");
+            }
           }
         }
         if (types.includes("Product")) {
@@ -113,7 +126,12 @@ function inspect(path: string, html: string, configuredOrigin?: string): Audit {
             structuredIssues.push("Product missing name");
           }
           const brand = entity.brand as Record<string, unknown> | undefined;
-          if (brand && typeof brand === "object" && typeof brand.name === "string" && brand.name.trim().toLowerCase() !== siteConfig.brandName.toLowerCase()) {
+          if (
+            brand &&
+            typeof brand === "object" &&
+            typeof brand.name === "string" &&
+            brand.name.trim().toLowerCase() !== siteConfig.brandName.toLowerCase()
+          ) {
             brandMismatch++;
           }
         }
@@ -125,7 +143,12 @@ function inspect(path: string, html: string, configuredOrigin?: string): Audit {
             structuredIssues.push("Article missing description");
           }
           const author = entity.author as Record<string, unknown> | undefined;
-          if (!author || typeof author !== "object" || typeof author.name !== "string" || !author.name.trim()) {
+          if (
+            !author ||
+            typeof author !== "object" ||
+            typeof author.name !== "string" ||
+            !author.name.trim()
+          ) {
             structuredIssues.push("Article missing author.name");
           }
           if (!isIsoDate(entity.dateModified)) {
@@ -140,7 +163,10 @@ function inspect(path: string, html: string, configuredOrigin?: string): Audit {
 
   const links = [...doc.querySelectorAll<HTMLAnchorElement>("a[href]")].filter((link) => {
     try {
-      return new URL(link.getAttribute("href")!, new URL(path, window.location.origin)).origin === window.location.origin;
+      return (
+        new URL(link.getAttribute("href")!, new URL(path, window.location.origin)).origin ===
+        window.location.origin
+      );
     } catch {
       return false;
     }
@@ -149,16 +175,29 @@ function inspect(path: string, html: string, configuredOrigin?: string): Audit {
   return {
     path,
     title: doc.title.trim(),
-    description: doc.querySelector('meta[name="description"]')?.getAttribute("content")?.trim() ?? "",
+    description:
+      doc.querySelector('meta[name="description"]')?.getAttribute("content")?.trim() ?? "",
     h1: doc.querySelectorAll("h1").length,
     canonical: doc.querySelector('link[rel="canonical"]')?.getAttribute("href") ?? "",
     robots: doc.querySelector('meta[name="robots"]')?.getAttribute("content") ?? "",
     missingAlt: doc.querySelectorAll("img:not([alt])").length,
-    structured: scripts.length === 0 ? "Missing JSON-LD" : structuredIssues.length ? `${structuredIssues.length} issues` : `${valid} valid types`,
+    structured:
+      scripts.length === 0
+        ? "Missing JSON-LD"
+        : structuredIssues.length
+          ? `${structuredIssues.length} issues`
+          : `${valid} valid types`,
     structuredIssues,
     brand: brandMismatch ? `${brandMismatch} mismatch` : "No mismatch found",
     links: links.length,
-    targets: [...new Set(links.map((link) => new URL(link.getAttribute("href")!, new URL(path, window.location.origin)).pathname))],
+    targets: [
+      ...new Set(
+        links.map(
+          (link) =>
+            new URL(link.getAttribute("href")!, new URL(path, window.location.origin)).pathname,
+        ),
+      ),
+    ],
   };
 }
 
@@ -231,7 +270,11 @@ export default function SeoAudit({ origin }: { origin?: string }) {
             const path = batch.paths[index++];
             let row: Audit;
             try {
-              row = inspect(path, await readHtml(path, AbortSignal.any([current.signal, AbortSignal.timeout(8000)])), origin);
+              row = inspect(
+                path,
+                await readHtml(path, AbortSignal.any([current.signal, AbortSignal.timeout(8000)])),
+                origin,
+              );
               row.facts = batch.facts?.[path] ?? [];
               row.indexable = !(batch.notIndexable ?? []).includes(path);
             } catch {
@@ -270,14 +313,24 @@ export default function SeoAudit({ origin }: { origin?: string }) {
         throw new Error("Public page inventory changed; restart the audit");
       }
 
-      const publicPaths = new Set([...manifest, "/showcase", "/rfq", "/product-selection", "/compare-products"]);
+      const publicPaths = new Set([
+        ...manifest,
+        "/showcase",
+        "/rfq",
+        "/product-selection",
+        "/compare-products",
+      ]);
       const isAllowedPublic = (path: string) =>
         publicPaths.has(path) || /^\/(?:products|resources)\/[a-z0-9]+(?:-[a-z0-9]+)*$/.test(path);
-      const isPrivateOrDisallowed = (path: string) => path.startsWith("/admin") || path.startsWith("/api");
+      const isPrivateOrDisallowed = (path: string) =>
+        path.startsWith("/admin") || path.startsWith("/api");
 
       const allTargets = [...new Set(scanned.flatMap((row) => row.targets))];
       const targets = allTargets.filter(isAllowedPublic);
-      const targetOutcome = new Map<string, { outcome: LinkDiagnostic["outcome"]; statusCode: number | null }>();
+      const targetOutcome = new Map<
+        string,
+        { outcome: LinkDiagnostic["outcome"]; statusCode: number | null }
+      >();
 
       for (const path of allTargets) {
         if (!isAllowedPublic(path)) {
@@ -300,7 +353,11 @@ export default function SeoAudit({ origin }: { origin?: string }) {
               cache: "no-store",
               signal: AbortSignal.any([current.signal, AbortSignal.timeout(4000)]),
             });
-            if (response.status === 404 || response.status === 410 || response.status >= 400 && response.status < 500) {
+            if (
+              response.status === 404 ||
+              response.status === 410 ||
+              (response.status >= 400 && response.status < 500)
+            ) {
               targetOutcome.set(path, { outcome: "broken", statusCode: response.status });
             } else if (response.status >= 500) {
               targetOutcome.set(path, { outcome: "server_error", statusCode: response.status });
@@ -322,13 +379,25 @@ export default function SeoAudit({ origin }: { origin?: string }) {
       const perLink: LinkDiagnostic[] = [];
       for (const row of scanned) {
         for (const targetPath of row.targets) {
-          const res = targetOutcome.get(targetPath) ?? { outcome: "unverified" as const, statusCode: null };
-          perLink.push({ sourcePath: row.path, targetPath, outcome: res.outcome, statusCode: res.statusCode });
+          const res = targetOutcome.get(targetPath) ?? {
+            outcome: "unverified" as const,
+            statusCode: null,
+          };
+          perLink.push({
+            sourcePath: row.path,
+            targetPath,
+            outcome: res.outcome,
+            statusCode: res.statusCode,
+          });
         }
       }
 
-      const brokenCount = perLink.filter((l) => l.outcome === "broken" || l.outcome === "disallowed_private").length;
-      const serverErrors = [...targetOutcome.values()].filter((v) => v.outcome === "server_error").length;
+      const brokenCount = perLink.filter(
+        (l) => l.outcome === "broken" || l.outcome === "disallowed_private",
+      ).length;
+      const serverErrors = [...targetOutcome.values()].filter(
+        (v) => v.outcome === "server_error",
+      ).length;
       const unknown = [...targetOutcome.values()].filter((v) => v.outcome === "unverified").length;
 
       if (!current.signal.aborted) {
@@ -361,7 +430,9 @@ export default function SeoAudit({ origin }: { origin?: string }) {
         }
         const xml = new DOMParser().parseFromString(text, "application/xml");
         if (xml.querySelector("parsererror")) throw new Error("Invalid XML");
-        const entries = [...xml.querySelectorAll("url > loc")].map((item) => (item.textContent ?? "").trim());
+        const entries = [...xml.querySelectorAll("url > loc")].map((item) =>
+          (item.textContent ?? "").trim(),
+        );
         const urls = entries.flatMap((value) => {
           try {
             return [new URL(value)];
@@ -369,12 +440,17 @@ export default function SeoAudit({ origin }: { origin?: string }) {
             return [];
           }
         });
-        const paths = urls.filter((url) => !origin || url.origin === origin).map((url) => url.pathname);
+        const paths = urls
+          .filter((url) => !origin || url.origin === origin)
+          .map((url) => url.pathname);
         const pathSet = new Set(paths);
         const inventory = new Set(manifest.filter((path) => !nonIndexable.has(path)));
         const missing = manifest.filter((path) => !nonIndexable.has(path) && !pathSet.has(path));
         const extra = paths.filter((path) => !inventory.has(path));
-        const invalidUrls = entries.length - urls.length + urls.filter((url) => !!origin && url.origin !== origin).length;
+        const invalidUrls =
+          entries.length -
+          urls.length +
+          urls.filter((url) => !!origin && url.origin !== origin).length;
         setSitemapMissing(missing);
         setSitemapExtra(extra);
         setSitemap(
@@ -382,11 +458,14 @@ export default function SeoAudit({ origin }: { origin?: string }) {
         );
       } catch {
         if (!current.signal.aborted) {
-          setSitemap(`Sitemap unavailable or invalid; links: ${brokenCount} broken/disallowed, ${serverErrors} server errors, ${unknown} unverified`);
+          setSitemap(
+            `Sitemap unavailable or invalid; links: ${brokenCount} broken/disallowed, ${serverErrors} server errors, ${unknown} unverified`,
+          );
         }
       }
     } catch (error) {
-      if (!current.signal.aborted) setAuditError(error instanceof Error ? error.message : "Audit failed");
+      if (!current.signal.aborted)
+        setAuditError(error instanceof Error ? error.message : "Audit failed");
     } finally {
       if (!current.signal.aborted) setRunning(false);
     }
@@ -407,10 +486,15 @@ export default function SeoAudit({ origin }: { origin?: string }) {
   const dupTitles = [...titles.entries()].filter(([, paths]) => paths.length > 1);
   const dupDescriptions = [...descriptions.entries()].filter(([, paths]) => paths.length > 1);
   const brokenOrDisallowedLinks = linkDiagnostics.filter(
-    (item) => item.outcome === "broken" || item.outcome === "disallowed_private" || item.outcome === "server_error",
+    (item) =>
+      item.outcome === "broken" ||
+      item.outcome === "disallowed_private" ||
+      item.outcome === "server_error",
   );
   const failedTargets = new Set(
-    linkDiagnostics.filter((l) => l.outcome === "broken" || l.outcome === "disallowed_private").map((l) => `${l.sourcePath}|${l.targetPath}`),
+    linkDiagnostics
+      .filter((l) => l.outcome === "broken" || l.outcome === "disallowed_private")
+      .map((l) => `${l.sourcePath}|${l.targetPath}`),
   );
 
   const effectiveOrigin = origin || (typeof window !== "undefined" ? window.location.origin : "");
@@ -423,21 +507,30 @@ export default function SeoAudit({ origin }: { origin?: string }) {
           : Number(!row.title) +
             Number(!row.description) +
             Number(row.h1 !== 1) +
-            Number(row.indexable !== false && (!row.canonical || (!!effectiveOrigin && row.canonical !== effectiveOrigin + row.path))) +
+            Number(
+              row.indexable !== false &&
+                (!row.canonical ||
+                  (!!effectiveOrigin && row.canonical !== effectiveOrigin + row.path)),
+            ) +
             Number(row.indexable === false && !/noindex/i.test(row.robots)) +
             row.missingAlt +
             (row.structured === "Missing JSON-LD" ? 1 : row.structuredIssues.length) +
             Number(row.brand.includes("mismatch")) +
             (row.facts?.length ?? 0) +
             Number(!!row.title && (titles.get(row.title.toLowerCase())?.length ?? 0) > 1) +
-            Number(!!row.description && (descriptions.get(row.description.toLowerCase())?.length ?? 0) > 1)),
+            Number(
+              !!row.description &&
+                (descriptions.get(row.description.toLowerCase())?.length ?? 0) > 1,
+            )),
       0,
     ) + brokenOrDisallowedLinks.length;
 
   return (
     <section className="mt-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-xl font-bold"><T k="Public page checks" /></h2>
+        <h2 className="text-xl font-bold">
+          <T k="Public page checks" />
+        </h2>
         <button
           type="button"
           disabled={running}
@@ -448,7 +541,11 @@ export default function SeoAudit({ origin }: { origin?: string }) {
         </button>
       </div>
       {(total > 0 || running) && (
-        <p className="mt-4 text-sm"><AdminUiText k={"Pages:"} />{" "}{total}{" "}<AdminUiText k={"total,"} />{" "}{rows.length}{" "}<AdminUiText k={"scanned,"} />{" "}{Math.max(0, total - rows.length)}{" "}<AdminUiText k={"remaining;"} />{" "}{issueCount}{" "}<AdminUiText k={"issues"} /></p>
+        <p className="mt-4 text-sm">
+          <AdminUiText k={"Pages:"} /> {total} <AdminUiText k={"total,"} /> {rows.length}{" "}
+          <AdminUiText k={"scanned,"} /> {Math.max(0, total - rows.length)}{" "}
+          <AdminUiText k={"remaining;"} /> {issueCount} <AdminUiText k={"issues"} />
+        </p>
       )}
       {auditError && (
         <p className="mt-4 text-red-700" role="alert">
@@ -457,22 +554,36 @@ export default function SeoAudit({ origin }: { origin?: string }) {
       )}
       {sitemap && (
         <p className="mt-4 text-sm" role="status">
-          {sitemap}; {linksChecked}{" "}<AdminUiText k={"public links checked"} /></p>
+          {sitemap}; {linksChecked} <AdminUiText k={"public links checked"} />
+        </p>
       )}
-      {(dupTitles.length > 0 || dupDescriptions.length > 0 || sitemapMissing.length > 0 || sitemapExtra.length > 0) && (
+      {(dupTitles.length > 0 ||
+        dupDescriptions.length > 0 ||
+        sitemapMissing.length > 0 ||
+        sitemapExtra.length > 0) && (
         <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950 space-y-2">
           {dupTitles.length > 0 && (
-            <p><AdminUiText k={"Duplicate titles across batches:"} />{" "}
+            <p>
+              <AdminUiText k={"Duplicate titles across batches:"} />{" "}
               {dupTitles.map(([title, paths]) => `"${title}" (${paths.join(", ")})`).join("; ")}
             </p>
           )}
           {dupDescriptions.length > 0 && (
-            <p><AdminUiText k={"Duplicate descriptions across batches:"} />{" "}
+            <p>
+              <AdminUiText k={"Duplicate descriptions across batches:"} />{" "}
               {dupDescriptions.map(([, paths]) => paths.join(", ")).join("; ")}
             </p>
           )}
-          {sitemapMissing.length > 0 && <p><AdminUiText k={"Missing from sitemap:"} />{" "}{sitemapMissing.join(", ")}</p>}
-          {sitemapExtra.length > 0 && <p><AdminUiText k={"Extra in sitemap:"} />{" "}{sitemapExtra.join(", ")}</p>}
+          {sitemapMissing.length > 0 && (
+            <p>
+              <AdminUiText k={"Missing from sitemap:"} /> {sitemapMissing.join(", ")}
+            </p>
+          )}
+          {sitemapExtra.length > 0 && (
+            <p>
+              <AdminUiText k={"Extra in sitemap:"} /> {sitemapExtra.join(", ")}
+            </p>
+          )}
         </div>
       )}
       {rows.length > 0 && (
@@ -480,23 +591,44 @@ export default function SeoAudit({ origin }: { origin?: string }) {
           <table className="w-full min-w-[70rem] text-left text-sm">
             <thead>
               <tr>
-                {["Page", "Title", "Description", "H1", "Canonical", "Robots", "Images without alt", "JSON-LD", "Brand", "Internal links", "Content & GEO", "Severity", "Action"].map(
-                  (label) => (
-                    <th key={label} className="p-3">
-                      {label}
-                    </th>
-                  ),
-                )}
+                {[
+                  "Page",
+                  "Title",
+                  "Description",
+                  "H1",
+                  "Canonical",
+                  "Robots",
+                  "Images without alt",
+                  "JSON-LD",
+                  "Brand",
+                  "Internal links",
+                  "Content & GEO",
+                  "Severity",
+                  "Action",
+                ].map((label) => (
+                  <th key={label} className="p-3">
+                    {label}
+                  </th>
+                ))}
               </tr>
             </thead>
             <tbody>
               {rows.map((row) => {
                 const canonicalMismatch =
                   row.indexable !== false &&
-                  (!row.canonical ? "Missing" : effectiveOrigin && row.canonical !== effectiveOrigin + row.path ? "Mismatch" : "Present");
-                const hasBroken = row.targets.some((target) => failedTargets.has(`${row.path}|${target}`));
-                const titleDup = !!row.title && (titles.get(row.title.toLowerCase())?.length ?? 0) > 1;
-                const descDup = !!row.description && (descriptions.get(row.description.toLowerCase())?.length ?? 0) > 1;
+                  (!row.canonical
+                    ? "Missing"
+                    : effectiveOrigin && row.canonical !== effectiveOrigin + row.path
+                      ? "Mismatch"
+                      : "Present");
+                const hasBroken = row.targets.some((target) =>
+                  failedTargets.has(`${row.path}|${target}`),
+                );
+                const titleDup =
+                  !!row.title && (titles.get(row.title.toLowerCase())?.length ?? 0) > 1;
+                const descDup =
+                  !!row.description &&
+                  (descriptions.get(row.description.toLowerCase())?.length ?? 0) > 1;
                 return (
                   <tr key={row.path} className="border-t">
                     <th className="p-3">
@@ -514,10 +646,24 @@ export default function SeoAudit({ origin }: { origin?: string }) {
                           {row.title || <T k="Missing" />}
                           {titleDup ? " · Duplicate" : ""}
                         </td>
-                        <td className="p-3"><Label value={row.description ? (descDup ? "Duplicate" : "Present") : "Missing"} /></td>
+                        <td className="p-3">
+                          <Label
+                            value={
+                              row.description ? (descDup ? "Duplicate" : "Present") : "Missing"
+                            }
+                          />
+                        </td>
                         <td className="p-3">{row.h1}</td>
-                        <td className="p-3"><Label value={row.indexable === false ? "Not indexed" : canonicalMismatch || ""} /></td>
-                        <td className="max-w-40 break-words p-3">{row.robots || <FinalUiText k={"Not specified"} />}</td>
+                        <td className="p-3">
+                          <Label
+                            value={
+                              row.indexable === false ? "Not indexed" : canonicalMismatch || ""
+                            }
+                          />
+                        </td>
+                        <td className="max-w-40 break-words p-3">
+                          {row.robots || <FinalUiText k={"Not specified"} />}
+                        </td>
                         <td className="p-3">{row.missingAlt}</td>
                         <td className="p-3" title={row.structuredIssues.join("; ")}>
                           <Label value={row.structured} />
@@ -532,7 +678,8 @@ export default function SeoAudit({ origin }: { origin?: string }) {
                         <td className="p-3">
                           {!row.title ||
                           row.h1 !== 1 ||
-                          (row.indexable !== false && (!row.canonical || canonicalMismatch === "Mismatch")) ||
+                          (row.indexable !== false &&
+                            (!row.canonical || canonicalMismatch === "Mismatch")) ||
                           row.structuredIssues.length > 0 ||
                           hasBroken
                             ? "High"
@@ -547,9 +694,13 @@ export default function SeoAudit({ origin }: { origin?: string }) {
                         </td>
                         <td className="p-3">
                           {row.path.startsWith("/products/") ? (
-                            <a className="text-blue-700" href="/admin/products"><AdminUiText k={"Products"} /></a>
+                            <a className="text-blue-700" href="/admin/products">
+                              <AdminUiText k={"Products"} />
+                            </a>
                           ) : row.path.startsWith("/resources/") ? (
-                            <a className="text-blue-700" href="/admin/marketing/content"><AdminUiText k={"Content"} /></a>
+                            <a className="text-blue-700" href="/admin/marketing/content">
+                              <AdminUiText k={"Content"} />
+                            </a>
                           ) : (
                             "—"
                           )}
@@ -564,16 +715,31 @@ export default function SeoAudit({ origin }: { origin?: string }) {
         </div>
       )}
       {linkDiagnostics.length > 0 && (
-        <details className="mt-6 rounded-xl border bg-white p-4" open={brokenOrDisallowedLinks.length > 0}>
-          <summary className="cursor-pointer font-semibold"><AdminUiText k={"Internal Link Diagnostics ("} />{linkDiagnostics.length}{" "}<AdminUiText k={"links checked ·"} />{" "}{brokenOrDisallowedLinks.length}{" "}<AdminUiText k={"issues)"} /></summary>
+        <details
+          className="mt-6 rounded-xl border bg-white p-4"
+          open={brokenOrDisallowedLinks.length > 0}
+        >
+          <summary className="cursor-pointer font-semibold">
+            <AdminUiText k={"Internal Link Diagnostics ("} />
+            {linkDiagnostics.length} <AdminUiText k={"links checked ·"} />{" "}
+            {brokenOrDisallowedLinks.length} <AdminUiText k={"issues)"} />
+          </summary>
           <div className="mt-4 overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
                 <tr className="border-b">
-                  <th className="p-2"><T k="Source Page" /></th>
-                  <th className="p-2"><T k="Target Path" /></th>
-                  <th className="p-2"><T k="Outcome" /></th>
-                  <th className="p-2"><T k="HTTP Status" /></th>
+                  <th className="p-2">
+                    <T k="Source Page" />
+                  </th>
+                  <th className="p-2">
+                    <T k="Target Path" />
+                  </th>
+                  <th className="p-2">
+                    <T k="Outcome" />
+                  </th>
+                  <th className="p-2">
+                    <T k="HTTP Status" />
+                  </th>
                 </tr>
               </thead>
               <tbody>
@@ -581,7 +747,9 @@ export default function SeoAudit({ origin }: { origin?: string }) {
                   <tr key={`${item.sourcePath}|${item.targetPath}`} className="border-t">
                     <td className="p-2 font-mono">{item.sourcePath}</td>
                     <td className="p-2 font-mono">{item.targetPath}</td>
-                    <td className={`p-2 font-semibold ${item.outcome === "ok" ? "text-emerald-700" : item.outcome === "broken" || item.outcome === "disallowed_private" || item.outcome === "server_error" ? "text-red-700" : "text-amber-700"}`}>
+                    <td
+                      className={`p-2 font-semibold ${item.outcome === "ok" ? "text-emerald-700" : item.outcome === "broken" || item.outcome === "disallowed_private" || item.outcome === "server_error" ? "text-red-700" : "text-amber-700"}`}
+                    >
                       <Label value={item.outcome} />
                     </td>
                     <td className="p-2">{item.statusCode ?? "—"}</td>

@@ -1,6 +1,10 @@
 "use server";
 
-import { freezeConfiguredQuotation, revokeConfiguredVersions, rotateConfiguredDraft } from "@/lib/cpq-commercial-server";
+import {
+  freezeConfiguredQuotation,
+  revokeConfiguredVersions,
+  rotateConfiguredDraft,
+} from "@/lib/cpq-commercial-server";
 import { hasConfiguredInquiry } from "@/lib/cpq-quotation-draft";
 import { assertSalesAccess } from "@/lib/sales-access";
 
@@ -11,23 +15,16 @@ import { prisma } from "@/lib/prisma";
 import { requirePermission } from "@/lib/require-admin";
 import { getQuotationReviewIssues } from "@/lib/quotation-review";
 
-const UUID_RE =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 function getInquiryId(form: FormData) {
   const value = form.get("inquiryId");
 
-  return typeof value === "string" &&
-    UUID_RE.test(value)
-    ? value
-    : null;
+  return typeof value === "string" && UUID_RE.test(value) ? value : null;
 }
 
 function reviewUrl(id: string, notice: string) {
-  return (
-    `/admin/inquiries/${id}` +
-    `/quote/review?notice=${notice}`
-  );
+  return `/admin/inquiries/${id}` + `/quote/review?notice=${notice}`;
 }
 
 function refresh(id: string) {
@@ -45,9 +42,7 @@ function refresh(id: string) {
 // MARK AS READY
 // --------------------------------------
 
-export async function markQuotationReady(
-  formData: FormData
-) {
+export async function markQuotationReady(formData: FormData) {
   const session = await requirePermission("sales.manage");
   const inquiryId = getInquiryId(formData);
 
@@ -59,9 +54,14 @@ export async function markQuotationReady(
 
   try {
     await prisma.$transaction(async (tx) => {
-      await assertSalesAccess(tx, session.user.id, {inquiryId});
-      if (await hasConfiguredInquiry(tx,inquiryId)) {
-        await freezeConfiguredQuotation(tx,session.user.id,inquiryId,formData.get("expectedToken"));
+      await assertSalesAccess(tx, session.user.id, { inquiryId });
+      if (await hasConfiguredInquiry(tx, inquiryId)) {
+        await freezeConfiguredQuotation(
+          tx,
+          session.user.id,
+          inquiryId,
+          formData.get("expectedToken"),
+        );
         return;
       }
       // Lock the editable quotation by changing
@@ -80,10 +80,9 @@ export async function markQuotationReady(
         throw new Error("status-changed");
       }
 
-      const quotationBase =
-        await tx.quotation.findUniqueOrThrow({
-          where: { inquiryId },
-        });
+      const quotationBase = await tx.quotation.findUniqueOrThrow({
+        where: { inquiryId },
+      });
       const lines = await tx.quotationLine.findMany({
         where: { quotationId: quotationBase.id },
         orderBy: [{ position: "asc" }, { id: "asc" }],
@@ -125,78 +124,66 @@ export async function markQuotationReady(
         throw new Error("incomplete");
       }
 
-      const previous =
-        await tx.quotationRevision.aggregate({
-          where: {
-            quotationId: quotation.id,
-          },
-          _max: {
-            version: true,
-          },
-        });
+      const previous = await tx.quotationRevision.aggregate({
+        where: {
+          quotationId: quotation.id,
+        },
+        _max: {
+          version: true,
+        },
+      });
 
-      const nextVersion =
-        (previous._max.version ?? 0) + 1;
+      const nextVersion = (previous._max.version ?? 0) + 1;
 
       const snapshot = {
-        quotationNumber:
-          quotation.quotationNumber,
+        quotationNumber: quotation.quotationNumber,
 
         version: nextVersion,
 
-        companyName:
-          quotation.inquiry.company.name,
+        companyName: quotation.inquiry.company.name,
 
-        companyCountry:
-          quotation.inquiry.company.country,
+        companyCountry: quotation.inquiry.company.country,
 
-        contactName:
-          quotation.inquiry.contact.fullName,
+        contactName: quotation.inquiry.contact.fullName,
 
-        contactEmail:
-          quotation.inquiry.contact.email,
+        contactEmail: quotation.inquiry.contact.email,
 
-        inquirySource:
-          quotation.inquiry.source,
+        inquirySource: quotation.inquiry.source,
 
-        currency:
-          quotation.currency,
+        currency: quotation.currency,
 
-        incoterm:
-          quotation.incoterm,
+        incoterm: quotation.incoterm,
 
-        deliveryPlace:
-          quotation.deliveryPlace,
+        deliveryPlace: quotation.deliveryPlace,
 
-        leadTime:
-          quotation.leadTime,
+        leadTime: quotation.leadTime,
 
-        paymentTerms:
-          quotation.paymentTerms,
+        paymentTerms: quotation.paymentTerms,
 
-        validUntil:
-          quotation.validUntil
-            ?.toISOString()
-            .slice(0, 10) ?? null,
+        validUntil: quotation.validUntil?.toISOString().slice(0, 10) ?? null,
 
         // This field is INTERNAL ONLY.
         // Buyer preview uses an allowlist
         // and must never expose it.
-        internalNotes:
-          quotation.notes,
+        internalNotes: quotation.notes,
 
         lines: quotation.lines.map((line) => ({
           modelCode: line.modelCode,
           description: line.description,
           quantity: line.quantity,
-          unitPrice:
-            line.unitPrice?.toString() ?? null,
+          unitPrice: line.unitPrice?.toString() ?? null,
           inquiryItemId: line.inquiryItemId,
           // Only associate when both sides identify exactly one matching line.
           requirements: line.inquiryItemId
-            ? quotation.inquiry.items.find(item=>item.id===line.inquiryItemId)?.requirements ?? null
-            : line.modelCode && quotation.lines.filter(row => row.modelCode === line.modelCode).length === 1 && quotation.inquiry.items.filter(item => item.modelSnapshot === line.modelCode).length === 1
-              ? quotation.inquiry.items.find(item => item.modelSnapshot === line.modelCode)?.requirements ?? null : null,
+            ? (quotation.inquiry.items.find((item) => item.id === line.inquiryItemId)
+                ?.requirements ?? null)
+            : line.modelCode &&
+                quotation.lines.filter((row) => row.modelCode === line.modelCode).length === 1 &&
+                quotation.inquiry.items.filter((item) => item.modelSnapshot === line.modelCode)
+                  .length === 1
+              ? (quotation.inquiry.items.find((item) => item.modelSnapshot === line.modelCode)
+                  ?.requirements ?? null)
+              : null,
         })),
       };
 
@@ -214,8 +201,7 @@ export async function markQuotationReady(
           quotationId: quotation.id,
           actorId: session.user.id,
           action: "MARKED_READY",
-          details:
-            `Created reviewed quotation version V${nextVersion}.`,
+          details: `Created reviewed quotation version V${nextVersion}.`,
         },
       });
     });
@@ -223,17 +209,23 @@ export async function markQuotationReady(
     notice = "ready";
   } catch (error) {
     if (error instanceof Error) {
-      if (["STALE_DRAFT","INVALID_DRAFT_BINDING","INCOMPLETE_QUOTATION","PRICE_WINDOW_TOO_SHORT","INVALID_VALIDITY_DATE","FEE_LIMIT"].includes(error.message)) {
+      if (
+        [
+          "STALE_DRAFT",
+          "INVALID_DRAFT_BINDING",
+          "INCOMPLETE_QUOTATION",
+          "PRICE_WINDOW_TOO_SHORT",
+          "INVALID_VALIDITY_DATE",
+          "FEE_LIMIT",
+        ].includes(error.message)
+      ) {
         notice = "incomplete";
       } else if (error.message === "incomplete") {
         notice = "incomplete";
       } else if (error.message === "status-changed") {
         notice = "status-changed";
       } else {
-        console.error(
-          "[Quotation mark ready]",
-          error.name
-        );
+        console.error("[Quotation mark ready]", error.name);
       }
     }
   }
@@ -246,9 +238,7 @@ export async function markQuotationReady(
 // REOPEN DRAFT
 // --------------------------------------
 
-export async function reopenQuotationDraft(
-  formData: FormData
-) {
+export async function reopenQuotationDraft(formData: FormData) {
   const session = await requirePermission("sales.manage");
   const inquiryId = getInquiryId(formData);
 
@@ -259,110 +249,93 @@ export async function reopenQuotationDraft(
   let notice = "review-failed";
 
   try {
-    notice = await prisma.$transaction(
-      async (tx) => {
-        await assertSalesAccess(tx, session.user.id, {inquiryId});
-        const quotation =
-          await tx.quotation.findUnique({
-            where: { inquiryId },
-            select: {
-              id: true,
-              status: true,
-            },
-          });
+    notice = await prisma.$transaction(async (tx) => {
+      await assertSalesAccess(tx, session.user.id, { inquiryId });
+      const quotation = await tx.quotation.findUnique({
+        where: { inquiryId },
+        select: {
+          id: true,
+          status: true,
+        },
+      });
 
-        if (
-          !quotation ||
-          quotation.status !== "READY"
-        ) {
-          return "status-changed";
-        }
-
-        // Lock the quote row first so that
-        // approval submission and reopening
-        // cannot race past each other.
-        const lock =
-          await tx.quotation.updateMany({
-            where: {
-              id: quotation.id,
-              status: "READY",
-            },
-            data: {
-              updatedAt: new Date(),
-            },
-          });
-
-        if (lock.count !== 1) {
-          return "status-changed";
-        }
-
-        const pending =
-          await tx.quotationApproval.findFirst({
-            where: {
-              status: "PENDING",
-              revision: {
-                quotationId: quotation.id,
-              },
-            },
-            select: {
-              id: true,
-            },
-          });
-
-        if (pending) {
-          return "pending-approval";
-        }
-
-        const configured=await hasConfiguredInquiry(tx,inquiryId);
-        if(configured)await revokeConfiguredVersions(tx,quotation.id,session.user.id);
-
-        const changed =
-          await tx.quotation.updateMany({
-            where: {
-              id: quotation.id,
-              status: "READY",
-            },
-            data: {
-              status: "DRAFT",
-            },
-          });
-
-        if (changed.count !== 1) {
-          if(configured)throw new Error("status-changed");
-          return "status-changed";
-        }
-
-        if(configured)await rotateConfiguredDraft(tx,quotation.id);
-        await tx.quotationActivity.create({
-          data: {
-            quotationId: quotation.id,
-            actorId: session.user.id,
-            action: "REOPENED_DRAFT",
-            details:
-              "Quotation reopened for editing.",
-          },
-        });
-
-        return "reopened";
+      if (!quotation || quotation.status !== "READY") {
+        return "status-changed";
       }
-    );
+
+      // Lock the quote row first so that
+      // approval submission and reopening
+      // cannot race past each other.
+      const lock = await tx.quotation.updateMany({
+        where: {
+          id: quotation.id,
+          status: "READY",
+        },
+        data: {
+          updatedAt: new Date(),
+        },
+      });
+
+      if (lock.count !== 1) {
+        return "status-changed";
+      }
+
+      const pending = await tx.quotationApproval.findFirst({
+        where: {
+          status: "PENDING",
+          revision: {
+            quotationId: quotation.id,
+          },
+        },
+        select: {
+          id: true,
+        },
+      });
+
+      if (pending) {
+        return "pending-approval";
+      }
+
+      const configured = await hasConfiguredInquiry(tx, inquiryId);
+      if (configured) await revokeConfiguredVersions(tx, quotation.id, session.user.id);
+
+      const changed = await tx.quotation.updateMany({
+        where: {
+          id: quotation.id,
+          status: "READY",
+        },
+        data: {
+          status: "DRAFT",
+        },
+      });
+
+      if (changed.count !== 1) {
+        if (configured) throw new Error("status-changed");
+        return "status-changed";
+      }
+
+      if (configured) await rotateConfiguredDraft(tx, quotation.id);
+      await tx.quotationActivity.create({
+        data: {
+          quotationId: quotation.id,
+          actorId: session.user.id,
+          action: "REOPENED_DRAFT",
+          details: "Quotation reopened for editing.",
+        },
+      });
+
+      return "reopened";
+    });
   } catch (error) {
-    if(error instanceof Error&&error.message==="ACCEPTED_QUOTATION_LOCKED")notice="accepted-locked";
-    console.error(
-      "[Quotation reopen]",
-      error instanceof Error
-        ? error.name
-        : "Unknown error"
-    );
+    if (error instanceof Error && error.message === "ACCEPTED_QUOTATION_LOCKED")
+      notice = "accepted-locked";
+    console.error("[Quotation reopen]", error instanceof Error ? error.name : "Unknown error");
   }
 
   refresh(inquiryId);
 
   if (notice === "pending-approval") {
-    redirect(
-      `/admin/inquiries/${inquiryId}` +
-      `/quote/approval?notice=withdraw-first`
-    );
+    redirect(`/admin/inquiries/${inquiryId}` + `/quote/approval?notice=withdraw-first`);
   }
 
   redirect(reviewUrl(inquiryId, notice));

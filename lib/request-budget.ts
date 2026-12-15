@@ -6,16 +6,23 @@ import type { Prisma } from "@/generated/prisma/client";
 export function subjectSlot(subject: string) {
   const secret = process.env.BETTER_AUTH_SECRET;
   if (!secret || secret.length < 32) throw new Error("Security configuration unavailable");
-  return createHmac("sha256", secret).update(subject).digest("hex").slice(0,4);
+  return createHmac("sha256", secret).update(subject).digest("hex").slice(0, 4);
 }
 
 // Configure only behind an ingress that overwrites X-Real-IP and blocks direct traffic.
 export function clientSlot(request: Request) {
   const address = request.headers.get("x-real-ip") ?? "";
-  return process.env.TRUST_PROXY_REAL_IP === "true" && isIP(address) ? subjectSlot(address.toLowerCase()) : "shared";
+  return process.env.TRUST_PROXY_REAL_IP === "true" && isIP(address)
+    ? subjectSlot(address.toLowerCase())
+    : "shared";
 }
 
-export async function consumeBudget(db: Pick<Prisma.TransactionClient,"$executeRaw">, bucket: string, maximum: number, seconds: number) {
+export async function consumeBudget(
+  db: Pick<Prisma.TransactionClient, "$executeRaw">,
+  bucket: string,
+  maximum: number,
+  seconds: number,
+) {
   const changed = await db.$executeRaw`
     INSERT INTO request_budgets (bucket, hits, expires) VALUES (${bucket}, 1, statement_timestamp() + make_interval(secs => ${seconds}::int))
     ON CONFLICT (bucket) DO UPDATE SET

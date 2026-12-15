@@ -1,8 +1,14 @@
 import type { Prisma } from "@/generated/prisma/client";
 
 export const MAIL_EVENT_KINDS = [
-  "rfq-receipt", "rfq-admin", "quote-accepted", "quote-declined",
-  "order-confirmed", "order-shipped", "order-delivered", "order-cancelled",
+  "rfq-receipt",
+  "rfq-admin",
+  "quote-accepted",
+  "quote-declined",
+  "order-confirmed",
+  "order-shipped",
+  "order-delivered",
+  "order-cancelled",
 ] as const;
 
 export type MailEventKind = (typeof MAIL_EVENT_KINDS)[number];
@@ -12,7 +18,7 @@ export function queueNotice(
   kind: MailEventKind,
   id: string,
   reference: string,
-  recipient?: string
+  recipient?: string,
 ) {
   const key = `${kind}:${id}`;
   return tx.mailEvent.upsert({
@@ -23,8 +29,7 @@ export function queueNotice(
       reference,
       recipient,
       live:
-        process.env.NODE_ENV === "production" &&
-        process.env.MAIL_NOTIFICATIONS_ENABLED === "true",
+        process.env.NODE_ENV === "production" && process.env.MAIL_NOTIFICATIONS_ENABLED === "true",
     },
     update: {},
   });

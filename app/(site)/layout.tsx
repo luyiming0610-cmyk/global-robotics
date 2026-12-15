@@ -1,5 +1,4 @@
-﻿
-import Header from "@/components/layout/Header";
+﻿import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import AssistantLauncher from "@/components/layout/AssistantLauncher";
 import TrafficConsent from "@/components/layout/TrafficConsent";
@@ -24,11 +23,11 @@ export default function SiteLayout({
   return (
     <div className="site-shell flex min-h-screen min-w-0 flex-col">
       <Header />
-      <Suspense fallback={null}><TrafficConsent /></Suspense>
+      <Suspense fallback={null}>
+        <TrafficConsent />
+      </Suspense>
 
-      <div className="min-w-0 flex-1">
-        {children}
-      </div>
+      <div className="min-w-0 flex-1">{children}</div>
 
       <AssistantLauncher />
       <Footer />

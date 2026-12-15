@@ -4,15 +4,13 @@ import { snapshotOverride } from "@/lib/cpq-commercial";
 
 import { assertSalesAccess } from "@/lib/sales-access";
 
-
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { prisma } from "@/lib/prisma";
 import { requirePermission } from "@/lib/require-admin";
 
-const UUID_RE =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 type ApprovalRole = "REQUESTER" | "REVIEWER";
 
@@ -29,10 +27,7 @@ const KNOWN_ERRORS = new Set([
 function getId(form: FormData, field: string) {
   const value = form.get(field);
 
-  return typeof value === "string" &&
-    UUID_RE.test(value)
-    ? value
-    : null;
+  return typeof value === "string" && UUID_RE.test(value) ? value : null;
 }
 
 function getNote(form: FormData, field: string) {
@@ -48,10 +43,7 @@ function getNote(form: FormData, field: string) {
 }
 
 function url(inquiryId: string, notice: string) {
-  return (
-    `/admin/inquiries/${inquiryId}` +
-    `/quote/approval?notice=${notice}`
-  );
+  return `/admin/inquiries/${inquiryId}` + `/quote/approval?notice=${notice}`;
 }
 
 function refresh(inquiryId: string) {
@@ -67,10 +59,7 @@ function refresh(inquiryId: string) {
 // FIXED ACCOUNT ROLE VERIFICATION
 // ======================================
 
-async function hasApprovalRole(
-  userId: string,
-  role: ApprovalRole
-) {
+async function hasApprovalRole(userId: string, role: ApprovalRole) {
   const user = await prisma.user.findUnique({
     where: {
       id: userId,
@@ -88,28 +77,15 @@ async function hasApprovalRole(
 // ======================================
 
 function errorNotice(error: unknown) {
-  if (
-    error instanceof Error &&
-    KNOWN_ERRORS.has(error.message)
-  ) {
+  if (error instanceof Error && KNOWN_ERRORS.has(error.message)) {
     return error.message;
   }
 
-  if (
-    error !== null &&
-    typeof error === "object" &&
-    "code" in error &&
-    error.code === "P2002"
-  ) {
+  if (error !== null && typeof error === "object" && "code" in error && error.code === "P2002") {
     return "already-requested";
   }
 
-  console.error(
-    "[Internal approval]",
-    error instanceof Error
-      ? error.name
-      : "Unknown error"
-  );
+  console.error("[Internal approval]", error instanceof Error ? error.name : "Unknown error");
 
   return "operation-failed";
 }
@@ -119,26 +95,18 @@ function errorNotice(error: unknown) {
 // ======================================
 
 function validSnapshotDate(snapshot: unknown) {
-  if (
-    snapshot === null ||
-    typeof snapshot !== "object" ||
-    Array.isArray(snapshot)
-  ) {
+  if (snapshot === null || typeof snapshot !== "object" || Array.isArray(snapshot)) {
     return false;
   }
 
   const data = snapshot as Record<string, unknown>;
   const validUntil = data.validUntil;
 
-  if (
-    typeof validUntil !== "string" ||
-    !/^\d{4}-\d{2}-\d{2}$/.test(validUntil)
-  ) {
+  if (typeof validUntil !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(validUntil)) {
     return false;
   }
 
-  return validUntil >=
-    new Date().toISOString().slice(0, 10);
+  return validUntil >= new Date().toISOString().slice(0, 10);
 }
 
 // ======================================
@@ -146,9 +114,7 @@ function validSnapshotDate(snapshot: unknown) {
 // Only REQUESTER can submit
 // ======================================
 
-export async function requestQuotationApproval(
-  formData: FormData
-) {
+export async function requestQuotationApproval(formData: FormData) {
   const session = await requirePermission("sales.manage");
 
   const inquiryId = getId(formData, "inquiryId");
@@ -160,19 +126,11 @@ export async function requestQuotationApproval(
   }
 
   // Fixed role verification
-  if (
-    !(await hasApprovalRole(
-      session.user.id,
-      "REQUESTER"
-    ))
-  ) {
+  if (!(await hasApprovalRole(session.user.id, "REQUESTER"))) {
     redirect(url(inquiryId, "role-required"));
   }
 
-  if (
-    note === null ||
-    formData.get("internalOnly") !== "yes"
-  ) {
+  if (note === null || formData.get("internalOnly") !== "yes") {
     redirect(url(inquiryId, "invalid-request"));
   }
 
@@ -180,7 +138,7 @@ export async function requestQuotationApproval(
 
   try {
     await prisma.$transaction(async (tx) => {
-      await assertSalesAccess(tx, session.user.id, {inquiryId}, "REQUESTER");
+      await assertSalesAccess(tx, session.user.id, { inquiryId }, "REQUESTER");
       const quotation = await tx.quotation.findUnique({
         where: { inquiryId },
         select: {
@@ -189,10 +147,7 @@ export async function requestQuotationApproval(
         },
       });
 
-      if (
-        !quotation ||
-        quotation.status !== "READY"
-      ) {
+      if (!quotation || quotation.status !== "READY") {
         throw new Error("quote-not-ready");
       }
 
@@ -211,25 +166,21 @@ export async function requestQuotationApproval(
         throw new Error("quote-not-ready");
       }
 
-      const latest =
-        await tx.quotationRevision.findFirst({
-          where: {
-            quotationId: quotation.id,
-          },
-          orderBy: {
-            version: "desc",
-          },
-          select: {
-            id: true,
-            version: true,
-            snapshot: true,
-          },
-        });
+      const latest = await tx.quotationRevision.findFirst({
+        where: {
+          quotationId: quotation.id,
+        },
+        orderBy: {
+          version: "desc",
+        },
+        select: {
+          id: true,
+          version: true,
+          snapshot: true,
+        },
+      });
 
-      if (
-        !latest ||
-        latest.id !== revisionId
-      ) {
+      if (!latest || latest.id !== revisionId) {
         throw new Error("version-changed");
       }
 
@@ -237,13 +188,12 @@ export async function requestQuotationApproval(
         throw new Error("version-expired");
       }
 
-      const existing =
-        await tx.quotationApproval.findUnique({
-          where: { revisionId },
-          select: {
-            id: true,
-          },
-        });
+      const existing = await tx.quotationApproval.findUnique({
+        where: { revisionId },
+        select: {
+          id: true,
+        },
+      });
 
       if (existing) {
         throw new Error("already-requested");
@@ -263,8 +213,7 @@ export async function requestQuotationApproval(
           quotationId: quotation.id,
           actorId: session.user.id,
           action: "APPROVAL_REQUESTED",
-          details:
-            `Internal review requested for V${latest.version}.`,
+          details: `Internal review requested for V${latest.version}.`,
         },
       });
     });
@@ -281,9 +230,7 @@ export async function requestQuotationApproval(
 // Only REVIEWER can decide
 // ======================================
 
-export async function decideQuotationApproval(
-  formData: FormData
-) {
+export async function decideQuotationApproval(formData: FormData) {
   const session = await requirePermission("sales.manage");
 
   const inquiryId = getId(formData, "inquiryId");
@@ -296,48 +243,30 @@ export async function decideQuotationApproval(
   }
 
   // Fixed role verification
-  if (
-    !(await hasApprovalRole(
-      session.user.id,
-      "REVIEWER"
-    ))
-  ) {
+  if (!(await hasApprovalRole(session.user.id, "REVIEWER"))) {
     redirect(url(inquiryId, "role-required"));
   }
 
-  if (
-    (decision !== "approve" &&
-      decision !== "reject") ||
-    note === null
-  ) {
+  if ((decision !== "approve" && decision !== "reject") || note === null) {
     redirect(url(inquiryId, "invalid-request"));
   }
 
-  if (
-    decision === "reject" &&
-    note.length < 8
-  ) {
+  if (decision === "reject" && note.length < 8) {
     redirect(url(inquiryId, "reason-required"));
   }
 
   if (
     decision === "approve" &&
-    (
-      formData.get("checkedVersion") !== "yes" ||
-      formData.get("checkedScope") !== "yes"
-    )
+    (formData.get("checkedVersion") !== "yes" || formData.get("checkedScope") !== "yes")
   ) {
     redirect(url(inquiryId, "checks-required"));
   }
 
-  let notice =
-    decision === "approve"
-      ? "internal-approved"
-      : "rejected";
+  let notice = decision === "approve" ? "internal-approved" : "rejected";
 
   try {
     await prisma.$transaction(async (tx) => {
-      await assertSalesAccess(tx, session.user.id, {inquiryId}, "REVIEWER");
+      await assertSalesAccess(tx, session.user.id, { inquiryId }, "REVIEWER");
       const quotation = await tx.quotation.findUnique({
         where: { inquiryId },
         select: {
@@ -346,10 +275,7 @@ export async function decideQuotationApproval(
         },
       });
 
-      if (
-        !quotation ||
-        quotation.status !== "READY"
-      ) {
+      if (!quotation || quotation.status !== "READY") {
         throw new Error("quote-not-ready");
       }
 
@@ -367,77 +293,63 @@ export async function decideQuotationApproval(
         throw new Error("quote-not-ready");
       }
 
-      const latest =
-        await tx.quotationRevision.findFirst({
-          where: {
-            quotationId: quotation.id,
-          },
-          orderBy: {
-            version: "desc",
-          },
-          select: {
-            id: true,
-            version: true,
-            snapshot: true,
-          },
-        });
+      const latest = await tx.quotationRevision.findFirst({
+        where: {
+          quotationId: quotation.id,
+        },
+        orderBy: {
+          version: "desc",
+        },
+        select: {
+          id: true,
+          version: true,
+          snapshot: true,
+        },
+      });
 
-      if (
-        !latest ||
-        latest.id !== revisionId
-      ) {
+      if (!latest || latest.id !== revisionId) {
         throw new Error("version-changed");
       }
 
-      if (
-        decision === "approve" &&
-        !validSnapshotDate(latest.snapshot)
-      ) {
+      if (decision === "approve" && !validSnapshotDate(latest.snapshot)) {
         throw new Error("version-expired");
       }
 
-      const approval =
-        await tx.quotationApproval.findUnique({
-          where: { revisionId },
-          select: {
-            id: true,
-            status: true,
-            requestedById: true,
-          },
-        });
+      const approval = await tx.quotationApproval.findUnique({
+        where: { revisionId },
+        select: {
+          id: true,
+          status: true,
+          requestedById: true,
+        },
+      });
 
-      if (
-        !approval ||
-        approval.status !== "PENDING"
-      ) {
+      if (!approval || approval.status !== "PENDING") {
         throw new Error("not-pending");
       }
 
       // Requester cannot approve their own request
       if (
-        approval.requestedById === session.user.id || snapshotOverride(latest.snapshot)?.actorId === session.user.id
+        approval.requestedById === session.user.id ||
+        snapshotOverride(latest.snapshot)?.actorId === session.user.id
       ) {
         throw new Error("self-approval");
       }
 
-      const nextStatus =
-        decision === "approve"
-          ? "INTERNAL_APPROVED"
-          : "REJECTED";
+      const nextStatus = decision === "approve" ? "INTERNAL_APPROVED" : "REJECTED";
 
-      const changed =
-        await tx.quotationApproval.updateMany({
-          where: {
-            id: approval.id,
-            status: "PENDING",
-          },
-          data: {
-            status: nextStatus,
-            reviewedById: session.user.id,
-            decisionNote: note || null,
-            decidedAt: new Date(),
-          },
-        });
+      const changed = await tx.quotationApproval.updateMany({
+        where: {
+          id: approval.id,
+          status: "PENDING",
+        },
+        data: {
+          status: nextStatus,
+          reviewedById: session.user.id,
+          decisionNote: note || null,
+          decidedAt: new Date(),
+        },
+      });
 
       if (changed.count !== 1) {
         throw new Error("not-pending");
@@ -448,11 +360,8 @@ export async function decideQuotationApproval(
           quotationId: quotation.id,
           actorId: session.user.id,
           action:
-            decision === "approve"
-              ? "INTERNAL_APPROVAL_GRANTED"
-              : "INTERNAL_APPROVAL_REJECTED",
-          details:
-            `Internal decision recorded for V${latest.version}.`,
+            decision === "approve" ? "INTERNAL_APPROVAL_GRANTED" : "INTERNAL_APPROVAL_REJECTED",
+          details: `Internal decision recorded for V${latest.version}.`,
         },
       });
     });
@@ -469,9 +378,7 @@ export async function decideQuotationApproval(
 // Only REQUESTER can withdraw
 // ======================================
 
-export async function withdrawQuotationApproval(
-  formData: FormData
-) {
+export async function withdrawQuotationApproval(formData: FormData) {
   const session = await requirePermission("sales.manage");
 
   const inquiryId = getId(formData, "inquiryId");
@@ -482,12 +389,7 @@ export async function withdrawQuotationApproval(
   }
 
   // Fixed role verification
-  if (
-    !(await hasApprovalRole(
-      session.user.id,
-      "REQUESTER"
-    ))
-  ) {
+  if (!(await hasApprovalRole(session.user.id, "REQUESTER"))) {
     redirect(url(inquiryId, "role-required"));
   }
 
@@ -495,27 +397,26 @@ export async function withdrawQuotationApproval(
 
   try {
     await prisma.$transaction(async (tx) => {
-      await assertSalesAccess(tx, session.user.id, {inquiryId}, "REQUESTER");
-      const record =
-        await tx.quotationApproval.findUnique({
-          where: { revisionId },
-          select: {
-            id: true,
-            status: true,
-            requestedById: true,
-            revision: {
-              select: {
-                version: true,
-                quotation: {
-                  select: {
-                    id: true,
-                    inquiryId: true,
-                  },
+      await assertSalesAccess(tx, session.user.id, { inquiryId }, "REQUESTER");
+      const record = await tx.quotationApproval.findUnique({
+        where: { revisionId },
+        select: {
+          id: true,
+          status: true,
+          requestedById: true,
+          revision: {
+            select: {
+              version: true,
+              quotation: {
+                select: {
+                  id: true,
+                  inquiryId: true,
                 },
               },
             },
           },
-        });
+        },
+      });
 
       if (
         !record ||
@@ -526,23 +427,20 @@ export async function withdrawQuotationApproval(
       }
 
       // Only original requester can withdraw
-      if (
-        record.requestedById !== session.user.id
-      ) {
+      if (record.requestedById !== session.user.id) {
         throw new Error("not-requester");
       }
 
-      const changed =
-        await tx.quotationApproval.updateMany({
-          where: {
-            id: record.id,
-            status: "PENDING",
-          },
-          data: {
-            status: "WITHDRAWN",
-            decidedAt: new Date(),
-          },
-        });
+      const changed = await tx.quotationApproval.updateMany({
+        where: {
+          id: record.id,
+          status: "PENDING",
+        },
+        data: {
+          status: "WITHDRAWN",
+          decidedAt: new Date(),
+        },
+      });
 
       if (changed.count !== 1) {
         throw new Error("not-pending");
@@ -553,8 +451,7 @@ export async function withdrawQuotationApproval(
           quotationId: record.revision.quotation.id,
           actorId: session.user.id,
           action: "APPROVAL_WITHDRAWN",
-          details:
-            `Request withdrawn for V${record.revision.version}.`,
+          details: `Request withdrawn for V${record.revision.version}.`,
         },
       });
     });

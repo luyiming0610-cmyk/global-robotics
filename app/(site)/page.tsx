@@ -11,7 +11,11 @@ import { PRODUCT_CATEGORIES } from "@/types/product";
 import { publicMetadata, structuredData, siteOrigin } from "@/lib/site-seo";
 import { siteConfig } from "@/config/site";
 
-export const metadata = publicMetadata("/", "Industrial Robotics and Automation", siteConfig.description);
+export const metadata = publicMetadata(
+  "/",
+  "Industrial Robotics and Automation",
+  siteConfig.description,
+);
 
 const categoryAssets: Record<string, string> = {
   "robotic-arms": "/robotics-concept-hero.webp",
@@ -43,10 +47,10 @@ const applications = [
 
 export default function Home() {
   const primaryCategories = PRODUCT_CATEGORIES.filter((c) =>
-    ["robotic-arms", "mobile-robots"].includes(c.slug)
+    ["robotic-arms", "mobile-robots"].includes(c.slug),
   );
   const secondaryCategories = PRODUCT_CATEGORIES.filter(
-    (c) => !["robotic-arms", "mobile-robots"].includes(c.slug)
+    (c) => !["robotic-arms", "mobile-robots"].includes(c.slug),
   );
 
   return (
@@ -65,7 +69,9 @@ export default function Home() {
       <RevealObserver />
       <section data-p11-reveal className="mx-auto max-w-7xl px-5 py-20 sm:px-8 lg:px-10 lg:py-28">
         <div>
-          <h2 className="text-3xl font-semibold tracking-tight text-slate-950 sm:text-4xl"><T k="Product Categories" /></h2>
+          <h2 className="text-3xl font-semibold tracking-tight text-slate-950 sm:text-4xl">
+            <T k="Product Categories" />
+          </h2>
           <div className="mt-10 grid gap-5 md:grid-cols-2">
             {primaryCategories.map((category) => (
               <Link
@@ -81,8 +87,12 @@ export default function Home() {
                   className="object-cover transition-transform duration-700 motion-safe:group-hover:scale-105"
                 />
                 <span className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/15 to-transparent" />
-                <span className="relative text-2xl font-semibold"><T k={category.label as TranslationKey} /> →</span>
-                <span className="absolute right-3 top-3 bg-slate-950/70 px-2 py-1 text-xs"><UiText k={"Concept visualization"} /></span>
+                <span className="relative text-2xl font-semibold">
+                  <T k={category.label as TranslationKey} /> →
+                </span>
+                <span className="absolute right-3 top-3 bg-slate-950/70 px-2 py-1 text-xs">
+                  <UiText k={"Concept visualization"} />
+                </span>
               </Link>
             ))}
           </div>
@@ -103,9 +113,16 @@ export default function Home() {
                 <span className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/20 to-transparent" />
                 <span className="relative flex w-full items-center justify-between text-xl font-semibold">
                   <T k={category.label as TranslationKey} />
-                  <span aria-hidden="true" className="transition-transform group-hover:translate-x-1">↗</span>
+                  <span
+                    aria-hidden="true"
+                    className="transition-transform group-hover:translate-x-1"
+                  >
+                    ↗
+                  </span>
                 </span>
-                <span className="absolute right-3 top-3 bg-slate-950/70 px-2 py-1 text-xs"><UiText k={"Concept visualization"} /></span>
+                <span className="absolute right-3 top-3 bg-slate-950/70 px-2 py-1 text-xs">
+                  <UiText k={"Concept visualization"} />
+                </span>
               </Link>
             ))}
           </div>
@@ -116,13 +133,14 @@ export default function Home() {
       </Suspense>
       <section data-p11-reveal className="bg-[#EFF6FF] px-5 py-20 sm:px-8 lg:px-10 lg:py-28">
         <div className="mx-auto max-w-7xl space-y-16">
-          <h2 className="text-3xl font-semibold tracking-tight text-slate-950 sm:text-4xl"><T k="Industrial Applications" /></h2>
+          <h2 className="text-3xl font-semibold tracking-tight text-slate-950 sm:text-4xl">
+            <T k="Industrial Applications" />
+          </h2>
           {applications.map((item, index) => (
-            <div
-              key={item.title}
-              className="grid gap-10 md:grid-cols-2 md:items-center md:gap-20"
-            >
-              <div className={`relative aspect-[4/3] overflow-hidden rounded-[20px] bg-blue-50 ${index % 2 === 1 ? "md:order-2" : ""}`}>
+            <div key={item.title} className="grid gap-10 md:grid-cols-2 md:items-center md:gap-20">
+              <div
+                className={`relative aspect-[4/3] overflow-hidden rounded-[20px] bg-blue-50 ${index % 2 === 1 ? "md:order-2" : ""}`}
+              >
                 <Image
                   src={item.src}
                   alt=""
@@ -135,7 +153,9 @@ export default function Home() {
                 </span>
               </div>
               <div className={index % 2 === 1 ? "md:order-1" : ""}>
-                <h3 className="text-2xl font-semibold tracking-tight text-slate-950 sm:text-3xl">{item.title}</h3>
+                <h3 className="text-2xl font-semibold tracking-tight text-slate-950 sm:text-3xl">
+                  {item.title}
+                </h3>
                 <div className="mt-6 flex flex-col gap-5 border-l-2 border-blue-600 pl-7 text-lg text-slate-700">
                   {item.links.map((link) => (
                     <Link key={link.href} href={link.href} className="hover:text-blue-700">
@@ -148,24 +168,42 @@ export default function Home() {
           ))}
         </div>
       </section>
-      <section data-p11-reveal className="mx-auto grid max-w-7xl gap-12 px-5 py-20 sm:px-8 md:grid-cols-2 lg:px-10 lg:py-28">
+      <section
+        data-p11-reveal
+        className="mx-auto grid max-w-7xl gap-12 px-5 py-20 sm:px-8 md:grid-cols-2 lg:px-10 lg:py-28"
+      >
         <div>
-          <h2 className="text-3xl font-semibold tracking-tight text-slate-950 sm:text-4xl"><T k="Technical Information" /></h2>
-          <Link href="/products" className="mt-7 inline-block font-semibold text-blue-700 hover:text-blue-900">
+          <h2 className="text-3xl font-semibold tracking-tight text-slate-950 sm:text-4xl">
+            <T k="Technical Information" />
+          </h2>
+          <Link
+            href="/products"
+            className="mt-7 inline-block font-semibold text-blue-700 hover:text-blue-900"
+          >
             <UiText k={"Browse product specifications →"} />
           </Link>
         </div>
         <div>
-          <h2 className="text-3xl font-semibold tracking-tight text-slate-950 sm:text-4xl"><T k="Project Support" /></h2>
-          <Link href="/contact" className="mt-7 inline-block font-semibold text-blue-700 hover:text-blue-900">
+          <h2 className="text-3xl font-semibold tracking-tight text-slate-950 sm:text-4xl">
+            <T k="Project Support" />
+          </h2>
+          <Link
+            href="/contact"
+            className="mt-7 inline-block font-semibold text-blue-700 hover:text-blue-900"
+          >
             <UiText k={"Contact our team →"} />
           </Link>
         </div>
       </section>
       <section className="bg-[#EFF6FF] px-5 py-20 text-[#24364B] sm:px-8 lg:px-10">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-8">
-          <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl"><T k="Start a project inquiry" /></h2>
-          <Link href="/rfq" className="rounded-xl bg-blue-600 px-7 py-4 font-semibold text-white transition-colors hover:bg-blue-700">
+          <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">
+            <T k="Start a project inquiry" />
+          </h2>
+          <Link
+            href="/rfq"
+            className="rounded-xl bg-blue-600 px-7 py-4 font-semibold text-white transition-colors hover:bg-blue-700"
+          >
             <UiText k={"Request a quote →"} />
           </Link>
         </div>

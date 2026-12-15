@@ -1,4 +1,3 @@
-
 import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { admin } from "better-auth/plugins";
@@ -8,17 +7,22 @@ import { prisma } from "@/lib/prisma";
 const secret = process.env.BETTER_AUTH_SECRET;
 
 if (!secret || secret.length < 32) {
-  throw new Error(
-    "BETTER_AUTH_SECRET must be configured with a strong random value."
-  );
+  throw new Error("BETTER_AUTH_SECRET must be configured with a strong random value.");
 }
 
 const production = process.env.NODE_ENV === "production";
 const origin = process.env.BETTER_AUTH_URL ?? (production ? "" : "http://localhost:3000");
 const baseURL = URL.canParse(origin) ? new URL(origin) : null;
-if (!baseURL || baseURL.username || baseURL.password || baseURL.pathname !== "/" ||
-    baseURL.search || baseURL.hash || !["http:", "https:"].includes(baseURL.protocol) ||
-    (production && baseURL.protocol !== "https:")) {
+if (
+  !baseURL ||
+  baseURL.username ||
+  baseURL.password ||
+  baseURL.pathname !== "/" ||
+  baseURL.search ||
+  baseURL.hash ||
+  !["http:", "https:"].includes(baseURL.protocol) ||
+  (production && baseURL.protocol !== "https:")
+) {
   throw new Error("Configure a valid authentication origin with HTTPS in production.");
 }
 
@@ -31,7 +35,9 @@ export const auth = betterAuth({
     useSecureCookies: production,
     // Caddy replaces this header with the socket peer. Never read a client
     // supplied forwarded chain or enable this in a direct-exposure topology.
-    ipAddress: { ipAddressHeaders: process.env.TRUST_PROXY_REAL_IP === "true" ? ["x-real-ip"] : [] },
+    ipAddress: {
+      ipAddressHeaders: process.env.TRUST_PROXY_REAL_IP === "true" ? ["x-real-ip"] : [],
+    },
   },
   session: { expiresIn: 8 * 3600, updateAge: 3600, cookieCache: { enabled: false } },
 

@@ -11,10 +11,17 @@ export async function boundedBody(request: Request, limit: number): Promise<Resp
         const { value, done } = await reader.read();
         if (done) break;
         size += value.length;
-        if (size > limit) { await reader.cancel(); return null; }
+        if (size > limit) {
+          await reader.cancel();
+          return null;
+        }
         chunks.push(new Uint8Array(value));
       }
-    } finally { reader.releaseLock(); }
+    } finally {
+      reader.releaseLock();
+    }
   }
-  return new Response(new Blob(chunks), { headers: { "Content-Type": request.headers.get("content-type") ?? "" } });
+  return new Response(new Blob(chunks), {
+    headers: { "Content-Type": request.headers.get("content-type") ?? "" },
+  });
 }

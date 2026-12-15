@@ -1,4 +1,3 @@
-
 import { T as AdminUiText } from "@/components/i18n/LanguageProvider";
 import type { ReactNode } from "react";
 import { Suspense } from "react";
@@ -27,11 +26,7 @@ async function ProductMediaTools() {
           originalName: true,
           sortOrder: true,
         },
-        orderBy: [
-          { kind: "asc" },
-          { sortOrder: "asc" },
-          { createdAt: "asc" },
-        ],
+        orderBy: [{ kind: "asc" }, { sortOrder: "asc" }, { createdAt: "asc" }],
       },
     },
     orderBy: { createdAt: "desc" },
@@ -41,19 +36,14 @@ async function ProductMediaTools() {
   return <ProductMediaManager products={products} />;
 }
 
-export default function ProductsLayout({
-  children,
-}: {
-  children: ReactNode;
-}) {
+export default function ProductsLayout({ children }: { children: ReactNode }) {
   return (
     <>
       <Suspense
         fallback={
-          <div
-            role="status"
-            className="bg-blue-50 p-5 text-center text-sm text-slate-600"
-          ><AdminUiText k={"Loading media tools..."} /></div>
+          <div role="status" className="bg-blue-50 p-5 text-center text-sm text-slate-600">
+            <AdminUiText k={"Loading media tools..."} />
+          </div>
         }
       >
         <ProductMediaTools />

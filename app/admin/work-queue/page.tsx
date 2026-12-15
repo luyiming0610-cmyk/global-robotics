@@ -1,4 +1,7 @@
-﻿import { LocalizedElement as FinalUiElement, T as FinalUiText } from "@/components/i18n/LanguageProvider";
+﻿import {
+  LocalizedElement as FinalUiElement,
+  T as FinalUiText,
+} from "@/components/i18n/LanguageProvider";
 import { T as AdminUiText } from "@/components/i18n/LanguageProvider";
 import { T, Label } from "@/components/i18n/LanguageProvider";
 
@@ -89,34 +92,24 @@ function stageStyle(stage: Stage) {
   }
 }
 
-async function WorkQueueContent({
-  searchParams,
-}: Props) {
+async function WorkQueueContent({ searchParams }: Props) {
   const session = await requirePermission("inquiries.manage");
   const canQuote = hasAdminPermission(session.user.role, "sales.manage");
-  const where = {company:{is:companyScope(session.user)}};
+  const where = { company: { is: companyScope(session.user) } };
 
   const params = await searchParams;
-  const rawView = Array.isArray(params.view)
-    ? params.view[0]
-    : params.view;
+  const rawView = Array.isArray(params.view) ? params.view[0] : params.view;
 
-  const rawSearch = Array.isArray(params.q)
-    ? params.q[0]
-    : params.q;
+  const rawSearch = Array.isArray(params.q) ? params.q[0] : params.q;
 
   const search = (rawSearch ?? "").trim().slice(0, 80);
 
-  const view = filters.some(
-    (item) => item.key === rawView
-  )
-    ? rawView ?? "all"
-    : "all";
+  const view = filters.some((item) => item.key === rawView) ? (rawView ?? "all") : "all";
 
   // Initial operational view:
   // most recent 200 inquiries only.
   const [totalCount, inquiries] = await Promise.all([
-    prisma.inquiry.count({where}),
+    prisma.inquiry.count({ where }),
 
     prisma.inquiry.findMany({
       where,
@@ -165,14 +158,11 @@ async function WorkQueueContent({
 
     let stage: Stage = "OTHER";
 
-  
     if (!quotation) {
       stage = "NEW";
     } else if (approvalStatus === "PENDING") {
       stage = "PENDING";
-    } else if (
-      approvalStatus === "INTERNAL_APPROVED"
-    ) {
+    } else if (approvalStatus === "INTERNAL_APPROVED") {
       stage = "APPROVED";
     } else if (approvalStatus === "REJECTED") {
       stage = "REJECTED";
@@ -180,26 +170,13 @@ async function WorkQueueContent({
       stage = "WITHDRAWN";
     } else if (quotation.status === "DRAFT") {
       stage = "DRAFT";
-    } else if (
-      quotation.status === "READY" &&
-      latest &&
-      !approvalStatus
-    ) {
+    } else if (quotation.status === "READY" && latest && !approvalStatus) {
       stage = "READY";
     }
 
-    const ageDays = Math.max(
-      0,
-      Math.floor(
-        (now - inquiry.createdAt.getTime()) /
-          86400000
-      )
-    );
+    const ageDays = Math.max(0, Math.floor((now - inquiry.createdAt.getTime()) / 86400000));
 
-    const requiresAttention =
-      ["NEW", "DRAFT", "READY", "PENDING"].includes(
-        stage
-      );
+    const requiresAttention = ["NEW", "DRAFT", "READY", "PENDING"].includes(stage);
 
     // Age is measured from the inquiry creation date,
     // not the approval request date.
@@ -217,8 +194,7 @@ async function WorkQueueContent({
       Math.min(ageDays, 99999);
 
     let action = "Open Inquiry";
-    let actionHref =
-      `/admin/inquiries/${inquiry.id}`;
+    let actionHref = `/admin/inquiries/${inquiry.id}`;
 
     if (canQuote && stage === "NEW") {
       action = "Prepare Quotation";
@@ -227,8 +203,8 @@ async function WorkQueueContent({
       action = "Edit Draft";
       actionHref += "/quote";
     } else if (
-      canQuote && ["READY", "PENDING", "APPROVED",
-       "REJECTED", "WITHDRAWN"].includes(stage)
+      canQuote &&
+      ["READY", "PENDING", "APPROVED", "REJECTED", "WITHDRAWN"].includes(stage)
     ) {
       action = "View Approval";
       actionHref += "/quote/approval";
@@ -249,113 +225,97 @@ async function WorkQueueContent({
   const counts = Object.fromEntries(
     filters
       .filter((item) => item.key !== "all")
-      .map((item) => [
-        item.key,
-        records.filter(
-          (record) => record.stage === item.key
-        ).length,
-      ])
+      .map((item) => [item.key, records.filter((record) => record.stage === item.key).length]),
   );
 
   const filtered = records
     .filter((record) => {
-      if (
-        view !== "all" &&
-        record.stage !== view
-      ) {
+      if (view !== "all" && record.stage !== view) {
         return false;
       }
 
-      if (
-        search &&
-        !record.company.name
-          .toLowerCase()
-          .includes(search.toLowerCase())
-      ) {
+      if (search && !record.company.name.toLowerCase().includes(search.toLowerCase())) {
         return false;
       }
 
       return true;
     })
     .sort(
-      (a, b) =>
-        b.priorityScore - a.priorityScore ||
-        a.createdAt.getTime() -
-          b.createdAt.getTime()
+      (a, b) => b.priorityScore - a.priorityScore || a.createdAt.getTime() - b.createdAt.getTime(),
     );
 
-  const attentionCount = records.filter(
-    (record) => record.requiresAttention
-  ).length;
+  const attentionCount = records.filter((record) => record.requiresAttention).length;
 
   const filterHref = (key: string) =>
-    `/admin/work-queue?view=${key}` +
-    (search
-      ? `&q=${encodeURIComponent(search)}`
-      : "");
+    `/admin/work-queue?view=${key}` + (search ? `&q=${encodeURIComponent(search)}` : "");
 
   return (
     <main className="min-h-screen bg-[#F4F7FB]">
       <div className="mx-auto max-w-7xl px-5 py-10 sm:px-6 lg:py-14">
         <div className="flex flex-wrap gap-5 text-sm font-bold text-blue-700">
-          <Link href="/admin"><AdminUiText k={"← Dashboard"} /></Link>
+          <Link href="/admin">
+            <AdminUiText k={"← Dashboard"} />
+          </Link>
 
-          <Link href="/admin/analytics"><AdminUiText k={"Business Analytics"} /></Link>
+          <Link href="/admin/analytics">
+            <AdminUiText k={"Business Analytics"} />
+          </Link>
 
-          <Link href="/admin/inquiries"><T k="Inquiry Management" /></Link>
+          <Link href="/admin/inquiries">
+            <T k="Inquiry Management" />
+          </Link>
         </div>
 
         <header className="mt-8 border-b border-slate-200 pb-8">
-
-          <h1 className="mt-3 text-3xl font-bold text-[#102A43] sm:text-4xl"><T k="RFQ Work Queue" /></h1>
+          <h1 className="mt-3 text-3xl font-bold text-[#102A43] sm:text-4xl">
+            <T k="RFQ Work Queue" />
+          </h1>
         </header>
 
         <section className="mt-8 grid gap-5 sm:grid-cols-3">
           <div className="rounded-2xl border border-slate-200 bg-white p-6">
-            <p className="text-sm font-semibold text-slate-500"><T k="All RFQ Records" /></p>
-
-            <p className="mt-4 text-4xl font-bold text-[#102A43]">
-              {totalCount}
+            <p className="text-sm font-semibold text-slate-500">
+              <T k="All RFQ Records" />
             </p>
+
+            <p className="mt-4 text-4xl font-bold text-[#102A43]">{totalCount}</p>
           </div>
 
           <div className="rounded-2xl border border-slate-200 bg-white p-6">
-            <p className="text-sm font-semibold text-slate-500"><AdminUiText k={"Actionable in Loaded Records"} /></p>
-
-            <p className="mt-4 text-4xl font-bold text-[#102A43]">
-              {attentionCount}
+            <p className="text-sm font-semibold text-slate-500">
+              <AdminUiText k={"Actionable in Loaded Records"} />
             </p>
+
+            <p className="mt-4 text-4xl font-bold text-[#102A43]">{attentionCount}</p>
           </div>
 
           <div className="rounded-2xl border border-slate-200 bg-white p-6">
-            <p className="text-sm font-semibold text-slate-500"><AdminUiText k={"Pending Internal Approvals"} /></p>
-
-            <p className="mt-4 text-4xl font-bold text-[#102A43]">
-              {counts.PENDING ?? 0}
+            <p className="text-sm font-semibold text-slate-500">
+              <AdminUiText k={"Pending Internal Approvals"} />
             </p>
+
+            <p className="mt-4 text-4xl font-bold text-[#102A43]">{counts.PENDING ?? 0}</p>
           </div>
         </section>
 
         <section className="mt-8 rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
           <div className="flex flex-wrap items-start justify-between gap-5">
             <div>
-              <h2 className="text-xl font-bold text-[#102A43]"><T k="Manage Work Queue" /></h2>
+              <h2 className="text-xl font-bold text-[#102A43]">
+                <T k="Manage Work Queue" />
+              </h2>
 
-              <p className="mt-2 text-sm text-slate-500"><AdminUiText k={"Search customers and filter tasks by quotation workflow stage."} /></p>
+              <p className="mt-2 text-sm text-slate-500">
+                <AdminUiText k={"Search customers and filter tasks by quotation workflow stage."} />
+              </p>
             </div>
 
-            <form
-              action="/admin/work-queue"
-              method="get"
-              className="flex flex-wrap gap-2"
-            >
-              <input
-                type="hidden"
-                name="view"
-                value={view}
-              />
+            <form action="/admin/work-queue" method="get" className="flex flex-wrap gap-2">
+              <input type="hidden" name="view" value={view} />
 
-              <FinalUiElement as="input" i18nFields={["placeholder"]}
+              <FinalUiElement
+                as="input"
+                i18nFields={["placeholder"]}
                 type="search"
                 name="q"
                 defaultValue={search}
@@ -367,7 +327,9 @@ async function WorkQueueContent({
               <button
                 type="submit"
                 className="rounded-lg bg-[#102A43] px-5 py-3 text-sm font-bold text-white"
-              ><T k="Search" /></button>
+              >
+                <T k="Search" />
+              </button>
             </form>
           </div>
 
@@ -383,26 +345,37 @@ async function WorkQueueContent({
                 }
               >
                 <Label value={item.title} />
-                {item.key !== "all" &&
-                  ` (${counts[item.key] ?? 0})`}
+                {item.key !== "all" && ` (${counts[item.key] ?? 0})`}
               </Link>
             ))}
           </div>
 
-          <p className="mt-5 text-xs leading-6 text-slate-500"><AdminUiText k={"Showing tasks from the latest"} />{" "}
-            {records.length}{" "}<AdminUiText k={"of"} />{" "}{totalCount}{" "}<AdminUiText k={"inquiry records. Filters and priority counts apply to loaded records only. Age is measured from RFQ creation and is not a contractual response deadline."} /></p>
+          <p className="mt-5 text-xs leading-6 text-slate-500">
+            <AdminUiText k={"Showing tasks from the latest"} /> {records.length}{" "}
+            <AdminUiText k={"of"} /> {totalCount}{" "}
+            <AdminUiText
+              k={
+                "inquiry records. Filters and priority counts apply to loaded records only. Age is measured from RFQ creation and is not a contractual response deadline."
+              }
+            />
+          </p>
         </section>
 
         <section className="mt-8 overflow-hidden rounded-2xl border border-slate-200 bg-white">
           <div className="border-b border-slate-100 p-6">
-            <h2 className="text-xl font-bold text-[#102A43]"><T k="Operational Tasks" /></h2>
+            <h2 className="text-xl font-bold text-[#102A43]">
+              <T k="Operational Tasks" />
+            </h2>
 
             <p className="mt-2 text-sm text-slate-500">
-              {filtered.length}{" "}<AdminUiText k={"matching records"} /></p>
+              {filtered.length} <AdminUiText k={"matching records"} />
+            </p>
           </div>
 
           {filtered.length === 0 ? (
-            <p className="p-8 text-sm text-slate-500"><T k="No matching inquiries found." /></p>
+            <p className="p-8 text-sm text-slate-500">
+              <T k="No matching inquiries found." />
+            </p>
           ) : (
             <div className="divide-y divide-slate-100">
               {filtered.map((record) => (
@@ -418,42 +391,46 @@ async function WorkQueueContent({
 
                       <span
                         className={
-                          "rounded-full px-3 py-1 text-xs font-bold " +
-                          stageStyle(record.stage)
+                          "rounded-full px-3 py-1 text-xs font-bold " + stageStyle(record.stage)
                         }
                       >
                         <Label value={stageLabels[record.stage]} />
                       </span>
                     </div>
 
-                    <p className="mt-3 text-sm text-slate-600"><AdminUiText k={"Received:"} />{" "}
-                      {dateLabel(record.createdAt)}
+                    <p className="mt-3 text-sm text-slate-600">
+                      <AdminUiText k={"Received:"} /> {dateLabel(record.createdAt)}
                       {" · "}
-                      {record.ageDays === 0
-                        ? <FinalUiText k={"Today"} />
-                        : <>{String(record.ageDays)}<FinalUiText k={" days old"} /></>}
+                      {record.ageDays === 0 ? (
+                        <FinalUiText k={"Today"} />
+                      ) : (
+                        <>
+                          {String(record.ageDays)}
+                          <FinalUiText k={" days old"} />
+                        </>
+                      )}
                     </p>
 
                     <p className="mt-2 break-words text-xs text-slate-500">
-                      {record.quotation?.quotationNumber ??
-                        <FinalUiText k={"No quotation yet"} />}
+                      {record.quotation?.quotationNumber ?? <FinalUiText k={"No quotation yet"} />}
 
-                      {record.latestVersion
-                        ? ` · Version V${record.latestVersion}`
-                        : ""}
+                      {record.latestVersion ? ` · Version V${record.latestVersion}` : ""}
                     </p>
 
-                    {record.requiresAttention &&
-                      record.ageDays >= 2 && (
-                        <p className="mt-3 inline-flex rounded-lg bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-900"><AdminUiText k={"Follow-up suggested: inquiry is at least 2 days old"} /></p>
-                      )}
+                    {record.requiresAttention && record.ageDays >= 2 && (
+                      <p className="mt-3 inline-flex rounded-lg bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-900">
+                        <AdminUiText k={"Follow-up suggested: inquiry is at least 2 days old"} />
+                      </p>
+                    )}
                   </div>
 
                   <div className="flex flex-wrap gap-3">
                     <Link
                       href={`/admin/inquiries/${record.id}`}
                       className="rounded-lg border border-slate-300 bg-white px-4 py-3 text-sm font-bold text-[#102A43]"
-                    ><T k="Inquiry Details" /></Link>
+                    >
+                      <T k="Inquiry Details" />
+                    </Link>
 
                     <Link
                       href={record.actionHref}
@@ -468,7 +445,13 @@ async function WorkQueueContent({
           )}
         </section>
 
-        <p className="mt-8 text-xs leading-6 text-slate-500"><AdminUiText k={"This work queue provides navigation and operational prioritization. It does not automatically change inquiry statuses, issue quotations, approve requests or send customer communications. Approval actions remain subject to server-side account permissions."} /></p>
+        <p className="mt-8 text-xs leading-6 text-slate-500">
+          <AdminUiText
+            k={
+              "This work queue provides navigation and operational prioritization. It does not automatically change inquiry statuses, issue quotations, approve requests or send customer communications. Approval actions remain subject to server-side account permissions."
+            }
+          />
+        </p>
       </div>
     </main>
   );
@@ -478,7 +461,9 @@ export default function WorkQueuePage(props: Props) {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-slate-50 p-16 text-center text-sm text-slate-500"><T k="Loading RFQ work queue..." /></div>
+        <div className="min-h-screen bg-slate-50 p-16 text-center text-sm text-slate-500">
+          <T k="Loading RFQ work queue..." />
+        </div>
       }
     >
       <WorkQueueContent {...props} />

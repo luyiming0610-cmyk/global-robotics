@@ -6,7 +6,6 @@ import { NextResponse } from "next/server";
 
 import { prisma } from "@/lib/prisma";
 
-
 const MAX_BODY_BYTES = 12_000;
 const MAX_MESSAGE_LENGTH = 800;
 const MAX_HISTORY_MESSAGES = 10;
@@ -22,17 +21,11 @@ type ChatMessage = {
 function chatEnabled(): boolean {
   return (
     Boolean(process.env.OPENAI_API_KEY?.trim()) &&
-    (
-      process.env.NODE_ENV !== "production" ||
-      process.env.AI_CHAT_ENABLE_PRODUCTION === "true"
-    )
+    (process.env.NODE_ENV !== "production" || process.env.AI_CHAT_ENABLE_PRODUCTION === "true")
   );
 }
 
-function json(
-  body: Record<string, unknown>,
-  status = 200
-) {
+function json(body: Record<string, unknown>, status = 200) {
   return NextResponse.json(body, {
     status,
     headers: {
@@ -58,14 +51,8 @@ export async function GET() {
   });
 }
 
-function readMessages(
-  value: unknown
-): ChatMessage[] | null {
-  if (
-    !Array.isArray(value) ||
-    value.length < 1 ||
-    value.length > MAX_HISTORY_MESSAGES
-  ) {
+function readMessages(value: unknown): ChatMessage[] | null {
+  if (!Array.isArray(value) || value.length < 1 || value.length > MAX_HISTORY_MESSAGES) {
     return null;
   }
 
@@ -73,24 +60,14 @@ function readMessages(
   let totalCharacters = 0;
 
   for (const item of value) {
-    if (
-      !item ||
-      typeof item !== "object" ||
-      Array.isArray(item)
-    ) {
+    if (!item || typeof item !== "object" || Array.isArray(item)) {
       return null;
     }
 
-    const record = item as Record<
-      string,
-      unknown
-    >;
+    const record = item as Record<string, unknown>;
 
     if (
-      (
-        record.role !== "user" &&
-        record.role !== "assistant"
-      ) ||
+      (record.role !== "user" && record.role !== "assistant") ||
       typeof record.content !== "string"
     ) {
       return null;
@@ -98,19 +75,13 @@ function readMessages(
 
     const content = record.content.trim();
 
-    if (
-      !content ||
-      content.length > MAX_MESSAGE_LENGTH
-    ) {
+    if (!content || content.length > MAX_MESSAGE_LENGTH) {
       return null;
     }
 
     totalCharacters += content.length;
 
-    if (
-      totalCharacters >
-      MAX_TOTAL_CHARACTERS
-    ) {
+    if (totalCharacters > MAX_TOTAL_CHARACTERS) {
       return null;
     }
 
@@ -120,30 +91,19 @@ function readMessages(
     });
   }
 
-  if (
-    messages[messages.length -1].role !==
-    "user"
-  ) {
+  if (messages[messages.length - 1].role !== "user") {
     return null;
   }
 
   return messages;
 }
 
-function readOutputText(
-  value: unknown
-): string {
-  if (
-    !value ||
-    typeof value !== "object"
-  ) {
+function readOutputText(value: unknown): string {
+  if (!value || typeof value !== "object") {
     return "";
   }
 
-  const payload = value as Record<
-    string,
-    unknown
-  >;
+  const payload = value as Record<string, unknown>;
 
   const output = payload.output;
 
@@ -154,40 +114,24 @@ function readOutputText(
   const pieces: string[] = [];
 
   for (const item of output) {
-    if (
-      !item ||
-      typeof item !== "object"
-    ) {
+    if (!item || typeof item !== "object") {
       continue;
     }
 
-    const record =
-      item as Record<string, unknown>;
+    const record = item as Record<string, unknown>;
 
-    if (
-      record.type !== "message" ||
-      !Array.isArray(record.content)
-    ) {
+    if (record.type !== "message" || !Array.isArray(record.content)) {
       continue;
     }
 
-    for (
-      const part of record.content
-    ) {
-      if (
-        !part ||
-        typeof part !== "object"
-      ) {
+    for (const part of record.content) {
+      if (!part || typeof part !== "object") {
         continue;
       }
 
-      const section =
-        part as Record<string, unknown>;
+      const section = part as Record<string, unknown>;
 
-      if (
-        section.type === "output_text" &&
-        typeof section.text === "string"
-      ) {
+      if (section.type === "output_text" && typeof section.text === "string") {
         pieces.push(section.text);
       }
     }
@@ -203,21 +147,17 @@ function readOutputText(
  * retrieves only publicly published products,
  * and calls the AI provider from the server.
  */
-export async function POST(
-  request: Request
-) {
+export async function POST(request: Request) {
   if (!chatEnabled()) {
     return json(
       {
-        error:
-          "AI chat is not enabled. Please use Request a Quote instead.",
+        error: "AI chat is not enabled. Please use Request a Quote instead.",
       },
-      503
+      503,
     );
   }
 
-  const origin =
-    request.headers.get("origin");
+  const origin = request.headers.get("origin");
 
   // Browser chat is same-origin only. The configured public origin is the
   // authority behind the HTTPS proxy, independent of internal request URLs.
@@ -225,22 +165,14 @@ export async function POST(
     return json({ error: "Cross-origin requests are not allowed." }, 403);
   }
 
-  const length = Number(
-    request.headers.get(
-      "content-length"
-    ) ?? "0"
-  );
+  const length = Number(request.headers.get("content-length") ?? "0");
 
-  if (
-    Number.isFinite(length) &&
-    length > MAX_BODY_BYTES
-  ) {
+  if (Number.isFinite(length) && length > MAX_BODY_BYTES) {
     return json(
       {
-        error:
-          "Message is too large.",
+        error: "Message is too large.",
       },
-      413
+      413,
     );
   }
 
@@ -253,25 +185,18 @@ export async function POST(
   } catch {
     return json(
       {
-        error:
-          "Unable to read the request.",
+        error: "Unable to read the request.",
       },
-      400
+      400,
     );
   }
 
-  if (
-    new TextEncoder()
-      .encode(raw)
-      .byteLength >
-    MAX_BODY_BYTES
-  ) {
+  if (new TextEncoder().encode(raw).byteLength > MAX_BODY_BYTES) {
     return json(
       {
-        error:
-          "Message is too large.",
+        error: "Message is too large.",
       },
-      413
+      413,
     );
   }
 
@@ -282,51 +207,43 @@ export async function POST(
   } catch {
     return json(
       {
-        error:
-          "Invalid JSON request.",
+        error: "Invalid JSON request.",
       },
-      400
+      400,
     );
   }
 
-  if (
-    !parsed ||
-    typeof parsed !== "object" ||
-    Array.isArray(parsed)
-  ) {
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
     return json(
       {
-        error:
-          "Invalid chat payload.",
+        error: "Invalid chat payload.",
       },
-      400
+      400,
     );
   }
 
-  const messages = readMessages(
-    (
-      parsed as Record<string, unknown>
-    ).messages
-  );
+  const messages = readMessages((parsed as Record<string, unknown>).messages);
 
   if (!messages) {
     return json(
       {
-        error:
-          "Send up to 10 chat messages, each under 800 characters.",
+        error: "Send up to 10 chat messages, each under 800 characters.",
       },
-      400
+      400,
     );
   }
 
-  if (!await consumeBudget(prisma, "chat:source:" + clientSlot(request), MAX_PER_HOUR, 3600).catch(() => false) ||
-      !await consumeBudget(prisma, "chat:all", MAX_GLOBAL_PER_DAY, 86400).catch(() => false)) {
+  if (
+    !(await consumeBudget(prisma, "chat:source:" + clientSlot(request), MAX_PER_HOUR, 3600).catch(
+      () => false,
+    )) ||
+    !(await consumeBudget(prisma, "chat:all", MAX_GLOBAL_PER_DAY, 86400).catch(() => false))
+  ) {
     return json(
       {
-        error:
-          "Chat limit reached. Please try later or request a quote.",
+        error: "Chat limit reached. Please try later or request a quote.",
       },
-      429
+      429,
     );
   }
 
@@ -337,66 +254,49 @@ export async function POST(
      * Drafts, demos, customers, inquiries,
      * quotations, and admin data are excluded.
      */
-    const products =
-      await prisma.product.findMany({
-        where: {
-          isPublished: true,
-          isDemo: false,
+    const products = await prisma.product.findMany({
+      where: {
+        isPublished: true,
+        isDemo: false,
+      },
+
+      select: {
+        name: true,
+        modelCode: true,
+        slug: true,
+        category: true,
+        shortDescription: true,
+        description: true,
+        specifications: true,
+      },
+
+      orderBy: [
+        {
+          featured: "desc",
         },
-
-        select: {
-          name: true,
-          modelCode: true,
-          slug: true,
-          category: true,
-          shortDescription: true,
-          description: true,
-          specifications: true,
+        {
+          name: "asc",
         },
+      ],
 
-        orderBy: [
-          {
-            featured: "desc",
-          },
-          {
-            name: "asc",
-          },
-        ],
+      take: 30,
+    });
 
-        take: 30,
-      });
+    const publicCatalog = products.map((item) => ({
+      name: item.name.slice(0, 150),
 
-    const publicCatalog =
-      products.map((item) => ({
-        name:
-          item.name.slice(0, 150),
+      model: item.modelCode.slice(0, 60),
 
-        model:
-          item.modelCode.slice(0, 60),
+      url: `/products/${encodeURIComponent(item.slug)}`,
 
-        url:
-          `/products/${encodeURIComponent(
-            item.slug
-          )}`,
+      category: item.category.slice(0, 100),
 
-        category:
-          item.category.slice(0, 100),
+      summary: (item.shortDescription ?? "").slice(0, 260),
 
-        summary:
-          (
-            item.shortDescription ?? ""
-          ).slice(0, 260),
+      description: (item.description ?? "").slice(0, 350),
 
-        description:
-          (
-            item.description ?? ""
-          ).slice(0, 350),
-
-        specifications:
-          JSON.stringify(
-            item.specifications ?? []
-          ).slice(0, 800),
-      }));
+      specifications: JSON.stringify(item.specifications ?? []).slice(0, 800),
+    }));
 
     const instructions = [
       "You are the Global Robotics AI product consultation assistant.",
@@ -421,9 +321,7 @@ export async function POST(
 
       "Keep answers within roughly 130 words unless detail is essential.",
 
-      `PUBLISHED_CATALOG: ${JSON.stringify(
-        publicCatalog
-      )}`,
+      `PUBLISHED_CATALOG: ${JSON.stringify(publicCatalog)}`,
     ].join("\n");
 
     /*
@@ -431,46 +329,34 @@ export async function POST(
      *
      * The API key stays on the server.
      */
-    const response = await fetch(
-      "https://api.openai.com/v1/responses",
-      {
-        method: "POST",
+    const response = await fetch("https://api.openai.com/v1/responses", {
+      method: "POST",
 
-        headers: {
-          Authorization:
-            `Bearer ${process.env.OPENAI_API_KEY}`,
+      headers: {
+        Authorization: `Bearer ${process.env.OPENAI_API_KEY}`,
 
-          "Content-Type":
-            "application/json",
-        },
+        "Content-Type": "application/json",
+      },
 
-        body: JSON.stringify({
-          model:
-            process.env.OPENAI_CHAT_MODEL
-              ?.trim() ||
-            "gpt-4.1-mini",
+      body: JSON.stringify({
+        model: process.env.OPENAI_CHAT_MODEL?.trim() || "gpt-4.1-mini",
 
-          instructions,
+        instructions,
 
-          input: messages,
+        input: messages,
 
-          max_output_tokens: 420,
+        max_output_tokens: 420,
 
-          store: false,
-        }),
+        store: false,
+      }),
 
-        signal:
-          AbortSignal.timeout(25_000),
+      signal: AbortSignal.timeout(25_000),
 
-        cache: "no-store",
-      }
-    );
+      cache: "no-store",
+    });
 
     if (!response.ok) {
-      console.error(
-        "[AI chat] provider status:",
-        response.status
-      );
+      console.error("[AI chat] provider status:", response.status);
 
       return json(
         {
@@ -479,44 +365,37 @@ export async function POST(
               ? "The AI service is busy. Try again later."
               : "AI chat is temporarily unavailable. Please use Request a Quote.",
         },
-        503
+        503,
       );
     }
 
-    const result: unknown =
-      await response.json();
+    const result: unknown = await response.json();
 
-    const answer =
-      readOutputText(result);
+    const answer = readOutputText(result);
 
     if (!answer) {
       return json(
         {
-          error:
-            "No response was returned. Please try again.",
+          error: "No response was returned. Please try again.",
         },
-        502
+        502,
       );
     }
 
     return json({
-      reply:
-        answer.slice(0, 3000),
+      reply: answer.slice(0, 3000),
     });
   } catch (error) {
     console.error(
       "[AI chat] request failed:",
-      error instanceof Error
-        ? error.name
-        : "Unknown error"
+      error instanceof Error ? error.name : "Unknown error",
     );
 
     return json(
       {
-        error:
-          "AI consultation is temporarily unavailable. Try again later.",
+        error: "AI consultation is temporarily unavailable. Try again later.",
       },
-      503
+      503,
     );
   }
 }

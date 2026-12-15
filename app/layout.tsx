@@ -1,4 +1,3 @@
-
 import type { Metadata } from "next";
 
 import { siteConfig } from "@/config/site";
@@ -11,8 +10,7 @@ import { LanguageProvider } from "@/components/i18n/LanguageProvider";
 
 export const metadata: Metadata = {
   title: {
-    default:
-      "Global Robotics | Industrial Automation Solutions",
+    default: "Global Robotics | Industrial Automation Solutions",
     template: "%s | Global Robotics",
   },
 

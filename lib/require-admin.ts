@@ -1,4 +1,3 @@
-
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
@@ -20,9 +19,7 @@ export async function requireAdmin() {
     redirect("/admin/login");
   }
 
-  const roles = String(
-    session.user.role ?? ""
-  )
+  const roles = String(session.user.role ?? "")
     .split(",")
     .map((role) => role.trim());
 
@@ -37,10 +34,14 @@ export async function requirePermission(permission: AdminPermission) {
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session || session.user.banned) redirect("/admin/login");
   if (!hasAdminPermission(session.user.role, permission)) {
-    if (permission === "dashboard.view" && hasAdminPermission(session.user.role, "crm.read")) redirect("/admin/customers");
-    if (permission === "dashboard.view" && hasAdminPermission(session.user.role, "orders.read")) redirect("/admin/orders");
-    if (permission === "dashboard.view" && hasAdminPermission(session.user.role, "products.manage")) redirect("/admin/products");
-    if (permission === "dashboard.view" && hasAdminPermission(session.user.role, "analytics.view")) redirect("/admin/analytics");
+    if (permission === "dashboard.view" && hasAdminPermission(session.user.role, "crm.read"))
+      redirect("/admin/customers");
+    if (permission === "dashboard.view" && hasAdminPermission(session.user.role, "orders.read"))
+      redirect("/admin/orders");
+    if (permission === "dashboard.view" && hasAdminPermission(session.user.role, "products.manage"))
+      redirect("/admin/products");
+    if (permission === "dashboard.view" && hasAdminPermission(session.user.role, "analytics.view"))
+      redirect("/admin/analytics");
     redirect("/");
   }
   return session;

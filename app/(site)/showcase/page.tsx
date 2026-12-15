@@ -1,4 +1,3 @@
-
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -8,8 +7,7 @@ import { prisma } from "@/lib/prisma";
 
 export const metadata: Metadata = {
   title: "Concept Showcase | Global Robotics",
-  description:
-    "Illustrative robotics and industrial automation concepts.",
+  description: "Illustrative robotics and industrial automation concepts.",
   robots: {
     index: false,
     follow: false,
@@ -19,12 +17,7 @@ export const metadata: Metadata = {
 // Explicit list of demonstration concepts permitted
 // on this page. Draft records outside this list stay private.
 // This is NOT commercial product publication.
-const SHOWCASE_MODELS = [
-  "GR-A06",
-  "GR-AMR500",
-  "GR-FLEXCELL",
-  "GR-VISION",
-];
+const SHOWCASE_MODELS = ["GR-A06", "GR-AMR500", "GR-FLEXCELL", "GR-VISION"];
 
 async function ShowcaseContent() {
   await connection();
@@ -55,20 +48,17 @@ async function ShowcaseContent() {
         <div className="absolute right-12 top-20 h-64 w-64 rounded-full bg-blue-600/10 blur-3xl" />
 
         <div className="relative mx-auto max-w-7xl px-5 py-20 sm:px-6 lg:py-28">
-
           <h1 className="mt-6 max-w-4xl text-4xl font-bold tracking-tight sm:text-5xl lg:text-6xl">
             Automation Concepts
           </h1>
 
           <p className="mt-7 max-w-2xl text-base leading-8 text-slate-300">
-            Browse demonstration concepts covering
-            industrial robotics, autonomous systems,
-            machine vision and flexible automation.
+            Browse demonstration concepts covering industrial robotics, autonomous systems, machine
+            vision and flexible automation.
           </p>
 
           <div className="mt-8 inline-flex rounded-lg border border-amber-400/30 bg-amber-400/10 px-5 py-3 text-sm font-medium text-amber-200">
-            Concept demonstrations only — not verified
-            commercial products.
+            Concept demonstrations only — not verified commercial products.
           </div>
         </div>
       </section>
@@ -80,15 +70,11 @@ async function ShowcaseContent() {
               TECHNOLOGY CONCEPTS
             </p>
 
-            <h2 className="mt-3 text-3xl font-bold text-[#102A43]">
-              Demonstration Gallery
-            </h2>
+            <h2 className="mt-3 text-3xl font-bold text-[#102A43]">Demonstration Gallery</h2>
 
             <p className="mt-4 max-w-2xl text-sm leading-7 text-slate-600">
-              These records represent development
-              examples. Specifications, imagery and
-              commercial availability have not been
-              independently verified.
+              These records represent development examples. Specifications, imagery and commercial
+              availability have not been independently verified.
             </p>
           </div>
 
@@ -102,13 +88,10 @@ async function ShowcaseContent() {
 
         {products.length === 0 ? (
           <div className="mt-10 rounded-2xl border border-slate-200 bg-white p-10">
-            <h3 className="text-xl font-bold text-[#102A43]">
-              No Showcase Concepts Available
-            </h3>
+            <h3 className="text-xl font-bold text-[#102A43]">No Showcase Concepts Available</h3>
 
             <p className="mt-3 text-sm text-slate-600">
-              No eligible demonstration records were
-              found in the local database.
+              No eligible demonstration records were found in the local database.
             </p>
           </div>
         ) : (
@@ -138,17 +121,8 @@ async function ShowcaseContent() {
                       stroke="currentColor"
                       strokeWidth="2"
                     />
-                    <path
-                      d="M47 56 80 76l33-20M80 76v47"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                    />
-                    <circle
-                      cx="80"
-                      cy="76"
-                      r="8"
-                      fill="currentColor"
-                    />
+                    <path d="M47 56 80 76l33-20M80 76v47" stroke="currentColor" strokeWidth="2" />
+                    <circle cx="80" cy="76" r="8" fill="currentColor" />
                   </svg>
 
                   <span className="absolute left-5 top-5 rounded-full border border-amber-300/40 bg-amber-300/15 px-3 py-1 text-xs font-bold text-amber-100">
@@ -165,19 +139,13 @@ async function ShowcaseContent() {
                     {product.category.replaceAll("-", " ")}
                   </p>
 
-                  <h3 className="mt-3 text-xl font-bold text-[#102A43]">
-                    {product.name}
-                  </h3>
+                  <h3 className="mt-3 text-xl font-bold text-[#102A43]">{product.name}</h3>
 
-                  <p className="mt-2 font-mono text-sm text-blue-700">
-                    {product.modelCode}
-                  </p>
+                  <p className="mt-2 font-mono text-sm text-blue-700">{product.modelCode}</p>
 
                   <p className="mt-5 text-sm leading-7 text-slate-600">
-                    Illustrative automation concept
-                    for software and website development.
-                    Technical specifications are not
-                    validated for commercial use.
+                    Illustrative automation concept for software and website development. Technical
+                    specifications are not validated for commercial use.
                   </p>
 
                   <div className="mt-7 border-t border-slate-100 pt-5">
@@ -204,10 +172,8 @@ async function ShowcaseContent() {
             </h2>
 
             <p className="mt-4 max-w-2xl text-sm leading-7 text-slate-600">
-              Share your actual application and
-              engineering requirements. Concept
-              demonstrations do not represent a
-              commercial offer or product availability.
+              Share your actual application and engineering requirements. Concept demonstrations do
+              not represent a commercial offer or product availability.
             </p>
           </div>
 

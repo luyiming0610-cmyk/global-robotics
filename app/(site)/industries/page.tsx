@@ -5,7 +5,11 @@ import { T, Label } from "@/components/i18n/LanguageProvider";
 import { publicMetadata } from "@/lib/site-seo";
 import Link from "next/link";
 
-export const metadata = publicMetadata("/industries", "Industry Applications", "Industrial automation applications, process constraints and equipment selection by industry.");
+export const metadata = publicMetadata(
+  "/industries",
+  "Industry Applications",
+  "Industrial automation applications, process constraints and equipment selection by industry.",
+);
 
 const industries = [
   {
@@ -18,12 +22,7 @@ const industries = [
       "Automotive parts manufacturing often involves repetitive workpiece transfers, machine loading and production-line coordination.",
     challenge:
       "A robot must fit the actual machine cycle, tooling geometry and safety environment—not just meet a nominal payload specification.",
-    workflow: [
-      "Part arrives",
-      "Robot handles part",
-      "Machine processes",
-      "Part exits",
-    ],
+    workflow: ["Part arrives", "Robot handles part", "Machine processes", "Part exits"],
     considerations: [
       "Workpiece weight including gripper",
       "Machine opening and available reach",
@@ -45,12 +44,7 @@ const industries = [
       "Small components and densely packed assemblies can require careful positioning, consistent lighting and appropriate inspection methods.",
     challenge:
       "Part presentation, camera visibility and surface properties can be as important as the robot itself.",
-    workflow: [
-      "Present component",
-      "Capture image",
-      "Evaluate position",
-      "Sort or assemble",
-    ],
+    workflow: ["Present component", "Capture image", "Evaluate position", "Sort or assemble"],
     considerations: [
       "Component dimensions and fragility",
       "Lighting and reflective surfaces",
@@ -72,12 +66,7 @@ const industries = [
       "Workstations with repetitive loading, positioning and transfer tasks may benefit from structured automation evaluation.",
     challenge:
       "Different workpiece sizes, frequent changeovers and limited floor space can make a standard solution unsuitable.",
-    workflow: [
-      "Identify workpiece",
-      "Select gripping",
-      "Move to station",
-      "Verify placement",
-    ],
+    workflow: ["Identify workpiece", "Select gripping", "Move to station", "Verify placement"],
     considerations: [
       "Product variation and changeover",
       "Gripping surfaces and dimensions",
@@ -99,12 +88,7 @@ const industries = [
       "Internal logistics automation starts with understanding where goods originate, how they move and where they need to arrive.",
     challenge:
       "Route layout, human traffic and transfer interfaces must be evaluated before choosing mobile equipment.",
-    workflow: [
-      "Pickup request",
-      "Load goods",
-      "Transport",
-      "Unload",
-    ],
+    workflow: ["Pickup request", "Load goods", "Transport", "Unload"],
     considerations: [
       "Payload and load dimensions",
       "Travel distances and floor conditions",
@@ -126,12 +110,7 @@ const industries = [
       "Packaging lines may involve rapid product presentation, transfer, inspection and placement into secondary packaging.",
     challenge:
       "Material suitability, washdown conditions and hygiene requirements may change the equipment selection significantly.",
-    workflow: [
-      "Product infeed",
-      "Detect product",
-      "Handle or sort",
-      "Pack product",
-    ],
+    workflow: ["Product infeed", "Detect product", "Handle or sort", "Pack product"],
     considerations: [
       "Product geometry and sensitivity",
       "Hygiene and cleaning requirements",
@@ -153,12 +132,7 @@ const industries = [
       "Metalworking operations can involve heavy parts, restricted machine access and demanding operating environments.",
     challenge:
       "Heat, chips, fluids, sharp edges and changing workpiece weight create additional engineering and safety requirements.",
-    workflow: [
-      "Pick raw part",
-      "Load machine",
-      "Process",
-      "Unload part",
-    ],
+    workflow: ["Pick raw part", "Load machine", "Process", "Unload part"],
     considerations: [
       "Workpiece mass and center of gravity",
       "Coolant and contamination exposure",
@@ -177,7 +151,9 @@ export default function IndustriesPage() {
     <main className="min-h-screen bg-slate-50">
       <header className="bg-brand-navy text-white">
         <div className="mx-auto max-w-7xl px-5 py-14 sm:px-6">
-          <h1 className="text-4xl font-bold tracking-tight sm:text-5xl"><T k="Industry Applications" /></h1>
+          <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">
+            <T k="Industry Applications" />
+          </h1>
         </div>
       </header>
 
@@ -189,12 +165,15 @@ export default function IndustriesPage() {
         <div className="mx-auto max-w-7xl px-5 sm:px-6">
           <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
             <div>
-
-              <h2 className="mt-3 text-3xl font-bold text-[#102A43] sm:text-4xl"><T k="Industries" /></h2>
+              <h2 className="mt-3 text-3xl font-bold text-[#102A43] sm:text-4xl">
+                <T k="Industries" />
+              </h2>
             </div>
           </div>
 
-          <FinalUiElement as="nav" i18nFields={["aria-label"]}
+          <FinalUiElement
+            as="nav"
+            i18nFields={["aria-label"]}
             aria-label="Industry sections"
             className="mt-9 grid gap-3 sm:grid-cols-2 lg:grid-cols-3"
           >
@@ -205,7 +184,6 @@ export default function IndustriesPage() {
                 className="group flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 p-5 transition hover:border-blue-300 hover:bg-blue-50"
               >
                 <div>
-
                   <p className="mt-2 text-base font-bold text-[#102A43]">
                     <Label value={industry.name} />
                   </p>
@@ -222,8 +200,9 @@ export default function IndustriesPage() {
 
       <section className="mx-auto max-w-7xl px-5 py-20 sm:px-6">
         <div className="mb-12 max-w-3xl">
-
-          <h2 className="mt-4 text-3xl font-bold text-[#102A43] sm:text-4xl"><T k="Application requirements" /></h2>
+          <h2 className="mt-4 text-3xl font-bold text-[#102A43] sm:text-4xl">
+            <T k="Application requirements" />
+          </h2>
 
           <p className="mt-5 text-sm leading-8 text-slate-600">
             <T k="The examples below illustrate possible engineering considerations. They are not delivered customer projects or claims of product availability." />
@@ -239,9 +218,7 @@ export default function IndustriesPage() {
             >
               <div
                 className={`grid lg:grid-cols-2 ${
-                  index % 2 === 1
-                    ? "lg:[&>*:first-child]:order-2"
-                    : ""
+                  index % 2 === 1 ? "lg:[&>*:first-child]:order-2" : ""
                 }`}
               >
                 {/* Story side */}
@@ -263,7 +240,9 @@ export default function IndustriesPage() {
                   </p>
 
                   <div className="mt-8 border-l-4 border-blue-600 bg-blue-50 p-5">
-                    <p className="text-xs font-bold uppercase tracking-wider text-blue-800"><T k="A Typical Challenge" /></p>
+                    <p className="text-xs font-bold uppercase tracking-wider text-blue-800">
+                      <T k="A Typical Challenge" />
+                    </p>
 
                     <p className="mt-3 text-sm leading-7 text-[#102A43]">
                       <Label value={industry.challenge} />
@@ -282,13 +261,17 @@ export default function IndustriesPage() {
                     <Link
                       href="/products"
                       className="inline-flex items-center rounded-lg border border-slate-200 px-5 py-3 text-sm font-semibold text-[#102A43] transition hover:bg-slate-50"
-                    ><T k="Browse Products" /></Link>
+                    >
+                      <T k="Browse Products" />
+                    </Link>
                   </div>
                 </div>
 
                 {/* Workflow and engineering side */}
                 <div className="bg-[#102A43] p-7 text-white sm:p-10 lg:p-12">
-                  <p className="text-xs font-bold uppercase tracking-[0.18em] text-blue-300"><T k="EXAMPLE PROCESS FLOW" /></p>
+                  <p className="text-xs font-bold uppercase tracking-[0.18em] text-blue-300">
+                    <T k="EXAMPLE PROCESS FLOW" />
+                  </p>
 
                   <div className="mt-7 grid grid-cols-2 gap-3">
                     {industry.workflow.map((step, stepIndex) => (
@@ -308,7 +291,9 @@ export default function IndustriesPage() {
                   </div>
 
                   <div className="mt-9 border-t border-white/15 pt-8">
-                    <h4 className="text-base font-bold text-white"><T k="Information to Confirm" /></h4>
+                    <h4 className="text-base font-bold text-white">
+                      <T k="Information to Confirm" />
+                    </h4>
 
                     <ul className="mt-5 space-y-4">
                       {industry.considerations.map((item) => (
@@ -316,10 +301,10 @@ export default function IndustriesPage() {
                           key={item}
                           className="flex items-start gap-3 text-sm leading-6 text-slate-200"
                         >
-                          <span className="mt-1 text-blue-400">
-                            ✓
+                          <span className="mt-1 text-blue-400">✓</span>
+                          <span>
+                            <Label value={item} />
                           </span>
-                          <span><Label value={item} /></span>
                         </li>
                       ))}
                     </ul>
@@ -335,8 +320,9 @@ export default function IndustriesPage() {
       <section className="bg-blue-50 py-16">
         <div className="mx-auto flex max-w-7xl flex-col gap-6 px-5 sm:px-6 lg:flex-row lg:items-center lg:justify-between">
           <div>
-
-            <h2 className="mt-3 text-2xl font-bold text-[#102A43] sm:text-3xl"><T k="Your Application Does Not Fit a Standard Category?" /></h2>
+            <h2 className="mt-3 text-2xl font-bold text-[#102A43] sm:text-3xl">
+              <T k="Your Application Does Not Fit a Standard Category?" />
+            </h2>
 
             <p className="mt-4 max-w-2xl text-sm leading-7 text-slate-600">
               <T k="Many automation projects require application-specific evaluation. You can describe a custom project without selecting an existing product." />

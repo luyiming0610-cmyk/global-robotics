@@ -1,4 +1,3 @@
-
 import { PrismaClient } from "@/generated/prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
 
@@ -19,9 +18,7 @@ function createPrismaClient(): PrismaClient {
   const connectionString = process.env.DATABASE_URL;
 
   if (!connectionString) {
-    throw new Error(
-      "DATABASE_URL is missing from the server environment."
-    );
+    throw new Error("DATABASE_URL is missing from the server environment.");
   }
 
   // Keep PostgreSQL session timestamps independent of the server timezone.
@@ -29,7 +26,7 @@ function createPrismaClient(): PrismaClient {
   const startupOptions = databaseUrl.searchParams.get("options");
   databaseUrl.searchParams.set(
     "options",
-    [startupOptions, "-c TimeZone=UTC"].filter(Boolean).join(" ")
+    [startupOptions, "-c TimeZone=UTC"].filter(Boolean).join(" "),
   );
   const adapter = new PrismaPg({
     connectionString: databaseUrl.toString(),
@@ -40,8 +37,7 @@ function createPrismaClient(): PrismaClient {
   });
 }
 
-export const prisma =
-  globalForPrisma.prisma ?? createPrismaClient();
+export const prisma = globalForPrisma.prisma ?? createPrismaClient();
 
 if (process.env.NODE_ENV !== "production") {
   globalForPrisma.prisma = prisma;

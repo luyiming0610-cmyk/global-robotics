@@ -47,8 +47,11 @@ export function trackConsentedEvent(kind: ConsentedTrafficKind, path: string): v
       sessionStorage.setItem(SESSION_STORAGE_KEY, sessionId);
     }
     const rawSource = sessionStorage.getItem(SOURCE_STORAGE_KEY);
-    const sourceData = rawSource ? (JSON.parse(rawSource) as Record<string, string>) : { source: "", medium: "", campaign: "" };
-    const device = window.innerWidth < 768 ? "mobile" : window.innerWidth < 1024 ? "tablet" : "desktop";
+    const sourceData = rawSource
+      ? (JSON.parse(rawSource) as Record<string, string>)
+      : { source: "", medium: "", campaign: "" };
+    const device =
+      window.innerWidth < 768 ? "mobile" : window.innerWidth < 1024 ? "tablet" : "desktop";
     void fetch("/api/traffic", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
